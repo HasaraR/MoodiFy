@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 // Google Icon SVG
 const GoogleIcon = () => (
@@ -18,6 +19,8 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
+
+  const router = useRouter();
 
   useEffect(() => {
     setIsVisible(true);
@@ -129,7 +132,10 @@ export default function LoginPage() {
 
             {/* Login Button */}
             <button
-              onClick={handleLogin}
+              onClick={() => {
+                handleLogin();
+                router.push('/camera_access');
+              }}
               disabled={isLoading}
               className="w-full py-4 mt-8 backdrop-blur-xl bg-white/20 hover:bg-white/30 border-2 border-white/30 rounded-xl text-xl font-semibold transition-all duration-300 hover:transform hover:scale-[1.02] hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
             >
