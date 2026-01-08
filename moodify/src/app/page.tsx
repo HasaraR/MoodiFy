@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 // Custom SVG Icons
 const HeartIcon = ({ className = "w-6 h-6", strokeWidth = 2 }: { className?: string; strokeWidth?: number }) => (
@@ -22,6 +23,7 @@ const ShieldIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
 );
 
 export default function HomePage() {
+  const router = useRouter();
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
 
@@ -129,7 +131,7 @@ export default function HomePage() {
         </div>
 
         {/* Glassmorphic CTA Button */}
-        <button className={`group relative px-12 py-4 backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-2xl text-xl font-semibold hover:bg-white/30 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-1000`}>
+        <button onClick={() => router.push('/loginpage')} className={`group relative px-12 py-4 backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-2xl text-xl font-semibold hover:bg-white/30 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-1000`}>
           <span className="relative z-10">Get Started</span>
         </button>
       </div>
