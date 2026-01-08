@@ -23,7 +23,7 @@ const UploadIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
   </svg>
 );
 
-export default function CameraAccessPage() {
+export default function Camera_AccessPage() {
   const [isVisible, setIsVisible] = React.useState(false);
   const [floatingElements, setFloatingElements] = React.useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
 
@@ -41,16 +41,21 @@ export default function CameraAccessPage() {
     setFloatingElements(elements);
   }, []);
 
-  const handleCameraAccess = () => {
-    // Request camera access
-    navigator.mediaDevices.getUserMedia({ video: true })
-      .then((stream) => {
-        console.log('Camera access granted', stream);
-        // Handle successful camera access
-      })
-      .catch((error) => {
-        console.error('Camera access denied', error);
-      });
+  const handleCameraAccess = async () => {
+    try {
+      // Request camera access
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      console.log('Camera access granted', stream);
+      
+      // Stop the stream immediately (we just needed permission)
+      stream.getTracks().forEach(track => track.stop());
+      
+      // Navigate to mood detection page using window.location
+      window.location.href = '/detect-mood';
+    } catch (error) {
+      console.error('Camera access denied', error);
+      alert('Camera access is required to detect your mood. Please allow camera access and try again.');
+    }
   };
 
   const handleImageUpload = () => {
@@ -58,11 +63,19 @@ export default function CameraAccessPage() {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
+    input.onchange = (e: any) => {
+      const file = e.target?.files?.[0];
+      if (file) {
+        console.log('Image uploaded:', file);
+        // Navigate to the detection page
+        window.location.href = '/detect-mood';
+      }
+    };
     input.click();
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative flex items-center justify-center p-4">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -102,7 +115,7 @@ export default function CameraAccessPage() {
 
           {/* Description */}
           <p className="text-center text-white/70 mb-8 leading-relaxed text-base">
-            We need camera Access to detect your mood. This helps us to personalized recommendations based on your current emotional state.
+            We need camera access to detect your mood. This helps us provide personalized recommendations based on your current emotional state.
           </p>
 
           {/* Button Container */}
