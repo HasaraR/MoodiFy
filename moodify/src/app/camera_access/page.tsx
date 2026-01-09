@@ -2,13 +2,6 @@
 
 import React, { useState } from 'react';
 
-const CameraIcon = ({ className = "w-12 h-12" }: { className?: string }) => (
-  <svg className={className} fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.141.175C2.73 7.5 2 8.25 2 9.25v10.894c0 1 .73 1.75 2.045 1.775.384.063.761.12 1.141.175.686.1 1.326.587 1.567 1.14M16 5.75h2.183c1.308 0 2.092.898 2.185 1.975.032.468.048.946.048 1.426v12.7c0 .50-.037.985-.112 1.45-.069.54-.3 1.05-.786 1.272-.204.106-.402.157-.599.157H9m6.188-12.171c.533-1.175.588-4.208-.22-4.integrated" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-11.25a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z" />
-  </svg>
-);
-
 const CameraIconCustom = ({ className = "w-12 h-12" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect x="3" y="6" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.5" fill="none"/>
@@ -23,7 +16,7 @@ const UploadIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
   </svg>
 );
 
-export default function Camera_AccessPage() {
+export default function MoodDetection1Page() {
   const [isVisible, setIsVisible] = React.useState(false);
   const [floatingElements, setFloatingElements] = React.useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
 
@@ -50,7 +43,7 @@ export default function Camera_AccessPage() {
       // Stop the stream immediately (we just needed permission)
       stream.getTracks().forEach(track => track.stop());
       
-      // Navigate to mood detection page using window.location
+      // Navigate to detect-mood page
       window.location.href = '/detect-mood';
     } catch (error) {
       console.error('Camera access denied', error);
@@ -59,19 +52,8 @@ export default function Camera_AccessPage() {
   };
 
   const handleImageUpload = () => {
-    // Trigger file input
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.onchange = (e: any) => {
-      const file = e.target?.files?.[0];
-      if (file) {
-        console.log('Image uploaded:', file);
-        // Navigate to the detection page
-        window.location.href = '/detect-mood';
-      }
-    };
-    input.click();
+    // Navigate to detect-mood2 page
+    window.location.href = '/detect-mood2';
   };
 
   return (
