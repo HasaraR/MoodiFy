@@ -46,7 +46,7 @@ export default function RecommendationsPage() {
 
   useEffect(() => {
     setIsVisible(true);
-    
+
     const elements = Array.from({ length: 6 }, (_, i) => ({
       id: i,
       left: `${Math.random() * 100}%`,
@@ -64,14 +64,14 @@ export default function RecommendationsPage() {
     { id: 4, title: 'Comforting Melodies', description: 'Gentle music for emotional support' }
   ];
 
-    const handleRate = () => {
+  const handleRate = () => {
     // Navigate to feedback page
     console.log('Navigating to feedback...');
     window.location.href = '/feedback';
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative">
+    <div className="min-h-[125vh] bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -95,7 +95,7 @@ export default function RecommendationsPage() {
 
       {/* Main content */}
       <div className="relative z-10 px-6 py-8 max-w-7xl mx-auto">
-        
+
         {/* Header */}
         <div className={`flex items-center justify-between mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
           <div className="flex items-center gap-4">
@@ -169,7 +169,7 @@ export default function RecommendationsPage() {
                 <MusicIcon className="w-6 h-6" />
                 <h3 className="text-xl font-semibold">Music</h3>
               </div>
-              
+
               <h4 className="text-2xl font-bold mb-2">{item.title}</h4>
               <p className="text-white/70 mb-6">{item.description}</p>
 
@@ -177,7 +177,7 @@ export default function RecommendationsPage() {
                 <button className="flex-1 backdrop-blur-lg bg-purple-600/50 hover:bg-purple-600/70 border-2 border-purple-400/40 rounded-xl py-3 font-semibold transition-all duration-300">
                   Play
                 </button>
-                <button 
+                <button
                   onClick={handleRate}
                   className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300"
                 >

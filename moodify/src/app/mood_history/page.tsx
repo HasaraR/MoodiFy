@@ -15,7 +15,7 @@ export default function MoodHistoryPage() {
 
   useEffect(() => {
     setIsVisible(true);
-    
+
     const elements = Array.from({ length: 6 }, (_, i) => ({
       id: i,
       left: `${Math.random() * 100}%`,
@@ -42,7 +42,7 @@ export default function MoodHistoryPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative">
+    <div className="min-h-[125vh] bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -66,7 +66,7 @@ export default function MoodHistoryPage() {
 
       {/* Main content */}
       <div className="relative z-10 px-6 py-8 max-w-7xl mx-auto">
-        
+
         {/* Back Button */}
         <button
           onClick={() => window.location.href = '/recommendations'}
@@ -84,7 +84,7 @@ export default function MoodHistoryPage() {
 
         {/* Stats Cards */}
         <div className={`grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 transition-all duration-1000 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          
+
           {/* Total Sessions Card */}
           <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8">
             <h3 className="text-xl font-semibold mb-4 text-white/80">Total Sessions</h3>
@@ -118,8 +118,8 @@ export default function MoodHistoryPage() {
           {/* Table Rows */}
           <div className="space-y-4">
             {sessions.map((session, index) => (
-              <div 
-                key={session.id} 
+              <div
+                key={session.id}
                 className="grid grid-cols-3 gap-4 py-4 border-b border-white/10 last:border-0 hover:bg-white/5 rounded-xl px-4 transition-all duration-300"
                 style={{
                   animation: `fadeIn 0.5s ease-out ${0.8 + index * 0.1}s backwards`

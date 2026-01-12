@@ -35,7 +35,7 @@ export default function FeedbackPage() {
 
   useEffect(() => {
     setIsVisible(true);
-    
+
     const elements = Array.from({ length: 6 }, (_, i) => ({
       id: i,
       left: `${Math.random() * 100}%`,
@@ -57,7 +57,7 @@ export default function FeedbackPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative flex items-center justify-center p-4">
+    <div className="min-h-[125vh] bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative flex items-center justify-center p-4">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -82,7 +82,7 @@ export default function FeedbackPage() {
       {/* Feedback Modal */}
       <div className={`relative z-10 w-full max-w-2xl transition-all duration-1000 ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
         <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-12 shadow-2xl relative">
-          
+
           {/* Close Button */}
           <button
             onClick={handleClose}
@@ -125,7 +125,7 @@ export default function FeedbackPage() {
             <h2 className="text-2xl font-semibold text-center mb-6">
               Rate Your Experience
             </h2>
-            
+
             <div className="flex justify-center gap-4">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button

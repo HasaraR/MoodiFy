@@ -4,9 +4,9 @@ import React, { useState } from 'react';
 
 const CameraIconCustom = ({ className = "w-12 h-12" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="3" y="6" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.5" fill="none"/>
-    <circle cx="12" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.5" fill="none"/>
-    <circle cx="17.5" cy="8" r="0.5" fill="currentColor"/>
+    <rect x="3" y="6" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.5" fill="none" />
+    <circle cx="12" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.5" fill="none" />
+    <circle cx="17.5" cy="8" r="0.5" fill="currentColor" />
   </svg>
 );
 
@@ -22,7 +22,7 @@ export default function MoodDetection1Page() {
 
   React.useEffect(() => {
     setIsVisible(true);
-    
+
     // Generate floating glassmorphic elements
     const elements = Array.from({ length: 8 }, (_, i) => ({
       id: i,
@@ -39,10 +39,10 @@ export default function MoodDetection1Page() {
       // Request camera access
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       console.log('Camera access granted', stream);
-      
+
       // Stop the stream immediately (we just needed permission)
       stream.getTracks().forEach(track => track.stop());
-      
+
       // Navigate to detect-mood page
       window.location.href = '/detect-mood';
     } catch (error) {
@@ -57,7 +57,7 @@ export default function MoodDetection1Page() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative flex items-center justify-center p-4">
+    <div className="min-h-[125vh] bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative flex items-center justify-center p-4">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -82,7 +82,7 @@ export default function MoodDetection1Page() {
       {/* Main glassmorphic card */}
       <div className={`relative z-10 w-full max-w-md transition-all duration-1000 ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
         <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-shadow duration-300">
-          
+
           {/* Camera Icon */}
           <div className="flex justify-center mb-6">
             <div className="w-24 h-24 bg-gradient-to-br from-purple-500/30 to-pink-500/30 rounded-full flex items-center justify-center backdrop-blur-lg border border-white/20">

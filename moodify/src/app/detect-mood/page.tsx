@@ -19,7 +19,7 @@ export default function DetectmoodPage() {
 
   useEffect(() => {
     setIsVisible(true);
-    
+
     // Generate floating glassmorphic elements
     const elements = Array.from({ length: 6 }, (_, i) => ({
       id: i,
@@ -40,12 +40,12 @@ export default function DetectmoodPage() {
 
   const startCamera = async () => {
     try {
-      const mediaStream = await navigator.mediaDevices.getUserMedia({ 
-        video: { facingMode: 'user' } 
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user' }
       });
       setStream(mediaStream);
       setIsCameraActive(true);
-      
+
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
       }
@@ -62,7 +62,7 @@ export default function DetectmoodPage() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative">
+    <div className="min-h-[125vh] bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -86,7 +86,7 @@ export default function DetectmoodPage() {
 
       {/* Main content */}
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 py-12">
-        
+
         {/* Header */}
         <div className={`text-center mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
           <h1 className="text-5xl md:text-6xl font-bold mb-4">Detect Your Mood</h1>
@@ -97,7 +97,7 @@ export default function DetectmoodPage() {
         <div className={`relative w-full max-w-4xl mb-8 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           {/* Glassmorphic frame */}
           <div className="relative backdrop-blur-2xl bg-white/10 border-4 border-white/20 rounded-3xl overflow-hidden shadow-2xl aspect-video">
-            
+
             {/* Corner brackets */}
             <div className="absolute top-4 left-4 w-16 h-16 border-t-4 border-l-4 border-white/60 rounded-tl-2xl pointer-events-none z-20"></div>
             <div className="absolute top-4 right-4 w-16 h-16 border-t-4 border-r-4 border-white/60 rounded-tr-2xl pointer-events-none z-20"></div>
@@ -123,7 +123,7 @@ export default function DetectmoodPage() {
         </div>
 
         {/* Detect Button */}
-        <button 
+        <button
           onClick={isCameraActive ? handleDetectMood : startCamera}
           className={`group relative px-12 py-5 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-2xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/40 flex items-center gap-4 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-500`}
         >

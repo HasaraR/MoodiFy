@@ -24,7 +24,7 @@ export default function UploadImagePage() {
 
   useEffect(() => {
     setIsVisible(true);
-    
+
     // Generate floating glassmorphic elements
     const elements = Array.from({ length: 6 }, (_, i) => ({
       id: i,
@@ -80,7 +80,7 @@ export default function UploadImagePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative">
+    <div className="min-h-[125vh] bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -104,7 +104,7 @@ export default function UploadImagePage() {
 
       {/* Main content */}
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 py-12">
-        
+
         {/* Header */}
         <div className={`text-center mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
           <h1 className="text-5xl md:text-6xl font-bold mb-4">Detect Your Mood</h1>
@@ -114,7 +114,7 @@ export default function UploadImagePage() {
         {/* Upload Container */}
         <div className={`relative w-full max-w-4xl mb-8 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           {/* Glassmorphic frame */}
-          <div 
+          <div
             className={`relative backdrop-blur-2xl bg-white/10 border-4 ${isDragging ? 'border-purple-400/60' : 'border-white/20'} rounded-3xl overflow-hidden shadow-2xl aspect-video transition-all duration-300 cursor-pointer`}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
@@ -123,9 +123,9 @@ export default function UploadImagePage() {
           >
             {selectedImage ? (
               // Display uploaded image
-              <img 
-                src={selectedImage} 
-                alt="Uploaded" 
+              <img
+                src={selectedImage}
+                alt="Uploaded"
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -140,7 +140,7 @@ export default function UploadImagePage() {
         </div>
 
         {/* Upload Button */}
-        <button 
+        <button
           onClick={triggerFileInput}
           className={`group relative px-12 py-5 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-2xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/40 flex items-center gap-4 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-500`}
         >
@@ -170,7 +170,7 @@ export default function UploadImagePage() {
         )}
 
         {/* Info text */}
-        
+
       </div>
 
       <style jsx>{`
