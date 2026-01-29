@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
 
 // Google Icon SVG
 const GoogleIcon = () => (
@@ -22,6 +23,8 @@ export default function LoginPage() {
 
   const router = useRouter();
 
+  const { loginWithEmail, signInWithGoogle } = useAuth();
+
   useEffect(() => {
     setIsVisible(true);
 
@@ -36,14 +39,26 @@ export default function LoginPage() {
     setFloatingElements(elements);
   }, []);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     setIsLoading(true);
-    console.log('Login with:', { email, password });
-    setTimeout(() => setIsLoading(false), 1000);
+    try {
+      await loginWithEmail(email, password);
+      router.push('/camera_access');
+    } catch (error) {
+      console.error("Login failed", error);
+      alert("Login failed. Please check your credentials.");
+      setIsLoading(false);
+    }
   };
 
-  const handleGoogleLogin = () => {
-    console.log('Sign in with Google');
+  const handleGoogleLogin = async () => {
+    try {
+      await signInWithGoogle();
+      router.push('/camera_access');
+    } catch (error) {
+      console.error("Google sign in failed", error);
+      alert("Google sign in failed.");
+    }
   };
 
   const handleSubmit = (e: React.KeyboardEvent) => {
@@ -132,10 +147,7 @@ export default function LoginPage() {
 
             {/* Login Button */}
             <button
-              onClick={() => {
-                handleLogin();
-                router.push('/camera_access');
-              }}
+              onClick={handleLogin}
               disabled={isLoading}
               className="w-full py-4 mt-8 backdrop-blur-xl bg-white/20 hover:bg-white/30 border-2 border-white/30 rounded-xl text-xl font-semibold transition-all duration-300 hover:transform hover:scale-[1.02] hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
             >
