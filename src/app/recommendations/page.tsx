@@ -61,12 +61,53 @@ export default function RecommendationsPage() {
     return () => clearTimeout(timer);
   }, []);
 
-  const recommendations = [
-    { id: 1, title: 'Comforting Melodies', description: 'Gentle music for emotional support' },
-    { id: 2, title: 'Comforting Melodies', description: 'Gentle music for emotional support' },
-    { id: 3, title: 'Comforting Melodies', description: 'Gentle music for emotional support' },
-    { id: 4, title: 'Comforting Melodies', description: 'Gentle music for emotional support' }
+  const musicRecommendations = [
+    { id: 1, type: 'Music', title: 'Comforting Melodies', description: 'Gentle music for emotional support', action: 'Play' },
+    { id: 2, type: 'Music', title: 'Lofi Beats', description: 'Relaxing beats to calm your mind', action: 'Play' },
+    { id: 3, type: 'Music', title: 'Piano Ballads', description: 'Soft piano tunes for reflection', action: 'Play' },
+    { id: 4, type: 'Music', title: 'Nature Sounds', description: 'Soothing sounds of nature', action: 'Play' }
   ];
+
+  const bookRecommendations = [
+    { id: 1, type: 'Books', title: 'The Art of Happiness', description: 'A guide to kindness and compassion', action: 'Read' },
+    { id: 2, type: 'Books', title: 'Mindfulness in Plain English', description: 'Simple steps to mindfulness', action: 'Read' },
+    { id: 3, type: 'Books', title: 'Constructive Living', description: 'Action-oriented therapy', action: 'Read' },
+    { id: 4, type: 'Books', title: 'Learned Optimism', description: 'How to change your mind and your life', action: 'Read' }
+  ];
+
+  const videoRecommendations = [
+    { id: 1, type: 'Videos', title: 'Understanding Grief', description: 'A TED talk about dealing with loss', action: 'Watch' },
+    { id: 2, type: 'Videos', title: 'Guided Relaxation', description: '10 minute visual relaxation', action: 'Watch' },
+    { id: 3, type: 'Videos', title: 'The Power of Vulnerability', description: 'Dr. Brené Brown on connection', action: 'Watch' },
+    { id: 4, type: 'Videos', title: 'Daily Yoga Routine', description: 'Gentle yoga for stress leaf', action: 'Watch' }
+  ];
+
+  const meditationRecommendations = [
+    { id: 1, type: 'Meditation', title: 'Breathing Space', description: '3-minute focus on breath', action: 'Start' },
+    { id: 2, type: 'Meditation', title: 'Body Scan', description: 'Relaxing body scan meditation', action: 'Start' },
+    { id: 3, type: 'Meditation', title: 'Loving Kindness', description: 'Developing compassion for yourself', action: 'Start' },
+    { id: 4, type: 'Meditation', title: 'Sleep Meditation', description: 'Drift off to sleep peacefully', action: 'Start' }
+  ];
+
+  const getRecommendations = () => {
+    switch (activeTab) {
+      case 'Music': return musicRecommendations;
+      case 'Books': return bookRecommendations;
+      case 'Videos': return videoRecommendations;
+      case 'Meditation': return meditationRecommendations;
+      default: return musicRecommendations;
+    }
+  };
+
+  const getIcon = (type: string) => {
+    switch (type) {
+      case 'Music': return <MusicIcon className="w-6 h-6" />;
+      case 'Books': return <BookIcon className="w-6 h-6" />;
+      case 'Videos': return <VideoIcon className="w-6 h-6" />;
+      case 'Meditation': return <HeartIcon className="w-6 h-6" />;
+      default: return <MusicIcon className="w-6 h-6" />;
+    }
+  };
 
   const handleRate = () => {
     // Navigate to feedback page
@@ -167,11 +208,11 @@ export default function RecommendationsPage() {
 
         {/* Recommendations Grid */}
         <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          {recommendations.map((item) => (
-            <div key={item.id} className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6">
+          {getRecommendations().map((item) => (
+            <div key={item.id} className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 hover:bg-white/15 transition-all duration-300">
               <div className="flex items-center gap-3 mb-4">
-                <MusicIcon className="w-6 h-6" />
-                <h3 className="text-xl font-semibold">Music</h3>
+                {getIcon(item.type)}
+                <h3 className="text-xl font-semibold">{item.type}</h3>
               </div>
 
               <h4 className="text-2xl font-bold mb-2">{item.title}</h4>
@@ -179,7 +220,7 @@ export default function RecommendationsPage() {
 
               <div className="flex gap-3">
                 <button className="flex-1 backdrop-blur-lg bg-purple-600/50 hover:bg-purple-600/70 border-2 border-purple-400/40 rounded-xl py-3 font-semibold transition-all duration-300">
-                  Play
+                  {item.action}
                 </button>
                 <button
                   onClick={handleRate}
