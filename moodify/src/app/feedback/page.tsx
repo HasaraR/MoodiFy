@@ -34,16 +34,20 @@ export default function FeedbackPage() {
   const [rating, setRating] = useState(0);
 
   useEffect(() => {
-    setIsVisible(true);
+    const timer = setTimeout(() => {
+      setIsVisible(true);
 
-    const elements = Array.from({ length: 6 }, (_, i) => ({
-      id: i,
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      delay: Math.random() * 5,
-      duration: 15 + Math.random() * 10
-    }));
-    setFloatingElements(elements);
+      const elements = Array.from({ length: 6 }, (_, i) => ({
+        id: i,
+        left: `${Math.random() * 100}%`,
+        top: `${Math.random() * 100}%`,
+        delay: Math.random() * 5,
+        duration: 15 + Math.random() * 10
+      }));
+      setFloatingElements(elements);
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, []);
 
   const handleSubmit = () => {
@@ -98,7 +102,7 @@ export default function FeedbackPage() {
 
           {/* Question */}
           <p className="text-xl text-center text-white/90 mb-10">
-            Was "Hopeful Instrumentals" helpful?
+            Was &quot;Hopeful Instrumentals&quot; helpful?
           </p>
 
           {/* Yes/No Buttons */}

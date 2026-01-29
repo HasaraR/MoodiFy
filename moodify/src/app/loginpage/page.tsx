@@ -47,17 +47,22 @@ export default function LoginPage() {
   const { loginWithEmail, signupWithEmail, signInWithGoogle } = useAuth();
 
   useEffect(() => {
-    setIsVisible(true);
+    // Small delay to ensure animation triggers after mount
+    const timer = setTimeout(() => {
+      setIsVisible(true);
 
-    // Generate floating glassmorphic elements
-    const elements = Array.from({ length: 6 }, (_, i) => ({
-      id: i,
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      delay: Math.random() * 5,
-      duration: 15 + Math.random() * 10
-    }));
-    setFloatingElements(elements);
+      // Generate floating glassmorphic elements
+      const elements = Array.from({ length: 6 }, (_, i) => ({
+        id: i,
+        left: `${Math.random() * 100}%`,
+        top: `${Math.random() * 100}%`,
+        delay: Math.random() * 5,
+        duration: 15 + Math.random() * 10
+      }));
+      setFloatingElements(elements);
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, []);
 
   const handleLogin = async () => {
@@ -77,8 +82,8 @@ export default function LoginPage() {
       setErrors({
         email: fieldErrors.email?.[0],
         password: fieldErrors.password?.[0],
-        confirmPassword: (fieldErrors as any).confirmPassword?.[0],
-        name: (fieldErrors as any).name?.[0]
+        confirmPassword: (fieldErrors as Record<string, string[] | undefined>).confirmPassword?.[0],
+        name: (fieldErrors as Record<string, string[] | undefined>).name?.[0]
       });
       setIsLoading(false);
       return;
@@ -91,12 +96,14 @@ export default function LoginPage() {
         await loginWithEmail(email, password);
       }
       router.push('/camera_access');
-    } catch (error: any) {
-      console.error("Auth failed", error);
+    } catch (error: unknown) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const err = error as any;
+      console.error("Auth failed", err);
       let errorMessage = "Authentication failed.";
 
-      if (error.code) {
-        switch (error.code) {
+      if (err.code) {
+        switch (err.code) {
           case 'auth/invalid-email':
             errorMessage = "Invalid email address.";
             break;
@@ -123,10 +130,10 @@ export default function LoginPage() {
             break;
           default:
             // Show the actual error message for debugging
-            errorMessage = `Error: ${error.message} (${error.code})`;
+            errorMessage = `Error: ${err.message} (${err.code})`;
         }
       } else {
-        errorMessage = `An unexpected error occurred: ${error.message}`;
+        errorMessage = `An unexpected error occurred: ${err.message}`;
       }
       setAuthError(errorMessage);
       setIsLoading(false);
@@ -137,9 +144,11 @@ export default function LoginPage() {
     try {
       await signInWithGoogle();
       router.push('/camera_access');
-    } catch (error: any) {
-      console.error("Google sign in failed", error);
-      alert(`Google sign in failed: ${error.message}`);
+    } catch (error: unknown) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const err = error as any;
+      console.error("Google sign in failed", err);
+      alert(`Google sign in failed: ${err.message}`);
     }
   };
 
