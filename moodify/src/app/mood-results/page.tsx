@@ -21,17 +21,21 @@ export default function MoodResultPage() {
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
 
   useEffect(() => {
-    setIsVisible(true);
+    const timer = setTimeout(() => {
+      setIsVisible(true);
 
-    // Generate floating glassmorphic elements
-    const elements = Array.from({ length: 8 }, (_, i) => ({
-      id: i,
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      delay: Math.random() * 5,
-      duration: 15 + Math.random() * 10
-    }));
-    setFloatingElements(elements);
+      // Generate floating glassmorphic elements
+      const elements = Array.from({ length: 8 }, (_, i) => ({
+        id: i,
+        left: `${Math.random() * 100}%`,
+        top: `${Math.random() * 100}%`,
+        delay: Math.random() * 5,
+        duration: 15 + Math.random() * 10
+      }));
+      setFloatingElements(elements);
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, []);
 
   const handleViewRecommendations = () => {
@@ -87,7 +91,7 @@ export default function MoodResultPage() {
 
           {/* Message */}
           <p className="text-center text-xl text-white/90 mb-12 leading-relaxed">
-            It seems you might need some comfort. We're here for you.
+            It seems you might need some comfort. We&apos;re here for you.
           </p>
 
           {/* Buttons */}

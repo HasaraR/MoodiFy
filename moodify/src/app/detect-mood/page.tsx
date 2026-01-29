@@ -18,25 +18,28 @@ export default function DetectmoodPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    setIsVisible(true);
+    const timer = setTimeout(() => {
+      setIsVisible(true);
 
-    // Generate floating glassmorphic elements
-    const elements = Array.from({ length: 6 }, (_, i) => ({
-      id: i,
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      delay: Math.random() * 5,
-      duration: 15 + Math.random() * 10
-    }));
-    setFloatingElements(elements);
+      // Generate floating glassmorphic elements
+      const elements = Array.from({ length: 6 }, (_, i) => ({
+        id: i,
+        left: `${Math.random() * 100}%`,
+        top: `${Math.random() * 100}%`,
+        delay: Math.random() * 5,
+        duration: 15 + Math.random() * 10
+      }));
+      setFloatingElements(elements);
+    }, 100);
 
     // Cleanup camera on unmount
     return () => {
       if (stream) {
         stream.getTracks().forEach(track => track.stop());
       }
+      clearTimeout(timer);
     };
-  }, []);
+  }, [stream]);
 
   const startCamera = async () => {
     try {

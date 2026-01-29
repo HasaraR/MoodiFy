@@ -28,17 +28,21 @@ export default function HomePage() {
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
 
   useEffect(() => {
-    setIsVisible(true);
-    
-    // Generate floating glassmorphic elements
-    const elements = Array.from({ length: 8 }, (_, i) => ({
-      id: i,
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      delay: Math.random() * 5,
-      duration: 15 + Math.random() * 10
-    }));
-    setFloatingElements(elements);
+    const timer = setTimeout(() => {
+      setIsVisible(true);
+
+      // Generate floating glassmorphic elements
+      const elements = Array.from({ length: 8 }, (_, i) => ({
+        id: i,
+        left: `${Math.random() * 100}%`,
+        top: `${Math.random() * 100}%`,
+        delay: Math.random() * 5,
+        duration: 15 + Math.random() * 10
+      }));
+      setFloatingElements(elements);
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, []);
 
   return (
@@ -66,17 +70,17 @@ export default function HomePage() {
 
       {/* Main content */}
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-1 py-1">
-        
+
         {/* Logo with glassmorphic background */}
         <div className={`relative mb-1 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
           <div className="relative">
-            
-            
+
+
             {/* Logo */}
             <div className="relative z-10 w-100 h-100 flex items-center justify-center">
-              <img 
-                src="/logo.png" 
-                alt="MoodiFy Logo" 
+              <img
+                src="/logo.png"
+                alt="MoodiFy Logo"
                 className="w-full h-full object-contain drop-shadow-2xl"
               />
             </div>
@@ -95,7 +99,7 @@ export default function HomePage() {
 
         {/* Glassmorphic feature cards */}
         <div className={`grid md:grid-cols-3 gap-6 max-w-5xl w-full mb-16 transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          
+
           {/* Card 1 - Glassmorphism */}
           <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20">
             <div className="relative z-10">

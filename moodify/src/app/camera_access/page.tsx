@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 
 const CameraIconCustom = ({ className = "w-12 h-12" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -21,17 +21,21 @@ export default function MoodDetection1Page() {
   const [floatingElements, setFloatingElements] = React.useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
 
   React.useEffect(() => {
-    setIsVisible(true);
+    const timer = setTimeout(() => {
+      setIsVisible(true);
 
-    // Generate floating glassmorphic elements
-    const elements = Array.from({ length: 8 }, (_, i) => ({
-      id: i,
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      delay: Math.random() * 5,
-      duration: 15 + Math.random() * 10
-    }));
-    setFloatingElements(elements);
+      // Generate floating glassmorphic elements
+      const elements = Array.from({ length: 8 }, (_, i) => ({
+        id: i,
+        left: `${Math.random() * 100}%`,
+        top: `${Math.random() * 100}%`,
+        delay: Math.random() * 5,
+        duration: 15 + Math.random() * 10
+      }));
+      setFloatingElements(elements);
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, []);
 
   const handleCameraAccess = async () => {
@@ -125,7 +129,7 @@ export default function MoodDetection1Page() {
 
           {/* Privacy Notice */}
           <p className="text-center text-white/50 text-sm mt-6 pt-6 border-t border-white/10">
-            Your privacy is important. We don't store or share your images.
+            Your privacy is important. We don&apos;t store or share your images.
           </p>
         </div>
       </div>

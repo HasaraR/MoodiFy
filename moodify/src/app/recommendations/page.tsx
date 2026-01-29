@@ -45,16 +45,20 @@ export default function RecommendationsPage() {
   const [activeTab, setActiveTab] = useState('Music');
 
   useEffect(() => {
-    setIsVisible(true);
+    const timer = setTimeout(() => {
+      setIsVisible(true);
 
-    const elements = Array.from({ length: 6 }, (_, i) => ({
-      id: i,
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      delay: Math.random() * 5,
-      duration: 15 + Math.random() * 10
-    }));
-    setFloatingElements(elements);
+      const elements = Array.from({ length: 6 }, (_, i) => ({
+        id: i,
+        left: `${Math.random() * 100}%`,
+        top: `${Math.random() * 100}%`,
+        delay: Math.random() * 5,
+        duration: 15 + Math.random() * 10
+      }));
+      setFloatingElements(elements);
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, []);
 
   const recommendations = [
