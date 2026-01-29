@@ -13,7 +13,18 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+// Initialize Firebase
+const app = getApps().length === 0 ? initializeApp(
+    firebaseConfig.apiKey ? firebaseConfig : {
+        apiKey: "AIzaSyD_EXAMPLE_KEY_FOR_BUILD_PROCESS_0",
+        authDomain: "dummy-domain.firebaseapp.com",
+        projectId: "dummy-project",
+        storageBucket: "dummy-bucket.appspot.com",
+        messagingSenderId: "123456789012",
+        appId: "1:123456789012:web:0000000000000000000000",
+        measurementId: "G-DUMMYMEASURE"
+    }
+) : getApp();
 const auth = getAuth(app);
 
 let analytics;

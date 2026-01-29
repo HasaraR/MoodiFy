@@ -41,6 +41,13 @@ export default function DetectmoodPage() {
     };
   }, [stream]);
 
+  // Sync video element with stream when camera becomes active
+  useEffect(() => {
+    if (isCameraActive && stream && videoRef.current) {
+      videoRef.current.srcObject = stream;
+    }
+  }, [isCameraActive, stream]);
+
   const startCamera = async () => {
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -48,10 +55,6 @@ export default function DetectmoodPage() {
       });
       setStream(mediaStream);
       setIsCameraActive(true);
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = mediaStream;
-      }
     } catch (error) {
       console.error('Error accessing camera:', error);
       alert('Unable to access camera. Please ensure camera permissions are granted.');
