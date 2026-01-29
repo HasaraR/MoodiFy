@@ -150,7 +150,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white flex items-center justify-center px-6 py-12 overflow-hidden relative">
+    <div className="min-h-screen bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white flex items-center justify-center px-4 py-8 md:px-6 md:py-12 overflow-hidden relative">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -181,19 +181,19 @@ export default function LoginPage() {
             <img
               src="/logo.png"
               alt="MoodiFy Logo"
-              className="relative z-10 w-64 h-64 object-contain drop-shadow-2xl"
+              className="relative z-10 w-48 h-48 md:w-64 md:h-64 object-contain drop-shadow-2xl"
             />
           </div>
         </div>
 
         {/* Header */}
         <div className="text-center mb-4">
-          <h1 className="text-2xl font-bold mb-2">Welcome to MoodiFy</h1>
+          <h1 className="text-2xl md:text-3xl font-bold mb-2">Welcome to MoodiFy</h1>
           <p className="text-sm text-white/70">Sign in to continue your wellness journey</p>
         </div>
 
         {/* Login Form Container - Glassmorphism */}
-        <div className="relative backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-2xl p-6 shadow-2xl">
+        <div className="relative backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-2xl p-5 md:p-8 shadow-2xl">
           <div className="space-y-3">
             {authError && (
               <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-3 text-red-200 text-sm text-center">
