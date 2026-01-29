@@ -7,6 +7,7 @@ import {
     signOut as firebaseSignOut,
     signInWithPopup,
     GoogleAuthProvider,
+    updateProfile,
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword
 } from "firebase/auth";
@@ -17,7 +18,7 @@ interface AuthContextType {
     loading: boolean;
     signInWithGoogle: () => Promise<void>;
     loginWithEmail: (email: string, password: string) => Promise<void>;
-    signupWithEmail: (email: string, password: string) => Promise<void>;
+    signupWithEmail: (email: string, password: string, name: string) => Promise<void>;
     logout: () => Promise<void>;
 }
 
@@ -64,9 +65,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
-    const signupWithEmail = async (email: string, password: string) => {
+    const signupWithEmail = async (email: string, password: string, name: string) => {
         try {
-            await createUserWithEmailAndPassword(auth, email, password);
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            await updateProfile(userCredential.user, {
+                displayName: name
+            });
         } catch (error) {
             console.error("Error signing up with email: ", error);
             throw error;

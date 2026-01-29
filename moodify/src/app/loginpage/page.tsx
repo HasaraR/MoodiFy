@@ -11,13 +11,14 @@ const loginSchema = z.object({
 });
 
 const signupSchema = loginSchema.extend({
+  name: z.string().min(2, "Name must be at least 2 characters"),
   confirmPassword: z.string()
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"],
 });
 
-type LoginFormData = z.infer<typeof loginSchema> & { confirmPassword?: string };
+type LoginFormData = z.infer<typeof loginSchema> & { confirmPassword?: string; name?: string };
 
 // Google Icon SVG
 const GoogleIcon = () => (
@@ -30,6 +31,7 @@ const GoogleIcon = () => (
 );
 
 export default function LoginPage() {
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -65,7 +67,7 @@ export default function LoginPage() {
 
     // Validate input
     const schema = isSignUp ? signupSchema : loginSchema;
-    const data = isSignUp ? { email, password, confirmPassword } : { email, password };
+    const data = isSignUp ? { email, password, confirmPassword, name } : { email, password };
 
     // safeParse types are slightly different for login vs signup, so we cast data to any or handle appropriately
     const result = schema.safeParse(data);
@@ -75,7 +77,8 @@ export default function LoginPage() {
       setErrors({
         email: fieldErrors.email?.[0],
         password: fieldErrors.password?.[0],
-        confirmPassword: (fieldErrors as any).confirmPassword?.[0]
+        confirmPassword: (fieldErrors as any).confirmPassword?.[0],
+        name: (fieldErrors as any).name?.[0]
       });
       setIsLoading(false);
       return;
@@ -83,7 +86,7 @@ export default function LoginPage() {
 
     try {
       if (isSignUp) {
-        await signupWithEmail(email, password);
+        await signupWithEmail(email, password, name);
       } else {
         await loginWithEmail(email, password);
       }
@@ -115,9 +118,15 @@ export default function LoginPage() {
           case 'auth/weak-password':
             errorMessage = "Password is too weak. It should be at least 6 characters.";
             break;
+          case 'auth/operation-not-allowed':
+            errorMessage = "Email/Password sign-in is not enabled. Please enable it in the Firebase Console.";
+            break;
           default:
-            errorMessage = "An error occurred. Please try again.";
+            // Show the actual error message for debugging
+            errorMessage = `Error: ${error.message} (${error.code})`;
         }
+      } else {
+        errorMessage = `An unexpected error occurred: ${error.message}`;
       }
       setAuthError(errorMessage);
       setIsLoading(false);
@@ -128,9 +137,9 @@ export default function LoginPage() {
     try {
       await signInWithGoogle();
       router.push('/camera_access');
-    } catch (error) {
+    } catch (error: any) {
       console.error("Google sign in failed", error);
-      alert("Google sign in failed.");
+      alert(`Google sign in failed: ${error.message}`);
     }
   };
 
@@ -191,6 +200,24 @@ export default function LoginPage() {
                 {authError}
               </div>
             )}
+            {/* Name Field (Sign Up only) */}
+            <div className={`transition-all duration-300 overflow-hidden ${isSignUp ? 'max-h-24 opacity-100 mb-0' : 'max-h-0 opacity-0 mb-0'}`}>
+              <label htmlFor="name" className="block text-sm font-medium mb-1 text-white">
+                Full Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={handleSubmit}
+                className={`w-full px-3 py-2 backdrop-blur-xl bg-white/10 border-2 ${errors.name ? 'border-red-500/50' : 'border-white/20'} rounded-lg text-white text-sm placeholder-white/50 focus:outline-none focus:border-white/40 focus:bg-white/15 transition-all`}
+                placeholder="Enter your name"
+                disabled={!isSignUp}
+              />
+              {errors.name && <p className="text-red-300 text-sm mt-1">{errors.name}</p>}
+            </div>
+
             {/* Email Field */}
             <div>
               <label htmlFor="email" className="block text-sm font-medium mb-1 text-white">
