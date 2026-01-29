@@ -16,7 +16,7 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = getApps().length === 0 ? initializeApp(
     firebaseConfig.apiKey ? firebaseConfig : {
-        apiKey: "AIzaSyDummyKeyForBuildProcess_____________0",
+        apiKey: "AIzaSyD_EXAMPLE_KEY_FOR_BUILD_PROCESS_0",
         authDomain: "dummy-domain.firebaseapp.com",
         projectId: "dummy-project",
         storageBucket: "dummy-bucket.appspot.com",
