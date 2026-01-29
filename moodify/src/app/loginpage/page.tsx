@@ -3,6 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { z } from 'zod';
+
+const loginSchema = z.object({
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+type LoginFormData = z.infer<typeof loginSchema>;
 
 // Google Icon SVG
 const GoogleIcon = () => (
@@ -19,6 +27,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [errors, setErrors] = useState<Partial<LoginFormData>>({});
+  const [authError, setAuthError] = useState<string | null>(null);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
 
   const router = useRouter();
@@ -40,13 +50,51 @@ export default function LoginPage() {
   }, []);
 
   const handleLogin = async () => {
+    setErrors({});
+    setAuthError(null);
     setIsLoading(true);
+
+    // Validate input
+    const result = loginSchema.safeParse({ email, password });
+    if (!result.success) {
+      const fieldErrors = result.error.flatten().fieldErrors;
+      setErrors({
+        email: fieldErrors.email?.[0],
+        password: fieldErrors.password?.[0]
+      });
+      setIsLoading(false);
+      return;
+    }
+
     try {
       await loginWithEmail(email, password);
       router.push('/camera_access');
-    } catch (error) {
+    } catch (error: any) {
       console.error("Login failed", error);
-      alert("Login failed. Please check your credentials.");
+      let errorMessage = "Login failed. Please check your credentials.";
+
+      if (error.code) {
+        switch (error.code) {
+          case 'auth/invalid-email':
+            errorMessage = "Invalid email address.";
+            break;
+          case 'auth/user-disabled':
+            errorMessage = "This user account has been disabled.";
+            break;
+          case 'auth/user-not-found':
+            errorMessage = "No user found with this email.";
+            break;
+          case 'auth/wrong-password':
+            errorMessage = "Incorrect password.";
+            break;
+          case 'auth/invalid-credential':
+            errorMessage = "Invalid credentials provided.";
+            break;
+          default:
+            errorMessage = "An error occurred. Please try again.";
+        }
+      }
+      setAuthError(errorMessage);
       setIsLoading(false);
     }
   };
@@ -113,6 +161,11 @@ export default function LoginPage() {
         {/* Login Form Container - Glassmorphism */}
         <div className="relative backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 md:p-12 shadow-2xl">
           <div className="space-y-6">
+            {authError && (
+              <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-3 text-red-200 text-sm text-center">
+                {authError}
+              </div>
+            )}
             {/* Email Field */}
             <div>
               <label htmlFor="email" className="block text-lg font-medium mb-3 text-white">
@@ -124,9 +177,10 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 onKeyDown={handleSubmit}
-                className="w-full px-6 py-4 backdrop-blur-xl bg-white/10 border-2 border-white/20 rounded-xl text-white text-lg placeholder-white/50 focus:outline-none focus:border-white/40 focus:bg-white/15 transition-all"
+                className={`w-full px-6 py-4 backdrop-blur-xl bg-white/10 border-2 ${errors.email ? 'border-red-500/50' : 'border-white/20'} rounded-xl text-white text-lg placeholder-white/50 focus:outline-none focus:border-white/40 focus:bg-white/15 transition-all`}
                 placeholder="Enter your email"
               />
+              {errors.email && <p className="text-red-300 text-sm mt-1">{errors.email}</p>}
             </div>
 
             {/* Password Field */}
@@ -140,9 +194,10 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 onKeyDown={handleSubmit}
-                className="w-full px-6 py-4 backdrop-blur-xl bg-white/10 border-2 border-white/20 rounded-xl text-white text-lg placeholder-white/50 focus:outline-none focus:border-white/40 focus:bg-white/15 transition-all"
+                className={`w-full px-6 py-4 backdrop-blur-xl bg-white/10 border-2 ${errors.password ? 'border-red-500/50' : 'border-white/20'} rounded-xl text-white text-lg placeholder-white/50 focus:outline-none focus:border-white/40 focus:bg-white/15 transition-all`}
                 placeholder="Enter your password"
               />
+              {errors.password && <p className="text-red-300 text-sm mt-1">{errors.password}</p>}
             </div>
 
             {/* Login Button */}
