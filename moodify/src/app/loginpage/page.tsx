@@ -181,7 +181,7 @@ export default function LoginPage() {
             <img
               src="/logo.png"
               alt="MoodiFy Logo"
-              className="relative z-10 w-48 h-48 object-contain drop-shadow-2xl"
+              className="relative z-10 w-64 h-64 object-contain drop-shadow-2xl"
             />
           </div>
         </div>
