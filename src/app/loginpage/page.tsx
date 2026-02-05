@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { z } from 'zod';
@@ -187,10 +188,13 @@ export default function LoginPage() {
         <div className="flex justify-center mb-1">
           <div className="relative">
 
-            <img
+            <Image
               src="/logo.png"
               alt="MoodiFy Logo"
+              width={256}
+              height={256}
               className="relative z-10 w-48 h-48 md:w-64 md:h-64 object-contain drop-shadow-2xl"
+              priority
             />
           </div>
         </div>

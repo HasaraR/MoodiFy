@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
 // Custom SVG Icons
@@ -78,10 +79,12 @@ export default function HomePage() {
 
             {/* Logo */}
             <div className="relative z-10 w-80 h-80 flex items-center justify-center">
-              <img
+              <Image
                 src="/logo.png"
                 alt="MoodiFy Logo"
-                className="w-full h-full object-contain drop-shadow-2xl"
+                fill
+                className="object-contain drop-shadow-2xl"
+                priority
               />
             </div>
           </div>
