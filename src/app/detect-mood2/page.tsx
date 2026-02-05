@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 
 // Upload Icon SVG
 const UploadIcon = ({ className = "w-24 h-24" }: { className?: string }) => (
@@ -127,10 +128,11 @@ export default function UploadImagePage() {
           >
             {selectedImage ? (
               // Display uploaded image
-              <img
+              <Image
                 src={selectedImage}
                 alt="Uploaded"
-                className="w-full h-full object-cover"
+                fill
+                className="object-cover"
               />
             ) : (
               // Upload placeholder
