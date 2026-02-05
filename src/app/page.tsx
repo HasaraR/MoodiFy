@@ -47,7 +47,7 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative">
+    <div className="fixed inset-0 bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -70,15 +70,15 @@ export default function HomePage() {
       ))}
 
       {/* Main content */}
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-1 py-1 scale-90 origin-center">
+      <div className="relative z-10 flex flex-col items-center justify-center h-full px-1 py-1 scale-[0.8] origin-center overflow-hidden">
 
         {/* Logo with glassmorphic background */}
-        <div className={`relative mb-1 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
+        <div className={`relative mb-0 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
           <div className="relative">
 
 
             {/* Logo */}
-            <div className="relative z-10 w-80 h-80 flex items-center justify-center">
+            <div className="relative z-10 w-56 h-56 flex items-center justify-center">
               <Image
                 src="/logo.png"
                 alt="MoodiFy Logo"
@@ -96,12 +96,12 @@ export default function HomePage() {
         </h1>
 
         {/* Subtitle */}
-        <p className={`text-xl text-white/70 text-center max-w-3xl mb-8 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <p className={`text-xl text-white/70 text-center max-w-3xl mb-4 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           Our AI-powered mood detection helps you discover personalized music, books, videos, and wellness content based on how you feel right now
         </p>
 
         {/* Glassmorphic feature cards */}
-        <div className={`grid md:grid-cols-3 gap-6 max-w-5xl w-full mb-10 transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <div className={`grid md:grid-cols-3 gap-6 max-w-5xl w-full mb-6 transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
 
           {/* Card 1 - Glassmorphism */}
           <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20">

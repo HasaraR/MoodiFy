@@ -46,7 +46,7 @@ export default function MoodHistoryPage() {
   ];
 
   return (
-    <div className="min-h-[125vh] bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative">
+    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-y-auto overflow-x-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -69,7 +69,7 @@ export default function MoodHistoryPage() {
       ))}
 
       {/* Main content */}
-      <div className="relative z-10 px-6 py-8 max-w-7xl mx-auto">
+      <div className="relative z-10 px-6 py-8 max-w-7xl mx-auto scale-90 origin-top">
 
         {/* Back Button */}
         <button
