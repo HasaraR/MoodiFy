@@ -1,6 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { aiEngine } from '@/utils/ai/recommendationModel';
+
+// Sparkles Icon based on heroicons
+const SparklesIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
+  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+  </svg>
+);
 
 // Icons
 const MusicIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
@@ -43,6 +51,29 @@ export default function RecommendationsPage() {
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [activeTab, setActiveTab] = useState('Music');
+  const [isTraining, setIsTraining] = useState(true);
+  const [aiRecommendation, setAiRecommendation] = useState<string | null>(null);
+
+  useEffect(() => {
+    const initAI = async () => {
+      // Simulate/Train the model
+      console.log('Initializing AI Model...');
+      await aiEngine.train();
+
+      // Predict for current mood (Hardcoded 'Sad' for now as per UI)
+      const predictions = await aiEngine.predict('Sad');
+      console.log('AI Predictions:', predictions);
+
+      if (predictions.length > 0) {
+        const bestMatch = predictions[0].type;
+        setAiRecommendation(bestMatch);
+        setActiveTab(bestMatch); // Auto-select the best match
+      }
+      setIsTraining(false);
+    };
+
+    initAI();
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -171,7 +202,7 @@ export default function RecommendationsPage() {
 
         {/* Subtitle */}
         <p className={`text-xl text-white/80 mb-8 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          Here are personalized recommendations based on your current mood
+          {isTraining ? 'Training AI model...' : 'Here are personalized recommendations based on your current mood'}
         </p>
 
         {/* Category Tabs */}
@@ -182,6 +213,7 @@ export default function RecommendationsPage() {
           >
             <MusicIcon className="w-5 h-5" />
             Music
+            {aiRecommendation === 'Music' && <SparklesIcon className="w-4 h-4 text-yellow-300 animate-pulse" />}
           </button>
           <button
             onClick={() => setActiveTab('Books')}
@@ -189,6 +221,7 @@ export default function RecommendationsPage() {
           >
             <BookIcon className="w-5 h-5" />
             Books
+            {aiRecommendation === 'Books' && <SparklesIcon className="w-4 h-4 text-yellow-300 animate-pulse" />}
           </button>
           <button
             onClick={() => setActiveTab('Videos')}
@@ -196,6 +229,7 @@ export default function RecommendationsPage() {
           >
             <VideoIcon className="w-5 h-5" />
             Videos
+            {aiRecommendation === 'Videos' && <SparklesIcon className="w-4 h-4 text-yellow-300 animate-pulse" />}
           </button>
           <button
             onClick={() => setActiveTab('Meditation')}
@@ -203,6 +237,7 @@ export default function RecommendationsPage() {
           >
             <HeartIcon className="w-5 h-5" />
             Meditation
+            {aiRecommendation === 'Meditation' && <SparklesIcon className="w-4 h-4 text-yellow-300 animate-pulse" />}
           </button>
         </div>
 

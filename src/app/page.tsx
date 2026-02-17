@@ -70,7 +70,7 @@ export default function HomePage() {
       ))}
 
       {/* Main content */}
-      <div className="relative z-10 flex flex-col items-center justify-center h-full px-1 py-1 scale-[0.8] origin-center overflow-hidden">
+      <div className="relative z-10 flex flex-col items-center justify-center gap-6 h-full px-4 py-4 scale-[0.8] origin-center">
 
         {/* Logo with glassmorphic background */}
         <div className={`relative mb-0 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
@@ -78,7 +78,7 @@ export default function HomePage() {
 
 
             {/* Logo */}
-            <div className="relative z-10 w-56 h-56 flex items-center justify-center">
+            <div className="relative z-10 w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 flex items-center justify-center transition-all duration-500">
               <Image
                 src="/logo.png"
                 alt="MoodiFy Logo"
@@ -91,17 +91,17 @@ export default function HomePage() {
         </div>
 
         {/* Main heading */}
-        <h1 className={`text-5xl md:text-6xl font-bold text-center mb-3 max-w-4xl transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <h1 className={`text-4xl md:text-5xl lg:text-6xl font-bold text-center mb-0 max-w-4xl transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           Feel Better with Smart Recommendations
         </h1>
 
         {/* Subtitle */}
-        <p className={`text-xl text-white/70 text-center max-w-3xl mb-4 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <p className={`text-lg md:text-xl text-white/70 text-center max-w-3xl mb-0 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           Our AI-powered mood detection helps you discover personalized music, books, videos, and wellness content based on how you feel right now
         </p>
 
         {/* Glassmorphic feature cards */}
-        <div className={`grid md:grid-cols-3 gap-6 max-w-5xl w-full mb-6 transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <div className={`grid md:grid-cols-3 gap-4 lg:gap-6 max-w-5xl w-full mb-0 transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
 
           {/* Card 1 - Glassmorphism */}
           <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20">
