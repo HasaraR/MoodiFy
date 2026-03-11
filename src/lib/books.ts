@@ -1,3 +1,19 @@
+// Type definitions
+interface GoogleBook {
+    id: string;
+    volumeInfo: {
+        title: string;
+        authors?: string[];
+        imageLinks?: { thumbnail: string };
+        description?: string;
+        previewLink: string;
+    };
+}
+
+interface GoogleBooksResponse {
+    items?: GoogleBook[];
+}
+
 const moodToBookQuery: Record<string, string> = {
     happy:    'comedy humor feel-good',
     sad:      'self-help healing comfort',
@@ -20,15 +36,15 @@ export async function getBooksByMood(mood: string) {
         const res = await fetch(
             `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=8&key=${apiKey}&langRestrict=en&orderBy=relevance`
         );
-        const data = await res.json();
+        const data = (await res.json()) as GoogleBooksResponse;
 
-        return data.items?.map((item: any) => ({
+        return data.items?.map((item: GoogleBook) => ({
             id: item.id,
             title: item.volumeInfo.title,
             author: item.volumeInfo.authors?.[0] || 'Unknown',
             thumbnail: item.volumeInfo.imageLinks?.thumbnail,
             description: item.volumeInfo.description?.slice(0, 120) + '...' || 'No description available',
-            previewLink: item.volumeInfo.previewLink,
+            externalUrl: item.volumeInfo.previewLink,
             contentType: 'book'
         })) || [];
     } catch (error) {

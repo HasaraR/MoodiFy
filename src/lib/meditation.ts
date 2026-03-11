@@ -1,5 +1,19 @@
 // YouTube is easiest; Calm/Insight Timer don't have free public APIs
 
+// Type definitions
+interface YouTubeVideo {
+    id: { videoId: string };
+    snippet: {
+        title: string;
+        channelTitle: string;
+        thumbnails: { medium?: { url: string } };
+    };
+}
+
+interface YouTubeResponse {
+    items?: YouTubeVideo[];
+}
+
 const moodToMeditationQuery: Record<string, string> = {
     happy:    'gratitude meditation joy',
     sad:      'guided meditation sadness healing compassion',
@@ -22,9 +36,9 @@ export async function getMeditationByMood(mood: string) {
         const res = await fetch(
             `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&maxResults=8&videoDuration=medium&key=${apiKey}&safeSearch=strict`
         );
-        const data = await res.json();
+        const data = (await res.json()) as YouTubeResponse;
 
-        return data.items?.map((item: any) => ({
+        return data.items?.map((item: YouTubeVideo) => ({
             id: item.id.videoId,
             title: item.snippet.title,
             channel: item.snippet.channelTitle,

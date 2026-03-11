@@ -1,3 +1,17 @@
+// Type definitions
+interface YouTubeVideo {
+    id: { videoId: string };
+    snippet: {
+        title: string;
+        channelTitle: string;
+        thumbnails: { medium?: { url: string } };
+    };
+}
+
+interface YouTubeResponse {
+    items?: YouTubeVideo[];
+}
+
 const moodToYouTubeQuery: Record<string, string> = {
     happy:    'happy uplifting music playlist',
     sad:      'comforting relaxing music sad mood',
@@ -20,9 +34,9 @@ export async function getVideosByMood(mood: string) {
         const res = await fetch(
             `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&maxResults=8&videoCategoryId=10&key=${apiKey}&safeSearch=strict`
         );
-        const data = await res.json();
+        const data = (await res.json()) as YouTubeResponse;
 
-        return data.items?.map((item: any) => ({
+        return data.items?.map((item: YouTubeVideo) => ({
             id: item.id.videoId,
             title: item.snippet.title,
             channel: item.snippet.channelTitle,

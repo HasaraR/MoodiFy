@@ -1,3 +1,17 @@
+// Type definitions
+interface SpotifyTrack {
+    id: string;
+    name: string;
+    artists: Array<{ name: string }>;
+    album: { images: Array<{ url: string }> };
+    preview_url: string | null;
+    external_urls: { spotify: string };
+}
+
+interface SpotifyResponse {
+    tracks: SpotifyTrack[];
+}
+
 const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
 
@@ -57,9 +71,9 @@ export async function getMusicByMood(mood: string) {
             `https://api.spotify.com/v1/recommendations?${query}`,
             { headers: { Authorization: `Bearer ${token}` } }
         );
-        const data = await res.json();
+        const data = (await res.json()) as SpotifyResponse;
 
-        return data.tracks.map((track: any) => ({
+        return data.tracks.map((track: SpotifyTrack) => ({
             id: track.id,
             title: track.name,
             artist: track.artists[0].name,
