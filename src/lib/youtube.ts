@@ -1,0 +1,37 @@
+const moodToYouTubeQuery: Record<string, string> = {
+    happy:    'happy uplifting music playlist',
+    sad:      'comforting relaxing music sad mood',
+    angry:    'calm down anger management meditation',
+    neutral:  'focus productivity lo-fi music',
+    surprise: 'amazing facts interesting videos',
+    fear:     'overcoming fear motivation',
+    disgust:  'positivity feel better wellness'
+};
+
+export async function getVideosByMood(mood: string) {
+    try {
+        const query = moodToYouTubeQuery[mood] || 'wellness';
+        const apiKey = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
+
+        if (!apiKey) {
+            throw new Error('YouTube API key not configured');
+        }
+
+        const res = await fetch(
+            `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&maxResults=8&videoCategoryId=10&key=${apiKey}&safeSearch=strict`
+        );
+        const data = await res.json();
+
+        return data.items?.map((item: any) => ({
+            id: item.id.videoId,
+            title: item.snippet.title,
+            channel: item.snippet.channelTitle,
+            thumbnail: item.snippet.thumbnails.medium?.url,
+            externalUrl: `https://www.youtube.com/watch?v=${item.id.videoId}`,
+            contentType: 'video'
+        })) || [];
+    } catch (error) {
+        console.error('Error fetching videos:', error);
+        return [];
+    }
+}

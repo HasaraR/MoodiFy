@@ -39,10 +39,28 @@ const LogoutIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
   </svg>
 );
 
+interface Recommendation {
+  id: string;
+  title: string;
+  artist?: string;
+  author?: string;
+  channel?: string;
+  description?: string;
+  thumbnail?: string;
+  albumArt?: string;
+  previewUrl?: string;
+  externalUrl: string;
+  contentType: string;
+}
+
 export default function RecommendationsPage() {
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [activeTab, setActiveTab] = useState('Music');
+  const [detectedMood, setDetectedMood] = useState<string>('neutral');
+  const [recommendations, setRecommendations] = useState<{ music?: Recommendation[]; books?: Recommendation[]; videos?: Recommendation[]; meditation?: Recommendation[] } | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -61,41 +79,42 @@ export default function RecommendationsPage() {
     return () => clearTimeout(timer);
   }, []);
 
-  const musicRecommendations = [
-    { id: 1, type: 'Music', title: 'Comforting Melodies', description: 'Gentle music for emotional support', action: 'Play' },
-    { id: 2, type: 'Music', title: 'Lofi Beats', description: 'Relaxing beats to calm your mind', action: 'Play' },
-    { id: 3, type: 'Music', title: 'Piano Ballads', description: 'Soft piano tunes for reflection', action: 'Play' },
-    { id: 4, type: 'Music', title: 'Nature Sounds', description: 'Soothing sounds of nature', action: 'Play' }
-  ];
+  // Fetch recommendations from API based on detected mood
+  useEffect(() => {
+    const fetchRecommendations = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const response = await fetch(`/api/recommendations?mood=${detectedMood}`);
+        if (!response.ok) throw new Error('Failed to fetch recommendations');
+        const data = await response.json();
+        setRecommendations(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Unknown error');
+        console.error('Error fetching recommendations:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  const bookRecommendations = [
-    { id: 1, type: 'Books', title: 'The Art of Happiness', description: 'A guide to kindness and compassion', action: 'Read' },
-    { id: 2, type: 'Books', title: 'Mindfulness in Plain English', description: 'Simple steps to mindfulness', action: 'Read' },
-    { id: 3, type: 'Books', title: 'Constructive Living', description: 'Action-oriented therapy', action: 'Read' },
-    { id: 4, type: 'Books', title: 'Learned Optimism', description: 'How to change your mind and your life', action: 'Read' }
-  ];
+    fetchRecommendations();
+  }, [detectedMood]);
 
-  const videoRecommendations = [
-    { id: 1, type: 'Videos', title: 'Understanding Grief', description: 'A TED talk about dealing with loss', action: 'Watch' },
-    { id: 2, type: 'Videos', title: 'Guided Relaxation', description: '10 minute visual relaxation', action: 'Watch' },
-    { id: 3, type: 'Videos', title: 'The Power of Vulnerability', description: 'Dr. Brené Brown on connection', action: 'Watch' },
-    { id: 4, type: 'Videos', title: 'Daily Yoga Routine', description: 'Gentle yoga for stress leaf', action: 'Watch' }
-  ];
-
-  const meditationRecommendations = [
-    { id: 1, type: 'Meditation', title: 'Breathing Space', description: '3-minute focus on breath', action: 'Start' },
-    { id: 2, type: 'Meditation', title: 'Body Scan', description: 'Relaxing body scan meditation', action: 'Start' },
-    { id: 3, type: 'Meditation', title: 'Loving Kindness', description: 'Developing compassion for yourself', action: 'Start' },
-    { id: 4, type: 'Meditation', title: 'Sleep Meditation', description: 'Drift off to sleep peacefully', action: 'Start' }
-  ];
-
-  const getRecommendations = () => {
+  const getRecommendations = (): Recommendation[] => {
+    if (!recommendations) return [];
+    
     switch (activeTab) {
-      case 'Music': return musicRecommendations;
-      case 'Books': return bookRecommendations;
-      case 'Videos': return videoRecommendations;
-      case 'Meditation': return meditationRecommendations;
-      default: return musicRecommendations;
+      case 'Music': return recommendations.music || [];
+      case 'Books': return recommendations.books || [];
+      case 'Videos': return recommendations.videos || [];
+      case 'Meditation': return recommendations.meditation || [];
+      default: return recommendations.music || [];
+    }
+  };
+
+  const handleOpenContent = (item: Recommendation) => {
+    if (item.externalUrl) {
+      window.open(item.externalUrl, '_blank');
     }
   };
 
@@ -116,7 +135,7 @@ export default function RecommendationsPage() {
   };
 
   return (
-    <div className="min-h-[125vh] bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative">
+    <div className="min-h-[125vh] bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative" suppressHydrationWarning>
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -125,29 +144,33 @@ export default function RecommendationsPage() {
       </div>
 
       {/* Floating glassmorphic shapes */}
-      {floatingElements.map((el) => (
-        <div
-          key={el.id}
-          className="absolute w-32 h-32 rounded-full backdrop-blur-xl bg-white/5 border border-white/10"
-          style={{
-            left: el.left,
-            top: el.top,
-            animation: `float ${el.duration}s ease-in-out infinite`,
-            animationDelay: `${el.delay}s`
-          }}
-        />
-      ))}
+      <div suppressHydrationWarning>
+        {floatingElements.map((el) => (
+          <div
+            key={el.id}
+            className="absolute w-32 h-32 rounded-full backdrop-blur-xl bg-white/5 border border-white/10"
+            style={{
+              left: el.left,
+              top: el.top,
+              animation: `float ${el.duration}s ease-in-out infinite`,
+              animationDelay: `${el.delay}s`
+            }}
+          />
+        ))}
+      </div>
 
       {/* Main content */}
       <div className="relative z-10 px-6 py-8 max-w-7xl mx-auto">
 
         {/* Header */}
-        <div className={`flex items-center justify-between mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
+        <div className={`flex items-center justify-between mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`} suppressHydrationWarning>
           <div className="flex items-center gap-4">
             <h1 className="text-4xl font-bold">MoodiFy</h1>
             <div className="backdrop-blur-lg bg-white/20 border-2 border-white/30 rounded-full px-5 py-2 flex items-center gap-2">
-              <span className="text-2xl">😔</span>
-              <span className="font-semibold">Sad</span>
+              <span className="text-2xl">
+                {detectedMood === 'happy' ? '😊' : detectedMood === 'sad' ? '😔' : detectedMood === 'angry' ? '😠' : '😐'}
+              </span>
+              <span className="font-semibold capitalize">{detectedMood}</span>
             </div>
           </div>
 
@@ -170,7 +193,7 @@ export default function RecommendationsPage() {
         </div>
 
         {/* Subtitle */}
-        <p className={`text-xl text-white/80 mb-8 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <p className={`text-xl text-white/80 mb-8 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`} suppressHydrationWarning>
           Here are personalized recommendations based on your current mood
         </p>
 
@@ -206,32 +229,82 @@ export default function RecommendationsPage() {
           </button>
         </div>
 
-        {/* Recommendations Grid */}
-        <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          {getRecommendations().map((item) => (
-            <div key={item.id} className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 hover:bg-white/15 transition-all duration-300">
-              <div className="flex items-center gap-3 mb-4">
-                {getIcon(item.type)}
-                <h3 className="text-xl font-semibold">{item.type}</h3>
-              </div>
-
-              <h4 className="text-2xl font-bold mb-2">{item.title}</h4>
-              <p className="text-white/70 mb-6">{item.description}</p>
-
-              <div className="flex gap-3">
-                <button className="flex-1 backdrop-blur-lg bg-purple-600/50 hover:bg-purple-600/70 border-2 border-purple-400/40 rounded-xl py-3 font-semibold transition-all duration-300">
-                  {item.action}
-                </button>
-                <button
-                  onClick={handleRate}
-                  className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300"
-                >
-                  Rate
-                </button>
-              </div>
+        {/* Loading State */}
+        {isLoading && (
+          <div className={`text-center py-12 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
+            <div className="inline-block">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
             </div>
-          ))}
-        </div>
+            <p className="text-white/70 mt-4">Loading recommendations...</p>
+          </div>
+        )}
+
+        {/* Error State */}
+        {error && (
+          <div className={`text-center py-12 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
+            <p className="text-red-300">Error: {error}</p>
+            <p className="text-white/70 mt-2">Please check your API keys in .env.local</p>
+          </div>
+        )}
+
+        {/* Recommendations Grid */}
+        {!isLoading && !error && (
+          <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+            {getRecommendations().length > 0 ? (
+              getRecommendations().map((item) => (
+                <div key={item.id} className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 hover:bg-white/15 transition-all duration-300 flex flex-col">
+                  {/* Image/Thumbnail */}
+                  {(item.thumbnail || item.albumArt) && (
+                    <div className="mb-4 rounded-2xl overflow-hidden h-40 bg-black/20">
+                      <img 
+                        src={item.thumbnail || item.albumArt} 
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-3 mb-4">
+                    {getIcon(activeTab)}
+                    <h3 className="text-xl font-semibold">{activeTab}</h3>
+                  </div>
+
+                  <h4 className="text-2xl font-bold mb-2 line-clamp-2">{item.title}</h4>
+                  
+                  {/* Metadata */}
+                  {(item.artist || item.author || item.channel) && (
+                    <p className="text-white/60 mb-2 text-sm">
+                      {item.artist || item.author || item.channel}
+                    </p>
+                  )}
+
+                  {item.description && (
+                    <p className="text-white/70 mb-6 text-sm line-clamp-2">{item.description}</p>
+                  )}
+
+                  <div className="flex gap-3 mt-auto">
+                    <button 
+                      onClick={() => handleOpenContent(item)}
+                      className="flex-1 backdrop-blur-lg bg-purple-600/50 hover:bg-purple-600/70 border-2 border-purple-400/40 rounded-xl py-3 font-semibold transition-all duration-300"
+                    >
+                      {activeTab === 'Music' ? 'Play' : activeTab === 'Books' ? 'Read' : 'Watch'}
+                    </button>
+                    <button
+                      onClick={handleRate}
+                      className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300"
+                    >
+                      Rate
+                    </button>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="col-span-full text-center py-12">
+                <p className="text-white/70">No recommendations available for this mood</p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <style jsx>{`
