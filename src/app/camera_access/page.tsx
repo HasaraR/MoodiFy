@@ -1,7 +1,16 @@
 'use client';
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
 
+// Back Arrow Icon
+const BackArrowIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+  </svg>
+);
+
+// Camera Icon
 const CameraIconCustom = ({ className = "w-12 h-12" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect x="3" y="6" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.5" fill="none" />
@@ -10,13 +19,15 @@ const CameraIconCustom = ({ className = "w-12 h-12" }: { className?: string }) =
   </svg>
 );
 
+// Upload Icon
 const UploadIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
   <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
     <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
   </svg>
 );
 
-export default function MoodDetection1Page() {
+export default function CameraAccessPage() {
+  const router = useRouter();
   const [isVisible, setIsVisible] = React.useState(false);
   const [floatingElements, setFloatingElements] = React.useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
 
@@ -48,7 +59,7 @@ export default function MoodDetection1Page() {
       stream.getTracks().forEach(track => track.stop());
 
       // Navigate to detect-mood page
-      window.location.href = '/detect-mood';
+      router.push('/detect-mood');
     } catch (error) {
       console.error('Camera access denied', error);
       alert('Camera access is required to detect your mood. Please allow camera access and try again.');
@@ -57,11 +68,16 @@ export default function MoodDetection1Page() {
 
   const handleImageUpload = () => {
     // Navigate to detect-mood2 page
-    window.location.href = '/detect-mood2';
+    router.push('/detect-mood2');
+  };
+
+  const handleBack = () => {
+    // Navigate back to login page
+    router.push('/loginpage');
   };
 
   return (
-    <div className="min-h-[125vh] bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden flex items-center justify-center">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -82,6 +98,15 @@ export default function MoodDetection1Page() {
           }}
         />
       ))}
+
+      {/* Back Button - Top Left */}
+      <button
+        onClick={handleBack}
+        className={`fixed top-6 left-6 z-20 backdrop-blur-xl bg-white/10 hover:bg-white/20 border-2 border-white/30 hover:border-white/40 rounded-xl p-3 transition-all duration-300 hover:scale-110 hover:shadow-xl hover:shadow-white/20 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10'}`}
+        aria-label="Go back to login"
+      >
+        <BackArrowIcon className="w-6 h-6 text-white" />
+      </button>
 
       {/* Main glassmorphic card */}
       <div className={`relative z-10 w-full max-w-md transition-all duration-1000 ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>

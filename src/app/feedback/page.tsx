@@ -61,7 +61,7 @@ export default function FeedbackPage() {
   };
 
   return (
-    <div className="min-h-[125vh] bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-y-auto flex items-center justify-center">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
