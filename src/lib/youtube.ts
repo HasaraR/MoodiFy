@@ -13,13 +13,13 @@ interface YouTubeResponse {
 }
 
 const moodToYouTubeQuery: Record<string, string> = {
-    happy:    'happy uplifting music playlist',
-    sad:      'comforting relaxing music sad mood',
-    angry:    'calm down anger management meditation',
-    neutral:  'focus productivity lo-fi music',
+    happy: 'happy uplifting music playlist',
+    sad: 'comforting relaxing music sad mood',
+    angry: 'calm down anger management meditation',
+    neutral: 'focus productivity lo-fi music',
     surprise: 'amazing facts interesting videos',
-    fear:     'overcoming fear motivation',
-    disgust:  'positivity feel better wellness'
+    fear: 'overcoming fear motivation',
+    disgust: 'positivity feel better wellness'
 };
 
 export async function getVideosByMood(mood: string) {

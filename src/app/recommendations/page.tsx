@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 
 interface Recommendation {
   id: string;
@@ -55,7 +56,6 @@ export default function RecommendationsPage() {
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [activeTab, setActiveTab] = useState('Music');
-  const [detectedMood, setDetectedMood] = useState<string>('neutral');
   const [recommendations, setRecommendations] = useState<{ music?: Recommendation[]; books?: Recommendation[]; videos?: Recommendation[]; meditation?: Recommendation[] } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -172,7 +172,7 @@ export default function RecommendationsPage() {
 
         {error && <div className={`text-center py-12 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100' : 'opacity-0'}`}><p className="text-red-300">Error: {error}</p><p className="text-white/70 mt-2">Please check your API keys in .env.local</p></div>}
 
-        {!isLoading && !error && <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>{getRecommendations().length > 0 ? getRecommendations().map((item) => <div key={item.id} className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 hover:bg-white/15 transition-all duration-300 flex flex-col">{(item.thumbnail || item.albumArt) && <div className="mb-4 rounded-2xl overflow-hidden h-40 bg-black/20"><img src={item.thumbnail || item.albumArt || ''} alt={item.title} className="w-full h-full object-cover" /></div>}<div className="flex items-center gap-3 mb-4">{getIcon(activeTab)}<h3 className="text-xl font-semibold">{activeTab}</h3></div><h4 className="text-2xl font-bold mb-2 line-clamp-2">{item.title}</h4>{(item.artist || item.author || item.channel) && <p className="text-white/60 mb-2 text-sm">{item.artist || item.author || item.channel}</p>}{item.description && <p className="text-white/70 mb-6 text-sm line-clamp-2">{item.description}</p>}<div className="flex gap-3 mt-auto"><button onClick={() => handleOpenContent(item)} className="flex-1 backdrop-blur-lg bg-purple-600/50 hover:bg-purple-600/70 border-2 border-purple-400/40 rounded-xl py-3 font-semibold transition-all duration-300">{activeTab === 'Music' ? 'Play' : activeTab === 'Books' ? 'Read' : 'Watch'}</button><button onClick={handleRate} className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300">Rate</button></div></div>) : <div className="col-span-full text-center py-12"><p className="text-white/70">No recommendations available for this mood</p></div>}</div>}
+        {!isLoading && !error && <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>{getRecommendations().length > 0 ? getRecommendations().map((item) => <div key={item.id} className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 hover:bg-white/15 transition-all duration-300 flex flex-col">{(item.thumbnail || item.albumArt) && <div className="mb-4 rounded-2xl overflow-hidden h-40 bg-black/20 relative"><Image src={item.thumbnail || item.albumArt || ''} alt={item.title} fill className="object-cover" /></div>}<div className="flex items-center gap-3 mb-4">{getIcon(activeTab)}<h3 className="text-xl font-semibold">{activeTab}</h3></div><h4 className="text-2xl font-bold mb-2 line-clamp-2">{item.title}</h4>{(item.artist || item.author || item.channel) && <p className="text-white/60 mb-2 text-sm">{item.artist || item.author || item.channel}</p>}{item.description && <p className="text-white/70 mb-6 text-sm line-clamp-2">{item.description}</p>}<div className="flex gap-3 mt-auto"><button onClick={() => handleOpenContent(item)} className="flex-1 backdrop-blur-lg bg-purple-600/50 hover:bg-purple-600/70 border-2 border-purple-400/40 rounded-xl py-3 font-semibold transition-all duration-300">{activeTab === 'Music' ? 'Play' : activeTab === 'Books' ? 'Read' : 'Watch'}</button><button onClick={handleRate} className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300">Rate</button></div></div>) : <div className="col-span-full text-center py-12"><p className="text-white/70">No recommendations available for this mood</p></div>}</div>}
       </div>
 
       <style jsx>{`

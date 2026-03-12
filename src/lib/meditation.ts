@@ -15,13 +15,13 @@ interface YouTubeResponse {
 }
 
 const moodToMeditationQuery: Record<string, string> = {
-    happy:    'gratitude meditation joy',
-    sad:      'guided meditation sadness healing compassion',
-    angry:    'anger release meditation breathing exercise',
-    neutral:  'mindfulness meditation beginner',
+    happy: 'gratitude meditation joy',
+    sad: 'guided meditation sadness healing compassion',
+    angry: 'anger release meditation breathing exercise',
+    neutral: 'mindfulness meditation beginner',
     surprise: 'grounding meditation 5 minutes',
-    fear:     'anxiety relief meditation calm',
-    disgust:  'self-love meditation positive affirmations'
+    fear: 'anxiety relief meditation calm',
+    disgust: 'self-love meditation positive affirmations'
 };
 
 export async function getMeditationByMood(mood: string) {
