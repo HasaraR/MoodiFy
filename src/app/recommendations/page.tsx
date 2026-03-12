@@ -56,6 +56,7 @@ export default function RecommendationsPage() {
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [activeTab, setActiveTab] = useState('Music');
+  const [detectedMood, setDetectedMood] = useState<string>('neutral');
   const [recommendations, setRecommendations] = useState<{ music?: Recommendation[]; books?: Recommendation[]; videos?: Recommendation[]; meditation?: Recommendation[] } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -123,7 +124,7 @@ export default function RecommendationsPage() {
   };
 
   return (
-    <div className="min-h-[125vh] bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden relative" suppressHydrationWarning>
+    <div className="min-h-screen bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-x-hidden relative" suppressHydrationWarning>
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
         <div className="absolute top-1/3 -right-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>

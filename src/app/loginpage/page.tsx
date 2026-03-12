@@ -160,7 +160,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white flex items-center justify-center px-4 py-8 md:px-6 md:py-12 overflow-hidden relative">
+    <div className="fixed inset-0 bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white flex items-center justify-center px-4 py-8 md:px-6 md:py-12 overflow-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -183,7 +183,7 @@ export default function LoginPage() {
       ))}
 
       {/* Login Container */}
-      <div className={`relative z-10 w-full max-w-md transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+      <div className={`relative z-10 w-full max-w-md transition-all duration-1000 scale-90 origin-center ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
         {/* Logo with glassmorphic background */}
         <div className="flex justify-center mb-1">
           <div className="relative">
