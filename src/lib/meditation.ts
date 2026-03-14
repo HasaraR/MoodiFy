@@ -36,6 +36,12 @@ export async function getMeditationByMood(mood: string) {
         const res = await fetch(
             `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&maxResults=8&videoDuration=medium&key=${apiKey}&safeSearch=strict`
         );
+
+        if (!res.ok) {
+            const errorBody = await res.text();
+            throw new Error(`Meditation API (YouTube) error: ${res.status} ${res.statusText} - ${errorBody}`);
+        }
+
         const data = (await res.json()) as YouTubeResponse;
 
         return data.items?.map((item: YouTubeVideo) => ({

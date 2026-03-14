@@ -36,6 +36,12 @@ export async function getBooksByMood(mood: string) {
         const res = await fetch(
             `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=8&key=${apiKey}&langRestrict=en&orderBy=relevance`
         );
+
+        if (!res.ok) {
+            const errorBody = await res.text();
+            throw new Error(`Google Books API error: ${res.status} ${res.statusText} - ${errorBody}`);
+        }
+
         const data = (await res.json()) as GoogleBooksResponse;
 
         return data.items?.map((item: GoogleBook) => ({

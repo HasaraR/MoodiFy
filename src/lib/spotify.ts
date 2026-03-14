@@ -54,7 +54,15 @@ async function getSpotifyToken(): Promise<string> {
         },
         body: 'grant_type=client_credentials'
     });
+    if (!res.ok) {
+        const errorBody = await res.text();
+        throw new Error(`Spotify token error: ${res.status} ${res.statusText} - ${errorBody}`);
+    }
+
     const data = await res.json();
+    if (!data.access_token) {
+        throw new Error('Spotify token response missing access_token');
+    }
     return data.access_token;
 }
 
@@ -82,6 +90,12 @@ export async function getMusicByMood(mood: string) {
             `https://api.spotify.com/v1/recommendations?${query}`,
             { headers: { Authorization: `Bearer ${token}` } }
         );
+
+        if (!res.ok) {
+            const errorBody = await res.text();
+            throw new Error(`Spotify recommendations error: ${res.status} ${res.statusText} - ${errorBody}`);
+        }
+
         const data = (await res.json()) as SpotifyResponse;
 
         return data.tracks.map((track: SpotifyTrack) => ({

@@ -50,14 +50,38 @@ export default function DetectmoodPage() {
 
   const startCamera = async () => {
     try {
+      // First attempt: Request user-facing camera
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'user' }
       });
       setStream(mediaStream);
       setIsCameraActive(true);
-    } catch (error) {
-      console.error('Error accessing camera:', error);
-      alert('Unable to access camera. Please ensure camera permissions are granted.');
+    } catch (err: unknown) {
+      const error = err instanceof Error ? err : new Error(String(err));
+      console.warn('Initial camera access failed, trying fallback...', error);
+      
+      // Fallback: Request any available video device if "user" camera isn't found
+      if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+        try {
+          const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true });
+          setStream(fallbackStream);
+          setIsCameraActive(true);
+          return;
+        } catch (fallbackErr) {
+          console.error('Fallback camera access also failed:', fallbackErr);
+        }
+      }
+
+      console.error('Final error accessing camera:', error);
+      if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+        alert('Could not start video source. This usually happens because your camera is already being used by another application (like Zoom, Teams, or another browser tab). Please close those apps and try again.');
+      } else if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+        alert('Camera access was denied. Please allow camera access in your browser settings to continue.');
+      } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+        alert('No camera detected. Please ensure your camera is connected and recognized by your system.');
+      } else {
+        alert('Unable to access camera. Please ensure your camera is connected and permissions are granted.');
+      }
     }
   };
 
