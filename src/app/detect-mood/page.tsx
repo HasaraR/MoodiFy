@@ -55,9 +55,15 @@ export default function DetectmoodPage() {
       });
       setStream(mediaStream);
       setIsCameraActive(true);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error accessing camera:', error);
-      alert('Unable to access camera. Please ensure camera permissions are granted.');
+      if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+        alert('Could not start video source. This usually happens because your camera is already being used by another application (like Zoom, Teams, or another browser tab). Please close those apps and try again.');
+      } else if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+        alert('Camera access was denied. Please allow camera access in your browser settings to continue.');
+      } else {
+        alert('Unable to access camera. Please ensure your camera is connected and permissions are granted.');
+      }
     }
   };
 

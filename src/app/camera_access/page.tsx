@@ -60,9 +60,16 @@ export default function CameraAccessPage() {
 
       // Navigate to detect-mood page
       router.push('/detect-mood');
-    } catch (error) {
-      console.error('Camera access denied', error);
-      alert('Camera access is required to detect your mood. Please allow camera access and try again.');
+    } catch (error: any) {
+      console.error('Camera access error', error);
+      
+      if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+        alert('Could not start video source. This usually happens because your camera is already being used by another application (like Zoom, Teams, or another browser tab). Please close those apps and try again.');
+      } else if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+        alert('Camera access was denied. Please allow camera access in your browser settings to continue.');
+      } else {
+        alert('An error occurred while accessing the camera. Please ensure your camera is connected and try again.');
+      }
     }
   };
 

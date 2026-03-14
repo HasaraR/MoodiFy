@@ -84,7 +84,7 @@ export async function getMusicByMood(mood: string) {
         );
         const data = (await res.json()) as SpotifyResponse;
 
-        return data.tracks.map((track: SpotifyTrack) => ({
+        return data.tracks?.map((track: SpotifyTrack) => ({
             id: track.id,
             title: track.name,
             artist: track.artists[0].name,
@@ -92,7 +92,7 @@ export async function getMusicByMood(mood: string) {
             previewUrl: track.preview_url,
             externalUrl: track.external_urls.spotify,
             contentType: 'music'
-        }));
+        })) || [];
     } catch (error) {
         console.error('Error fetching music from Spotify:', error);
         return [];

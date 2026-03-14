@@ -61,7 +61,7 @@ export default function FeedbackPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-y-auto flex items-center justify-center">
+    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -83,8 +83,10 @@ export default function FeedbackPage() {
         />
       ))}
 
-      {/* Feedback Modal */}
-      <div className={`relative z-10 w-full max-w-2xl transition-all duration-1000 scale-90 origin-center ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
+      {/* Content Wrapper with scaling and scroll support */}
+      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden flex items-center justify-center py-12">
+        {/* Feedback Modal */}
+        <div className={`relative z-10 w-full max-w-2xl transition-all duration-1000 scale-90 origin-center ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
         <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-12 shadow-2xl relative">
 
           {/* Close Button */}
@@ -156,6 +158,7 @@ export default function FeedbackPage() {
           </button>
         </div>
       </div>
+    </div>
 
       <style jsx>{`
         @keyframes float {

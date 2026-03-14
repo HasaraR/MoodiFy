@@ -46,7 +46,7 @@ export default function MoodHistoryPage() {
   ];
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-y-auto overflow-x-hidden">
+    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -68,92 +68,94 @@ export default function MoodHistoryPage() {
         />
       ))}
 
-      {/* Main content */}
-      <div className="relative z-10 px-6 py-8 max-w-7xl mx-auto scale-90 origin-center">
+      {/* Main content wrapper with scroll support */}
+      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden">
+        <div className="relative z-10 px-6 py-8 max-w-7xl mx-auto scale-90 origin-center">
 
-        {/* Back Button */}
-        <button
-          onClick={() => window.location.href = '/recommendations'}
-          className={`backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2 mb-8 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}
-        >
-          <BackArrowIcon className="w-5 h-5" />
-          Back to Recommendations
-        </button>
+          {/* Back Button */}
+          <button
+            onClick={() => window.location.href = '/recommendations'}
+            className={`backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2 mb-8 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}
+          >
+            <BackArrowIcon className="w-5 h-5" />
+            Back to Recommendations
+          </button>
 
-        {/* Header */}
-        <div className={`mb-8 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <h1 className="text-5xl font-bold mb-3">Mood History</h1>
-          <p className="text-xl text-white/80">Track your emotional journey over time</p>
-        </div>
-
-        {/* Stats Cards */}
-        <div className={`grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 transition-all duration-1000 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-
-          {/* Total Sessions Card */}
-          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8">
-            <h3 className="text-xl font-semibold mb-4 text-white/80">Total Sessions</h3>
-            <p className="text-5xl font-bold">{stats.totalSessions}</p>
+          {/* Header */}
+          <div className={`mb-8 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+            <h1 className="text-5xl font-bold mb-3">Mood History</h1>
+            <p className="text-xl text-white/80">Track your emotional journey over time</p>
           </div>
 
-          {/* Average Rating Card */}
-          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8">
-            <h3 className="text-xl font-semibold mb-4 text-white/80">Average Rating</h3>
-            <p className="text-5xl font-bold">{stats.averageRating}</p>
-          </div>
+          {/* Stats Cards */}
+          <div className={`grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 transition-all duration-1000 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
 
-          {/* Most Common Mood Card */}
-          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8">
-            <h3 className="text-xl font-semibold mb-4 text-white/80">Most common mood</h3>
-            <p className="text-5xl font-bold">{stats.mostCommonMood}</p>
-          </div>
-        </div>
-
-        {/* Session History Table */}
-        <div className={`backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <h2 className="text-3xl font-bold mb-8">Session History</h2>
-
-          {/* Table Header */}
-          <div className="grid grid-cols-3 gap-4 pb-6 border-b border-white/20 mb-6">
-            <div className="text-xl font-semibold text-white/90">Date & Time</div>
-            <div className="text-xl font-semibold text-white/90">Mood</div>
-            <div className="text-xl font-semibold text-white/90">Feedback Rating</div>
-          </div>
-
-          {/* Table Rows */}
-          <div className="space-y-4">
-            {sessions.map((session, index) => (
-              <div
-                key={session.id}
-                className="grid grid-cols-3 gap-4 py-4 border-b border-white/10 last:border-0 hover:bg-white/5 rounded-xl px-4 transition-all duration-300"
-                style={{
-                  animation: `fadeIn 0.5s ease-out ${0.8 + index * 0.1}s backwards`
-                }}
-              >
-                <div className="text-lg text-white/90">
-                  <div className="font-medium">{session.date}</div>
-                  <div className="text-white/60 text-base">{session.time}</div>
-                </div>
-                <div className="text-lg text-white/90 font-medium">
-                  {session.mood}
-                </div>
-                <div className="flex items-center gap-2">
-                  {[...Array(5)].map((_, i) => (
-                    <span key={i} className="text-2xl">
-                      {i < session.rating ? '⭐' : '☆'}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Empty State (if no sessions) */}
-          {sessions.length === 0 && (
-            <div className="text-center py-16 text-white/60">
-              <p className="text-xl">No session history yet</p>
-              <p className="text-base mt-2">Start detecting your mood to see your history</p>
+            {/* Total Sessions Card */}
+            <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8">
+              <h3 className="text-xl font-semibold mb-4 text-white/80">Total Sessions</h3>
+              <p className="text-5xl font-bold">{stats.totalSessions}</p>
             </div>
-          )}
+
+            {/* Average Rating Card */}
+            <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8">
+              <h3 className="text-xl font-semibold mb-4 text-white/80">Average Rating</h3>
+              <p className="text-5xl font-bold">{stats.averageRating}</p>
+            </div>
+
+            {/* Most Common Mood Card */}
+            <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8">
+              <h3 className="text-xl font-semibold mb-4 text-white/80">Most common mood</h3>
+              <p className="text-5xl font-bold">{stats.mostCommonMood}</p>
+            </div>
+          </div>
+
+          {/* Session History Table */}
+          <div className={`backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+            <h2 className="text-3xl font-bold mb-8">Session History</h2>
+
+            {/* Table Header */}
+            <div className="grid grid-cols-3 gap-4 pb-6 border-b border-white/20 mb-6">
+              <div className="text-xl font-semibold text-white/90">Date & Time</div>
+              <div className="text-xl font-semibold text-white/90">Mood</div>
+              <div className="text-xl font-semibold text-white/90">Feedback Rating</div>
+            </div>
+
+            {/* Table Rows */}
+            <div className="space-y-4">
+              {sessions.map((session, index) => (
+                <div
+                  key={session.id}
+                  className="grid grid-cols-3 gap-4 py-4 border-b border-white/10 last:border-0 hover:bg-white/5 rounded-xl px-4 transition-all duration-300"
+                  style={{
+                    animation: `fadeIn 0.5s ease-out ${0.8 + index * 0.1}s backwards`
+                  }}
+                >
+                  <div className="text-lg text-white/90">
+                    <div className="font-medium">{session.date}</div>
+                    <div className="text-white/60 text-base">{session.time}</div>
+                  </div>
+                  <div className="text-lg text-white/90 font-medium">
+                    {session.mood}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {[...Array(5)].map((_, i) => (
+                      <span key={i} className="text-2xl">
+                        {i < session.rating ? '⭐' : '☆'}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Empty State (if no sessions) */}
+            {sessions.length === 0 && (
+              <div className="text-center py-16 text-white/60">
+                <p className="text-xl">No session history yet</p>
+                <p className="text-base mt-2">Start detecting your mood to see your history</p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

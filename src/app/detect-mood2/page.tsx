@@ -107,76 +107,77 @@ export default function UploadImagePage() {
         />
       ))}
 
-      {/* Main content */}
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 py-12 scale-90 origin-center">
+      {/* Main content wrapper with scroll support */}
+      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden">
+        <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 py-12 scale-90 origin-center">
 
-        {/* Header */}
-        <div className={`text-center mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
-          <h1 className="text-5xl md:text-6xl font-bold mb-4">Detect Your Mood</h1>
-          <p className="text-xl text-white/70">Upload a clear photo to analyze your emotional state</p>
-        </div>
-
-        {/* Upload Container */}
-        <div className={`relative w-full max-w-4xl mb-8 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          {/* Glassmorphic frame */}
-          <div
-            className={`relative backdrop-blur-2xl bg-white/10 border-4 ${isDragging ? 'border-purple-400/60' : 'border-white/20'} rounded-3xl overflow-hidden shadow-2xl aspect-video transition-all duration-300 cursor-pointer`}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            onClick={triggerFileInput}
-          >
-            {selectedImage ? (
-              // Display uploaded image
-              <Image
-                src={selectedImage}
-                alt="Uploaded"
-                fill
-                className="object-cover"
-              />
-            ) : (
-              // Upload placeholder
-              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-purple-900/50 to-pink-900/50">
-                <UploadIcon className="w-32 h-32 text-white/40 mb-6" />
-                <p className="text-2xl text-white/60 font-medium mb-2">No Image Selected</p>
-                <p className="text-lg text-white/50">Click the button below to upload a photo</p>
-              </div>
-            )}
+          {/* Header */}
+          <div className={`text-center mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
+            <h1 className="text-5xl md:text-6xl font-bold mb-4">Detect Your Mood</h1>
+            <p className="text-xl text-white/70">Upload a clear photo to analyze your emotional state</p>
           </div>
-        </div>
 
-        {/* Upload Button */}
-        <button
-          onClick={triggerFileInput}
-          className={`group relative px-12 py-5 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-2xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/40 flex items-center gap-4 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-500`}
-        >
-          <SmallUploadIcon className="w-8 h-8" />
-          <span className="relative z-10">Upload Image</span>
-        </button>
+          {/* Upload Container */}
+          <div className={`relative w-full max-w-4xl mb-8 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+            {/* Glassmorphic frame */}
+            <div
+              className={`relative backdrop-blur-2xl bg-white/10 border-4 ${isDragging ? 'border-purple-400/60' : 'border-white/20'} rounded-3xl overflow-hidden shadow-2xl aspect-video transition-all duration-300 cursor-pointer`}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              onClick={triggerFileInput}
+            >
+              {selectedImage ? (
+                // Display uploaded image
+                <Image
+                  src={selectedImage}
+                  alt="Uploaded"
+                  fill
+                  className="object-cover"
+                />
+              ) : (
+                // Upload placeholder
+                <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-purple-900/50 to-pink-900/50">
+                  <UploadIcon className="w-32 h-32 text-white/40 mb-6" />
+                  <p className="text-2xl text-white/60 font-medium mb-2">No Image Selected</p>
+                  <p className="text-lg text-white/50">Click the button below to upload a photo</p>
+                </div>
+              )}
+            </div>
+          </div>
 
-        {/* Hidden file input */}
-        <input
-          id="file-input"
-          type="file"
-          accept="image/*"
-          onChange={handleFileSelect}
-          className="hidden"
-        />
-
-        {/* Analyze button - shown after upload */}
-        {selectedImage && (
+          {/* Upload Button */}
           <button
-            onClick={() => {
-              alert('Analyzing your mood... This would connect to your AI model!');
-            }}
-            className={`mt-6 px-10 py-4 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/50`}
+            onClick={triggerFileInput}
+            className={`group relative px-12 py-5 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-2xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/40 flex items-center gap-4 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-500`}
           >
-            Analyze Mood
+            <SmallUploadIcon className="w-8 h-8" />
+            <span className="relative z-10">Upload Image</span>
           </button>
-        )}
 
-        {/* Info text */}
+          {/* Hidden file input */}
+          <input
+            id="file-input"
+            type="file"
+            accept="image/*"
+            onChange={handleFileSelect}
+            className="hidden"
+          />
 
+          {/* Analyze button - shown after upload */}
+          {selectedImage && (
+            <button
+              onClick={() => {
+                alert('Analyzing your mood... This would connect to your AI model!');
+              }}
+              className={`mt-6 px-10 py-4 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/50`}
+            >
+              Analyze Mood
+            </button>
+          )}
+
+          {/* Info text */}
+        </div>
       </div>
 
       <style jsx>{`
