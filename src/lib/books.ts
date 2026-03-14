@@ -15,13 +15,13 @@ interface GoogleBooksResponse {
 }
 
 const moodToBookQuery: Record<string, string> = {
-    happy:    'comedy humor feel-good',
-    sad:      'self-help healing comfort',
-    angry:    'mindfulness calm peace',
-    neutral:  'personal development',
+    happy: 'comedy humor feel-good',
+    sad: 'self-help healing comfort',
+    angry: 'mindfulness calm peace',
+    neutral: 'personal development',
     surprise: 'adventure mystery thriller',
-    fear:     'confidence courage motivational',
-    disgust:  'positivity wellness'
+    fear: 'confidence courage motivational',
+    disgust: 'positivity wellness'
 };
 
 export async function getBooksByMood(mood: string) {

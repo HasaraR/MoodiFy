@@ -90,57 +90,59 @@ export default function DetectmoodPage() {
         />
       ))}
 
-      {/* Main content */}
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 py-12 scale-90 origin-center">
+      {/* Main content with scaling and scroll */}
+      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden">
+        <div className="flex flex-col items-center justify-center min-h-screen px-6 py-12 scale-90 origin-center">
 
-        {/* Header */}
-        <div className={`text-center mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
-          <h1 className="text-5xl md:text-6xl font-bold mb-4">Detect Your Mood</h1>
-          <p className="text-xl text-white/70">Position your face in the frame for accurate detection</p>
-        </div>
-
-        {/* Camera Container */}
-        <div className={`relative w-full max-w-4xl mb-8 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          {/* Glassmorphic frame */}
-          <div className="relative backdrop-blur-2xl bg-white/10 border-4 border-white/20 rounded-3xl overflow-hidden shadow-2xl aspect-video">
-
-            {/* Corner brackets */}
-            <div className="absolute top-4 left-4 w-16 h-16 border-t-4 border-l-4 border-white/60 rounded-tl-2xl pointer-events-none z-20"></div>
-            <div className="absolute top-4 right-4 w-16 h-16 border-t-4 border-r-4 border-white/60 rounded-tr-2xl pointer-events-none z-20"></div>
-            <div className="absolute bottom-4 left-4 w-16 h-16 border-b-4 border-l-4 border-white/60 rounded-bl-2xl pointer-events-none z-20"></div>
-            <div className="absolute bottom-4 right-4 w-16 h-16 border-b-4 border-r-4 border-white/60 rounded-br-2xl pointer-events-none z-20"></div>
-
-            {/* Video element or placeholder */}
-            {isCameraActive ? (
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-purple-900/50 to-pink-900/50">
-                <CameraIcon className="w-32 h-32 text-white/40 mb-4" />
-                <p className="text-2xl text-white/60 font-medium">Live Camera Feed</p>
-              </div>
-            )}
+          {/* Header */}
+          <div className={`text-center mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
+            <h1 className="text-5xl md:text-6xl font-bold mb-4">Detect Your Mood</h1>
+            <p className="text-xl text-white/70">Position your face in the frame for accurate detection</p>
           </div>
+
+          {/* Camera Container */}
+          <div className={`relative w-full max-w-4xl mb-8 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+            {/* Glassmorphic frame */}
+            <div className="relative backdrop-blur-2xl bg-white/10 border-4 border-white/20 rounded-3xl overflow-hidden shadow-2xl aspect-video">
+
+              {/* Corner brackets */}
+              <div className="absolute top-4 left-4 w-16 h-16 border-t-4 border-l-4 border-white/60 rounded-tl-2xl pointer-events-none z-20"></div>
+              <div className="absolute top-4 right-4 w-16 h-16 border-t-4 border-r-4 border-white/60 rounded-tr-2xl pointer-events-none z-20"></div>
+              <div className="absolute bottom-4 left-4 w-16 h-16 border-b-4 border-l-4 border-white/60 rounded-bl-2xl pointer-events-none z-20"></div>
+              <div className="absolute bottom-4 right-4 w-16 h-16 border-b-4 border-r-4 border-white/60 rounded-br-2xl pointer-events-none z-20"></div>
+
+              {/* Video element or placeholder */}
+              {isCameraActive ? (
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-purple-900/50 to-pink-900/50">
+                  <CameraIcon className="w-32 h-32 text-white/40 mb-4" />
+                  <p className="text-2xl text-white/60 font-medium">Live Camera Feed</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Detect Button */}
+          <button
+            onClick={isCameraActive ? handleDetectMood : startCamera}
+            className={`group relative px-12 py-5 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-2xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/40 flex items-center gap-4 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-500`}
+          >
+            <CameraIcon className="w-8 h-8" />
+            <span className="relative z-10">{isCameraActive ? 'Detect Mood' : 'Start Camera'}</span>
+          </button>
+
+          {/* Info text */}
+          <p className={`mt-8 text-white/60 text-center transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+            Ensure good lighting for better detection accuracy
+          </p>
         </div>
-
-        {/* Detect Button */}
-        <button
-          onClick={isCameraActive ? handleDetectMood : startCamera}
-          className={`group relative px-12 py-5 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-2xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/40 flex items-center gap-4 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-500`}
-        >
-          <CameraIcon className="w-8 h-8" />
-          <span className="relative z-10">{isCameraActive ? 'Detect Mood' : 'Start Camera'}</span>
-        </button>
-
-        {/* Info text */}
-        <p className={`mt-8 text-white/60 text-center transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          Ensure good lighting for better detection accuracy
-        </p>
       </div>
 
       <style jsx>{`

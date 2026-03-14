@@ -16,24 +16,32 @@ const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
 
 // Mood → Spotify audio features mapping
-const moodToSpotifyParams: Record<string, object> = {
-    happy:    { valence: 0.8, energy: 0.7, min_valence: 0.6 },
-    sad:      { valence: 0.2, energy: 0.3, max_valence: 0.4 },
-    angry:    { valence: 0.3, energy: 0.9, min_energy: 0.7 },
-    neutral:  { valence: 0.5, energy: 0.5 },
+interface SpotifyParams {
+    valence?: number;
+    energy?: number;
+    min_valence?: number;
+    max_valence?: number;
+    min_energy?: number;
+}
+
+const moodToSpotifyParams: Record<string, SpotifyParams> = {
+    happy: { valence: 0.8, energy: 0.7, min_valence: 0.6 },
+    sad: { valence: 0.2, energy: 0.3, max_valence: 0.4 },
+    angry: { valence: 0.3, energy: 0.9, min_energy: 0.7 },
+    neutral: { valence: 0.5, energy: 0.5 },
     surprise: { valence: 0.7, energy: 0.8 },
-    fear:     { valence: 0.2, energy: 0.4 },
-    disgust:  { valence: 0.2, energy: 0.5 },
+    fear: { valence: 0.2, energy: 0.4 },
+    disgust: { valence: 0.2, energy: 0.5 }
 };
 
 const moodToGenres: Record<string, string> = {
-    happy:    'pop,dance',
-    sad:      'acoustic,indie',
-    angry:    'metal,punk',
-    neutral:  'ambient,chill',
+    happy: 'pop,dance',
+    sad: 'acoustic,indie',
+    angry: 'metal,punk',
+    neutral: 'ambient,chill',
     surprise: 'electronic,electro-pop',
-    fear:     'ambient,experimental',
-    disgust:  'ambient,relaxation',
+    fear: 'ambient,experimental',
+    disgust: 'ambient,relaxation'
 };
 
 // Get access token (server-side only — keeps secret safe)
@@ -64,7 +72,10 @@ export async function getMusicByMood(mood: string) {
             limit: '8',
             type: 'track',
             seed_genres: genres,
-            ...params as Record<string, string>
+            ...Object.entries(params).reduce((acc, [key, value]) => {
+                acc[key] = String(value);
+                return acc;
+            }, {} as Record<string, string>)
         });
 
         const res = await fetch(
