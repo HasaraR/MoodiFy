@@ -69,78 +69,78 @@ export default function HomePage() {
         />
       ))}
 
-      {/* Main content */}
-      <div className="relative z-10 flex flex-col items-center justify-center gap-6 h-full px-4 py-4 scale-[0.8] origin-center">
+      {/* Main content wrapper with scaling and scroll support */}
+      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden pt-12 pb-20">
+        <div className="flex flex-col items-center justify-center gap-6 px-4 scale-90 origin-center">
 
-        {/* Logo with glassmorphic background */}
-        <div className={`relative mb-0 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
-          <div className="relative">
-
-
-            {/* Logo */}
-            <div className="relative z-10 w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 flex items-center justify-center transition-all duration-500">
-              <Image
-                src="/logo.png"
-                alt="MoodiFy Logo"
-                fill
-                className="object-contain drop-shadow-2xl"
-                priority
-              />
+          {/* Logo with glassmorphic background */}
+          <div className={`relative mb-0 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
+            <div className="relative">
+              {/* Logo */}
+              <div className="relative z-10 w-56 h-56 flex items-center justify-center transition-all duration-500">
+                <Image
+                  src="/logo.png"
+                  alt="MoodiFy Logo"
+                  fill
+                  className="object-contain drop-shadow-2xl"
+                  priority
+                />
+              </div>
             </div>
           </div>
+
+          {/* Main heading */}
+          <h1 className={`text-4xl md:text-5xl lg:text-6xl font-bold text-center mb-3 max-w-4xl transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+            Feel Better with Smart Recommendations
+          </h1>
+
+          {/* Subtitle */}
+          <p className={`text-lg md:text-xl text-white/70 text-center max-w-3xl mb-8 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+            Our AI-powered mood detection helps you discover personalized music, books, videos, and wellness content based on how you feel right now
+          </p>
+
+          {/* Glassmorphic feature cards */}
+          <div className={`grid md:grid-cols-3 gap-4 lg:gap-6 max-w-5xl w-full mb-10 transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+
+            {/* Card 1 - Glassmorphism */}
+            <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20">
+              <div className="relative z-10">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-4 group-hover:bg-white/30 transition-colors border border-white/30">
+                  <SparklesIcon className="w-6 h-6 text-purple-200" />
+                </div>
+                <h3 className="text-2xl font-bold mb-3 text-white">AI-Powered Detection</h3>
+                <p className="text-white/70">Advanced emotion recognition technology</p>
+              </div>
+            </div>
+
+            {/* Card 2 - Glassmorphism */}
+            <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-pink-500/20">
+              <div className="relative z-10">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-4 group-hover:bg-white/30 transition-colors border border-white/30">
+                  <HeartIcon className="w-6 h-6 text-pink-200" />
+                </div>
+                <h3 className="text-2xl font-bold mb-3 text-white">Personalized Content</h3>
+                <p className="text-white/70">Recommendations tailored to your mood</p>
+              </div>
+            </div>
+
+            {/* Card 3 - Glassmorphism */}
+            <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-indigo-500/20">
+              <div className="relative z-10">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-4 group-hover:bg-white/30 transition-colors border border-white/30">
+                  <ShieldIcon className="w-6 h-6 text-indigo-200" />
+                </div>
+                <h3 className="text-2xl font-bold mb-3 text-white">Privacy First</h3>
+                <p className="text-white/70">All processing happens locally</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Glassmorphic CTA Button */}
+          <button onClick={() => router.push('/loginpage')} className={`group relative px-12 py-4 backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-2xl text-xl font-semibold hover:bg-white/30 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-1000`}>
+            <span className="relative z-10">Get Started</span>
+          </button>
         </div>
-
-        {/* Main heading */}
-        <h1 className={`text-4xl md:text-5xl lg:text-6xl font-bold text-center mb-0 max-w-4xl transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          Feel Better with Smart Recommendations
-        </h1>
-
-        {/* Subtitle */}
-        <p className={`text-lg md:text-xl text-white/70 text-center max-w-3xl mb-0 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          Our AI-powered mood detection helps you discover personalized music, books, videos, and wellness content based on how you feel right now
-        </p>
-
-        {/* Glassmorphic feature cards */}
-        <div className={`grid md:grid-cols-3 gap-4 lg:gap-6 max-w-5xl w-full mb-0 transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-
-          {/* Card 1 - Glassmorphism */}
-          <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20">
-            <div className="relative z-10">
-              <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-4 group-hover:bg-white/30 transition-colors border border-white/30">
-                <SparklesIcon className="w-6 h-6 text-purple-200" />
-              </div>
-              <h3 className="text-2xl font-bold mb-3 text-white">AI-Powered Detection</h3>
-              <p className="text-white/70">Advanced emotion recognition technology</p>
-            </div>
-          </div>
-
-          {/* Card 2 - Glassmorphism */}
-          <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-pink-500/20">
-            <div className="relative z-10">
-              <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-4 group-hover:bg-white/30 transition-colors border border-white/30">
-                <HeartIcon className="w-6 h-6 text-pink-200" />
-              </div>
-              <h3 className="text-2xl font-bold mb-3 text-white">Personalized Content</h3>
-              <p className="text-white/70">Recommendations tailored to your mood</p>
-            </div>
-          </div>
-
-          {/* Card 3 - Glassmorphism */}
-          <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-indigo-500/20">
-            <div className="relative z-10">
-              <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-4 group-hover:bg-white/30 transition-colors border border-white/30">
-                <ShieldIcon className="w-6 h-6 text-indigo-200" />
-              </div>
-              <h3 className="text-2xl font-bold mb-3 text-white">Privacy First</h3>
-              <p className="text-white/70">All processing happens locally</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Glassmorphic CTA Button */}
-        <button onClick={() => router.push('/loginpage')} className={`group relative px-12 py-4 backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-2xl text-xl font-semibold hover:bg-white/30 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-1000`}>
-          <span className="relative z-10">Get Started</span>
-        </button>
       </div>
 
       <style jsx>{`

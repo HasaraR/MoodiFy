@@ -124,7 +124,7 @@ export default function RecommendationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-x-hidden relative" suppressHydrationWarning>
+    <div className="fixed inset-0 bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden" suppressHydrationWarning>
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
         <div className="absolute top-1/3 -right-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
@@ -137,52 +137,46 @@ export default function RecommendationsPage() {
         ))}
       </div>
 
-      <div className="relative z-10 px-6 py-8 max-w-7xl mx-auto">
-        <div className={`flex items-center justify-between mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`} suppressHydrationWarning>
-          <div className="flex items-center gap-4">
-            <h1 className="text-4xl font-bold">MoodiFy</h1>
-            <div className="backdrop-blur-lg bg-white/20 border-2 border-white/30 rounded-full px-5 py-2 flex items-center gap-2">
-              <span className="text-2xl">{detectedMood === 'happy' ? '😊' : detectedMood === 'sad' ? '😔' : detectedMood === 'angry' ? '😠' : '😐'}</span>
-              <span className="font-semibold capitalize">{detectedMood}</span>
+      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden pt-8 pb-20">
+        <div className="max-w-7xl mx-auto px-6 scale-90 origin-center">
+          <div className={`flex items-center justify-between mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`} suppressHydrationWarning>
+            <div className="flex items-center gap-4">
+              <h1 className="text-4xl font-bold">MoodiFy</h1>
+              <div className="backdrop-blur-lg bg-white/20 border-2 border-white/30 rounded-full px-5 py-2 flex items-center gap-2">
+                <span className="text-2xl">{detectedMood === 'happy' ? '😊' : detectedMood === 'sad' ? '😔' : detectedMood === 'angry' ? '😠' : '😐'}</span>
+                <span className="font-semibold capitalize">{detectedMood}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <button onClick={() => window.location.href = '/camera_access'} className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2">
+                <RefreshIcon className="w-5 h-5" />
+                Detect again
+              </button>
+              <button onClick={() => window.location.href = '/loginpage'} className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2">
+                <LogoutIcon className="w-5 h-5" />
+                LogOut
+              </button>
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <button onClick={() => window.location.href = '/camera_access'} className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2">
-              <RefreshIcon className="w-5 h-5" />
-              Detect again
-            </button>
-            <button onClick={() => window.location.href = '/loginpage'} className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2">
-              <LogoutIcon className="w-5 h-5" />
-              LogOut
-            </button>
+
+          <p className={`text-xl text-white/80 mb-8 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`} suppressHydrationWarning>
+            Here are personalized recommendations based on your current mood
+          </p>
+
+          <div className={`flex gap-4 mb-8 transition-all duration-1000 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+            <button onClick={() => setActiveTab('Music')} className={`backdrop-blur-lg ${activeTab === 'Music' ? 'bg-purple-600/50' : 'bg-white/10'} hover:bg-purple-600/40 border-2 border-purple-400/40 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><MusicIcon className="w-5 h-5" />Music</button>
+            <button onClick={() => setActiveTab('Books')} className={`backdrop-blur-lg ${activeTab === 'Books' ? 'bg-purple-600/50' : 'bg-white/10'} hover:bg-purple-600/40 border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><BookIcon className="w-5 h-5" />Books</button>
+            <button onClick={() => setActiveTab('Videos')} className={`backdrop-blur-lg ${activeTab === 'Videos' ? 'bg-purple-600/50' : 'bg-white/10'} hover:bg-purple-600/40 border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><VideoIcon className="w-5 h-5" />Videos</button>
+            <button onClick={() => setActiveTab('Meditation')} className={`backdrop-blur-lg ${activeTab === 'Meditation' ? 'bg-purple-600/50' : 'bg-white/10'} hover:bg-purple-600/40 border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><HeartIcon className="w-5 h-5" />Meditation</button>
           </div>
+
+          {isLoading && <div className={`text-center py-12 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100' : 'opacity-0'}`}><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto"></div><p className="text-white/70 mt-4">Loading recommendations...</p></div>}
+
+          {error && <div className={`text-center py-12 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100' : 'opacity-0'}`}><p className="text-red-300">Error: {error}</p><p className="text-white/70 mt-2">Please check your API keys in .env.local</p></div>}
+
+          {!isLoading && !error && <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>{getRecommendations().length > 0 ? getRecommendations().map((item) => <div key={item.id} className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 hover:bg-white/15 transition-all duration-300 flex flex-col">{(item.thumbnail || item.albumArt) && <div className="mb-4 rounded-2xl overflow-hidden h-40 bg-black/20 relative"><Image src={item.thumbnail || item.albumArt || ''} alt={item.title} fill className="object-cover" /></div>}<div className="flex items-center gap-3 mb-4">{getIcon(activeTab)}<h3 className="text-xl font-semibold">{activeTab}</h3></div><h4 className="text-2xl font-bold mb-2 line-clamp-2">{item.title}</h4>{(item.artist || item.author || item.channel) && <p className="text-white/60 mb-2 text-sm">{item.artist || item.author || item.channel}</p>}{item.description && <p className="text-white/70 mb-6 text-sm line-clamp-2">{item.description}</p>}<div className="flex gap-3 mt-auto"><button onClick={() => handleOpenContent(item)} className="flex-1 backdrop-blur-lg bg-purple-600/50 hover:bg-purple-600/70 border-2 border-purple-400/40 rounded-xl py-3 font-semibold transition-all duration-300">{activeTab === 'Music' ? 'Play' : activeTab === 'Books' ? 'Read' : 'Watch'}</button><button onClick={handleRate} className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300">Rate</button></div></div>) : <div className="col-span-full text-center py-12"><p className="text-white/70">No recommendations available for this mood</p></div>}</div>}
         </div>
-
-        <p className={`text-xl text-white/80 mb-8 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`} suppressHydrationWarning>
-          Here are personalized recommendations based on your current mood
-        </p>
-
-        <div className={`flex gap-4 mb-8 transition-all duration-1000 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <button onClick={() => setActiveTab('Music')} className={`backdrop-blur-lg ${activeTab === 'Music' ? 'bg-purple-600/50' : 'bg-white/10'} hover:bg-purple-600/40 border-2 border-purple-400/40 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><MusicIcon className="w-5 h-5" />Music</button>
-          <button onClick={() => setActiveTab('Books')} className={`backdrop-blur-lg ${activeTab === 'Books' ? 'bg-purple-600/50' : 'bg-white/10'} hover:bg-purple-600/40 border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><BookIcon className="w-5 h-5" />Books</button>
-          <button onClick={() => setActiveTab('Videos')} className={`backdrop-blur-lg ${activeTab === 'Videos' ? 'bg-purple-600/50' : 'bg-white/10'} hover:bg-purple-600/40 border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><VideoIcon className="w-5 h-5" />Videos</button>
-          <button onClick={() => setActiveTab('Meditation')} className={`backdrop-blur-lg ${activeTab === 'Meditation' ? 'bg-purple-600/50' : 'bg-white/10'} hover:bg-purple-600/40 border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><HeartIcon className="w-5 h-5" />Meditation</button>
-        </div>
-
-        {isLoading && <div className={`text-center py-12 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100' : 'opacity-0'}`}><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto"></div><p className="text-white/70 mt-4">Loading recommendations...</p></div>}
-
-        {error && <div className={`text-center py-12 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100' : 'opacity-0'}`}><p className="text-red-300">Error: {error}</p><p className="text-white/70 mt-2">Please check your API keys in .env.local</p></div>}
-
-        {!isLoading && !error && <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>{getRecommendations().length > 0 ? getRecommendations().map((item) => <div key={item.id} className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 hover:bg-white/15 transition-all duration-300 flex flex-col">{(item.thumbnail || item.albumArt) && <div className="mb-4 rounded-2xl overflow-hidden h-40 bg-black/20 relative"><Image src={item.thumbnail || item.albumArt || ''} alt={item.title} fill className="object-cover" /></div>}<div className="flex items-center gap-3 mb-4">{getIcon(activeTab)}<h3 className="text-xl font-semibold">{activeTab}</h3></div><h4 className="text-2xl font-bold mb-2 line-clamp-2">{item.title}</h4>{(item.artist || item.author || item.channel) && <p className="text-white/60 mb-2 text-sm">{item.artist || item.author || item.channel}</p>}{item.description && <p className="text-white/70 mb-6 text-sm line-clamp-2">{item.description}</p>}<div className="flex gap-3 mt-auto"><button onClick={() => handleOpenContent(item)} className="flex-1 backdrop-blur-lg bg-purple-600/50 hover:bg-purple-600/70 border-2 border-purple-400/40 rounded-xl py-3 font-semibold transition-all duration-300">{activeTab === 'Music' ? 'Play' : activeTab === 'Books' ? 'Read' : 'Watch'}</button><button onClick={handleRate} className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300">Rate</button></div></div>) : <div className="col-span-full text-center py-12"><p className="text-white/70">No recommendations available for this mood</p></div>}</div>}
       </div>
-
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          33% { transform: translateY(-30px) rotate(5deg); }
-          66% { transform: translateY(20px) rotate(-5deg); }
-        }
-      `}</style>
     </div>
   );
 }

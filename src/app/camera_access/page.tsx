@@ -77,7 +77,7 @@ export default function CameraAccessPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden flex items-center justify-center">
+    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -99,63 +99,66 @@ export default function CameraAccessPage() {
         />
       ))}
 
-      {/* Back Button - Top Left */}
-      <button
-        onClick={handleBack}
-        className={`fixed top-6 left-6 z-20 backdrop-blur-xl bg-white/10 hover:bg-white/20 border-2 border-white/30 hover:border-white/40 rounded-xl p-3 transition-all duration-300 hover:scale-110 hover:shadow-xl hover:shadow-white/20 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10'}`}
-        aria-label="Go back to login"
-      >
-        <BackArrowIcon className="w-6 h-6 text-white" />
-      </button>
+      {/* Content Wrapper with scaling */}
+      <div className="relative z-10 w-full h-full flex items-center justify-center scale-90 origin-center">
+        {/* Back Button - Top Left */}
+        <button
+          onClick={handleBack}
+          className={`absolute top-6 left-6 z-20 backdrop-blur-xl bg-white/10 hover:bg-white/20 border-2 border-white/30 hover:border-white/40 rounded-xl p-3 transition-all duration-300 hover:scale-110 hover:shadow-xl hover:shadow-white/20 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10'}`}
+          aria-label="Go back to login"
+        >
+          <BackArrowIcon className="w-6 h-6 text-white" />
+        </button>
 
-      {/* Main glassmorphic card */}
-      <div className={`relative z-10 w-full max-w-md transition-all duration-1000 ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
-        <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-shadow duration-300">
+        {/* Main glassmorphic card */}
+        <div className={`relative z-10 w-full max-w-md transition-all duration-1000 ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
+          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-shadow duration-300">
 
-          {/* Camera Icon */}
-          <div className="flex justify-center mb-6">
-            <div className="w-24 h-24 bg-gradient-to-br from-purple-500/30 to-pink-500/30 rounded-full flex items-center justify-center backdrop-blur-lg border border-white/20">
-              <CameraIconCustom className="w-12 h-12 text-white" />
+            {/* Camera Icon */}
+            <div className="flex justify-center mb-6">
+              <div className="w-24 h-24 bg-gradient-to-br from-purple-500/30 to-pink-500/30 rounded-full flex items-center justify-center backdrop-blur-lg border border-white/20">
+                <CameraIconCustom className="w-12 h-12 text-white" />
+              </div>
             </div>
+
+            {/* Heading */}
+            <h1 className="text-3xl md:text-4xl font-bold text-center mb-4 text-white">
+              Camera Access Required
+            </h1>
+
+            {/* Description */}
+            <p className="text-center text-white/70 mb-8 leading-relaxed text-base">
+              We need camera access to detect your mood. This helps us provide personalized recommendations based on your current emotional state.
+            </p>
+
+            {/* Button Container */}
+            <div className="space-y-4">
+              {/* Allow Camera Access Button */}
+              <button
+                onClick={handleCameraAccess}
+                className="w-full backdrop-blur-lg bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 border border-white/20 rounded-xl py-4 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 flex items-center justify-center gap-3 group"
+              >
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" />
+                </svg>
+                Allow Camera Access
+              </button>
+
+              {/* Upload Image Button */}
+              <button
+                onClick={handleImageUpload}
+                className="w-full backdrop-blur-lg bg-white/5 hover:bg-white/10 border-2 border-white/30 hover:border-white/40 rounded-xl py-4 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-white/10 flex items-center justify-center gap-3 group"
+              >
+                <UploadIcon className="w-5 h-5 group-hover:translate-y-1 transition-transform duration-300" />
+                Upload Image Instead
+              </button>
+            </div>
+
+            {/* Privacy Notice */}
+            <p className="text-center text-white/50 text-sm mt-6 pt-6 border-t border-white/10">
+              Your privacy is important. We don&apos;t store or share your images.
+            </p>
           </div>
-
-          {/* Heading */}
-          <h1 className="text-3xl md:text-4xl font-bold text-center mb-4 text-white">
-            Camera Access Required
-          </h1>
-
-          {/* Description */}
-          <p className="text-center text-white/70 mb-8 leading-relaxed text-base">
-            We need camera access to detect your mood. This helps us provide personalized recommendations based on your current emotional state.
-          </p>
-
-          {/* Button Container */}
-          <div className="space-y-4">
-            {/* Allow Camera Access Button */}
-            <button
-              onClick={handleCameraAccess}
-              className="w-full backdrop-blur-lg bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 border border-white/20 rounded-xl py-4 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 flex items-center justify-center gap-3 group"
-            >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" />
-              </svg>
-              Allow Camera Access
-            </button>
-
-            {/* Upload Image Button */}
-            <button
-              onClick={handleImageUpload}
-              className="w-full backdrop-blur-lg bg-white/5 hover:bg-white/10 border-2 border-white/30 hover:border-white/40 rounded-xl py-4 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-white/10 flex items-center justify-center gap-3 group"
-            >
-              <UploadIcon className="w-5 h-5 group-hover:translate-y-1 transition-transform duration-300" />
-              Upload Image Instead
-            </button>
-          </div>
-
-          {/* Privacy Notice */}
-          <p className="text-center text-white/50 text-sm mt-6 pt-6 border-t border-white/10">
-            Your privacy is important. We don&apos;t store or share your images.
-          </p>
         </div>
       </div>
 
