@@ -70,14 +70,14 @@ export default function HomePage() {
       ))}
 
       {/* Main content wrapper with scaling and scroll support */}
-      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden pt-12 pb-20">
-        <div className="flex flex-col items-center justify-center gap-6 px-4 scale-90 origin-center">
+      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden pt-0 pb-20">
+        <div className="flex flex-col items-center justify-start gap-6 px-4 scale-80 origin-top">
 
           {/* Logo with glassmorphic background */}
           <div className={`relative mb-0 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
             <div className="relative">
               {/* Logo */}
-              <div className="relative z-10 w-56 h-56 flex items-center justify-center transition-all duration-500">
+              <div className="relative z-10 w-80 h-80 flex items-center justify-center transition-all duration-500">
                 <Image
                   src="/logo.png"
                   alt="MoodiFy Logo"
