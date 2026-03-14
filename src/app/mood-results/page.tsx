@@ -51,7 +51,7 @@ export default function MoodResultPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden flex items-center justify-center">
+    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -73,46 +73,49 @@ export default function MoodResultPage() {
         />
       ))}
 
-      {/* Main glassmorphic card */}
-      <div className={`relative z-10 w-full max-w-lg mx-4 transition-all duration-1000 scale-90 origin-center ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
-        <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-12 shadow-2xl">
+      {/* Main content wrapper with scroll support */}
+      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden flex items-center justify-center py-12">
+        {/* Main glassmorphic card */}
+        <div className={`relative z-10 w-full max-w-lg mx-4 transition-all duration-1000 scale-90 origin-center ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
+          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-12 shadow-2xl">
 
-          {/* Emoji */}
-          <div className="flex justify-center mb-6">
-            <div className="text-9xl">😔</div>
-          </div>
-
-          {/* Detected Mood Badge */}
-          <div className="flex justify-center mb-6">
-            <div className="backdrop-blur-lg bg-white/20 border-2 border-white/30 rounded-full px-6 py-2">
-              <p className="text-xl font-bold">Detected Mood: Sad</p>
+            {/* Emoji */}
+            <div className="flex justify-center mb-6">
+              <div className="text-9xl">😔</div>
             </div>
-          </div>
 
-          {/* Message */}
-          <p className="text-center text-xl text-white/90 mb-12 leading-relaxed">
-            It seems you might need some comfort. We&apos;re here for you.
-          </p>
+            {/* Detected Mood Badge */}
+            <div className="flex justify-center mb-6">
+              <div className="backdrop-blur-lg bg-white/20 border-2 border-white/30 rounded-full px-6 py-2">
+                <p className="text-xl font-bold">Detected Mood: Sad</p>
+              </div>
+            </div>
 
-          {/* Buttons */}
-          <div className="space-y-4">
-            {/* View Recommendations Button */}
-            <button
-              onClick={handleViewRecommendations}
-              className="w-full backdrop-blur-lg bg-gradient-to-r from-purple-600/60 to-purple-500/60 hover:from-purple-600/80 hover:to-purple-500/80 border-2 border-purple-400/40 rounded-2xl py-4 px-6 font-semibold text-xl transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 flex items-center justify-center gap-3"
-            >
-              View Recommendations
-              <ArrowIcon className="w-6 h-6" />
-            </button>
+            {/* Message */}
+            <p className="text-center text-xl text-white/90 mb-12 leading-relaxed">
+              It seems you might need some comfort. We&apos;re here for you.
+            </p>
 
-            {/* Detect Again Button */}
-            <button
-              onClick={handleDetectAgain}
-              className="w-full backdrop-blur-lg bg-white/5 hover:bg-white/10 border-2 border-white/30 hover:border-white/40 rounded-2xl py-4 px-6 font-semibold text-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-white/10 flex items-center justify-center gap-3"
-            >
-              <RefreshIcon className="w-6 h-6" />
-              Detect Again
-            </button>
+            {/* Buttons */}
+            <div className="space-y-4">
+              {/* View Recommendations Button */}
+              <button
+                onClick={handleViewRecommendations}
+                className="w-full backdrop-blur-lg bg-gradient-to-r from-purple-600/60 to-purple-500/60 hover:from-purple-600/80 hover:to-purple-500/80 border-2 border-purple-400/40 rounded-2xl py-4 px-6 font-semibold text-xl transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 flex items-center justify-center gap-3"
+              >
+                View Recommendations
+                <ArrowIcon className="w-6 h-6" />
+              </button>
+
+              {/* Detect Again Button */}
+              <button
+                onClick={handleDetectAgain}
+                className="w-full backdrop-blur-lg bg-white/5 hover:bg-white/10 border-2 border-white/30 hover:border-white/40 rounded-2xl py-4 px-6 font-semibold text-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-white/10 flex items-center justify-center gap-3"
+              >
+                <RefreshIcon className="w-6 h-6" />
+                Detect Again
+              </button>
+            </div>
           </div>
         </div>
       </div>
