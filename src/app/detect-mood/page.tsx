@@ -55,7 +55,8 @@ export default function DetectmoodPage() {
       });
       setStream(mediaStream);
       setIsCameraActive(true);
-    } catch (error: any) {
+    } catch (err: unknown) {
+      const error = err as any;
       console.error('Error accessing camera:', error);
       if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
         alert('Could not start video source. This usually happens because your camera is already being used by another application (like Zoom, Teams, or another browser tab). Please close those apps and try again.');

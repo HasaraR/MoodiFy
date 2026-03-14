@@ -60,7 +60,8 @@ export default function CameraAccessPage() {
 
       // Navigate to detect-mood page
       router.push('/detect-mood');
-    } catch (error: any) {
+    } catch (err: unknown) {
+      const error = err as any;
       console.error('Camera access error', error);
       
       if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
