@@ -41,7 +41,7 @@ export async function POST(req: Request) {
 
     // Format history for Gemini
     const chat = model.startChat({
-      history: messages.slice(0, -1).map((msg: any) => ({
+      history: messages.slice(0, -1).map((msg: { role: string; content: string }) => ({
         role: msg.role === "user" ? "user" : "model",
         parts: [{ text: msg.content }],
       })),
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     const text = response.text();
 
     return NextResponse.json({ content: text });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Gemini Chat Error:", error);
     return NextResponse.json(
       { error: "Failed to generate response. Please try again later." },
