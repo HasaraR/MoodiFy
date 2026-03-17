@@ -1,5 +1,5 @@
 import * as tf from '@tensorflow/tfjs';
-import { generateDummyData, MOODS, CONTENT_TYPES, InteractionData } from './dummyData';
+import { generateDummyData, MOODS, CONTENT_TYPES } from './dummyData';
 
 export class RecommendationEngine {
     model: tf.Sequential | null = null;

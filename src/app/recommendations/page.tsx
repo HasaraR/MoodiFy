@@ -56,7 +56,7 @@ export default function RecommendationsPage() {
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [activeTab, setActiveTab] = useState('Music');
-  const [detectedMood, setDetectedMood] = useState<string>('neutral');
+  const [detectedMood] = useState<string>('neutral');
   const [recommendations, setRecommendations] = useState<{ music?: Recommendation[]; books?: Recommendation[]; videos?: Recommendation[]; meditation?: Recommendation[] } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -137,8 +137,8 @@ export default function RecommendationsPage() {
         ))}
       </div>
 
-      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden pt-8 pb-20">
-        <div className="max-w-7xl mx-auto px-6 scale-90 origin-center">
+      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden pt-8 pb-10">
+        <div className="max-w-7xl mx-auto px-6">
           <div className={`flex items-center justify-between mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`} suppressHydrationWarning>
             <div className="flex items-center gap-4">
               <h1 className="text-4xl font-bold">MoodiFy</h1>
