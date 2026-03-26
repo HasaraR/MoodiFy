@@ -105,8 +105,14 @@ export async function POST(req: Request) {
     let isRateLimited = false;
     let errorMessage = "Failed to generate response. Please try again later.";
     
+    if (error && typeof error === 'object') {
+      const e = error as Record<string, unknown>;
+      isRateLimited = e.status === 429 || (typeof e.message === 'string' && e.message.includes("429"));
+      if (typeof e.message === 'string') errorMessage = `Failed to generate response: ${e.message}`;
+    }
+    
     return NextResponse.json(
-      { error: isRateLimited ? "I am receiving too many requests right now. Please wait a minute and try again!" : "Failed to generate response. Please try again later." },
+      { error: isRateLimited ? "I am receiving too many requests right now. Please wait a minute and try again!" : errorMessage },
       { status: isRateLimited ? 429 : 500 }
     );
   }
