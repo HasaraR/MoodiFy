@@ -1,4 +1,5 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+
 import { NextResponse } from "next/server";
 
 interface ChatMessage {
@@ -6,7 +7,6 @@ interface ChatMessage {
   content: string;
 }
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 const SYSTEM_PROMPT = `
 You are MoodiFy AI, a helpful and empathetic wellness assistant for the MoodiFy app.
@@ -46,12 +46,15 @@ export async function POST(req: Request) {
   try {
     const { messages } = await req.json();
 
-    if (!process.env.GEMINI_API_KEY) {
+    const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    if (!apiKey) {
       return NextResponse.json(
         { error: "Gemini API Key is missing. Please check your .env.local file." },
         { status: 500 }
       );
     }
+
+    const genAI = new GoogleGenerativeAI(apiKey);
 
     // Ensure history starts with a 'user' role and alternates correctly
     const history = messages.slice(0, -1)
@@ -88,11 +91,11 @@ export async function POST(req: Request) {
 
     let text;
     try {
-      text = await attemptGeneration("gemini-2.0-flash");
+      text = await attemptGeneration("gemini-1.5-flash");
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       console.warn("Primary model failed, attempting fallback...", errorMessage);
-      text = await attemptGeneration("gemini-1.5-pro");
+      text = await attemptGeneration("gemini-1.5-flash-8b");
     }
 
     return NextResponse.json({ content: text });
@@ -100,15 +103,16 @@ export async function POST(req: Request) {
     console.error("Gemini Chat Error:", error);
     
     let isRateLimited = false;
+    let errorMessage = "Failed to generate response. Please try again later.";
+    
     if (error && typeof error === 'object') {
       const e = error as Record<string, unknown>;
       isRateLimited = e.status === 429 || (typeof e.message === 'string' && e.message.includes("429"));
-    } else if (typeof error === 'string') {
-      isRateLimited = error.includes("429");
+      if (typeof e.message === 'string') errorMessage = `Failed to generate response: ${e.message}`;
     }
     
     return NextResponse.json(
-      { error: isRateLimited ? "I am receiving too many requests right now. Please wait a minute and try again!" : "Failed to generate response. Please try again later." },
+      { error: isRateLimited ? "I am receiving too many requests right now. Please wait a minute and try again!" : errorMessage },
       { status: isRateLimited ? 429 : 500 }
     );
   }
