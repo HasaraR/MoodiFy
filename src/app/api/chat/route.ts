@@ -89,15 +89,23 @@ export async function POST(req: Request) {
     let text;
     try {
       text = await attemptGeneration("gemini-2.0-flash");
-    } catch (err: any) {
-      console.warn("Primary model failed, attempting fallback...", err.message);
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      console.warn("Primary model failed, attempting fallback...", errorMessage);
       text = await attemptGeneration("gemini-1.5-pro");
     }
 
     return NextResponse.json({ content: text });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Gemini Chat Error:", error);
-    const isRateLimited = error?.status === 429 || error?.message?.includes("429");
+    
+    let isRateLimited = false;
+    if (error && typeof error === 'object') {
+      const e = error as Record<string, unknown>;
+      isRateLimited = e.status === 429 || (typeof e.message === 'string' && e.message.includes("429"));
+    } else if (typeof error === 'string') {
+      isRateLimited = error.includes("429");
+    }
     
     return NextResponse.json(
       { error: isRateLimited ? "I am receiving too many requests right now. Please wait a minute and try again!" : "Failed to generate response. Please try again later." },
