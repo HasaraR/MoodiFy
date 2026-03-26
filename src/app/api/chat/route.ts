@@ -14,6 +14,17 @@ Your goals:
 4. Explain how MoodiFy works: detecting mood via camera and providing personalized recommendations.
 5. Keep responses concise and friendly.
 
+Knowledge Base:
+- MoodiFy - FAQs:
+  - Role: Wellness assistant.
+  - Features: Facial emotion recognition, Text analysis, Recommendations (Music, Books, Videos, Meditation).
+  - Recommendations: Spotify (Music), Google Books (Books), YouTube (Videos/Meditation).
+  - Privacy: No camera data is stored on servers; processing is local or via secure AI.
+  - Navigation: Use "Camera Access" for facial detection, "Describe Mood" for text detection.
+  - History: Access "Mood History" to see past trends.
+  - Feedback: Access "Feedback" to rate recommendations.
+  - Troubleshooting: Check .env.local for API keys if errors occur. Ensure camera permission is granted in the browser.
+
 Mood-to-Recommendation Mapping Reference:
 - Happy: Pop/Dance music, Comedy books, Uplifting videos, Gratitude meditation.
 - Sad: Acoustic/Indie music, Self-help books, Comforting videos, Healing meditation.
@@ -37,23 +48,35 @@ export async function POST(req: Request) {
       );
     }
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ 
+      model: "gemini-2.0-flash",
+      systemInstruction: SYSTEM_PROMPT,
+    });
 
-    // Format history for Gemini
-    const chat = model.startChat({
-      history: messages.slice(0, -1).map((msg: { role: string; content: string }) => ({
+    // Ensure history starts with a 'user' role and alternates correctly
+    const history = messages.slice(0, -1)
+      .filter((msg: any, index: number) => {
+        // Skip initial bot message if it's the first message
+        if (index === 0 && msg.role !== "user") return false;
+        return true;
+      })
+      .map((msg: any) => ({
         role: msg.role === "user" ? "user" : "model",
         parts: [{ text: msg.content }],
-      })),
+      }));
+
+    const chat = model.startChat({
+      history,
       generationConfig: {
         maxOutputTokens: 500,
       },
     });
 
-    const userMessage = messages[messages.length - 1].content;
-    const fullPrompt = `${SYSTEM_PROMPT}\n\nUser: ${userMessage}`;
+    const lastMessage = messages[messages.length - 1];
+    const userMessage = lastMessage.content;
     
-    const result = await chat.sendMessage(fullPrompt);
+    // Send only the user message as the system prompt is already in systemInstruction
+    const result = await chat.sendMessage(userMessage);
     const response = await result.response;
     const text = response.text();
 

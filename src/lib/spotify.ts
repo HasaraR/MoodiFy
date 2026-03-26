@@ -9,7 +9,9 @@ interface SpotifyTrack {
 }
 
 interface SpotifyResponse {
-    tracks: SpotifyTrack[];
+    tracks: {
+        items: SpotifyTrack[];
+    };
 }
 
 const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
@@ -76,29 +78,28 @@ export async function getMusicByMood(mood: string) {
         const params = moodToSpotifyParams[mood] || moodToSpotifyParams.neutral;
         const genres = moodToGenres[mood] || moodToGenres.neutral;
 
+        const genreQuery = genres.split(',').map(g => `genre:${g}`).join(' OR ');
+
+        // Using search API as recommendations API is restricted/deprecated
         const query = new URLSearchParams({
-            limit: '8',
+            q: genreQuery,
             type: 'track',
-            seed_genres: genres,
-            ...Object.entries(params).reduce((acc, [key, value]) => {
-                acc[key] = String(value);
-                return acc;
-            }, {} as Record<string, string>)
+            limit: '8',
         });
 
         const res = await fetch(
-            `https://api.spotify.com/v1/recommendations?${query}`,
+            `https://api.spotify.com/v1/search?${query}`,
             { headers: { Authorization: `Bearer ${token}` } }
         );
 
         if (!res.ok) {
             const errorBody = await res.text();
-            throw new Error(`Spotify recommendations error: ${res.status} ${res.statusText} - ${errorBody}`);
+            throw new Error(`Spotify search error: ${res.status} ${res.statusText} - ${errorBody}`);
         }
 
         const data = (await res.json()) as SpotifyResponse;
 
-        return data.tracks.map((track: SpotifyTrack) => ({
+        return data.tracks.items.map((track: SpotifyTrack) => ({
             id: track.id,
             title: track.name,
             artist: track.artists[0].name,

@@ -1,0 +1,40 @@
+MoodiFy - Frequently Asked Questions (FAQ)
+
+Q: What is MoodiFy?
+A: MoodiFy is an AI-powered wellness assistant that helps you feel better by recommending personalized content based on your current emotional state.
+
+Q: How does MoodiFy detect my mood?
+A: MoodiFy uses advanced AI technology to analyze your mood in two ways:
+1. Facial Emotion Recognition: Using your device's camera to analyze facial expressions.
+2. Text Analysis: Analyzing the sentiment of what you type.
+
+Q: What kind of recommendations will I receive?
+A: Based on your detected mood, MoodiFy provides:
+- Music: Curated playlists and tracks from Spotify.
+- Books: Inspiring or soothing titles from Google Books.
+- Videos: Engaging content from YouTube.
+- Meditation: Guided wellness and mindfulness sessions.
+
+Q: Is my privacy protected when using the camera?
+A: Yes! Privacy is a top priority. Camera-based mood detection is processed locally or via secure AI models, and MoodiFy does not store your personal images or video feeds on its servers.
+
+Q: Why am I getting an "Invalid API Key" error?
+A: MoodiFy requires several external API keys (Spotify, Google, Gemini) to function. Please ensure your .env.local file is correctly configured with valid keys.
+
+Q: How can I see my past moods?
+A: You can visit the "Mood History" page to track how your emotional state has changed over time and see previous recommendations.
+
+Q: Can I provide feedback on recommendations?
+A: Absolutely! We encourage users to rate their recommendations on the "Feedback" page to help our AI model learn and improve your personalized experience.
+
+Q: How do I get started?
+A: Simply go to the home page, click "Get Started", log in, and choose your preferred mood detection method (Camera or "Describe your mood").
+
+Q: Does MoodiFy require a Spotify account?
+A: While you can see music recommendations without an account, a Spotify account is recommended for the best experience and to play full tracks directly.
+
+Q: What should I do if the camera won't start?
+A: Please ensure you have granted camera permissions to the website in your browser settings. You may also need to refresh the page or restart your browser.
+
+Q: Who created MoodiFy?
+A: MoodiFy was developed as a modern wellness tool to integrate AI-driven emotional intelligence into daily digital experiences.
