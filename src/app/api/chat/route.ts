@@ -86,11 +86,13 @@ export async function POST(req: Request) {
     const text = response.text();
 
     return NextResponse.json({ content: text });
-  } catch (error: unknown) {
+  } catch (error: any) {
     console.error("Gemini Chat Error:", error);
+    const isRateLimited = error?.status === 429 || error?.message?.includes("429");
+    
     return NextResponse.json(
-      { error: "Failed to generate response. Please try again later." },
-      { status: 500 }
+      { error: isRateLimited ? "I am receiving too many requests right now. Please wait a minute and try again!" : "Failed to generate response. Please try again later." },
+      { status: isRateLimited ? 429 : 500 }
     );
   }
 }
