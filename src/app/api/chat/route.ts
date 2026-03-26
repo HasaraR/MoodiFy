@@ -1,6 +1,11 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
 
+interface ChatMessage {
+  role: string;
+  content: string;
+}
+
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 const SYSTEM_PROMPT = `
@@ -55,12 +60,12 @@ export async function POST(req: Request) {
 
     // Ensure history starts with a 'user' role and alternates correctly
     const history = messages.slice(0, -1)
-      .filter((msg: any, index: number) => {
+      .filter((msg: ChatMessage, index: number) => {
         // Skip initial bot message if it's the first message
         if (index === 0 && msg.role !== "user") return false;
         return true;
       })
-      .map((msg: any) => ({
+      .map((msg: ChatMessage) => ({
         role: msg.role === "user" ? "user" : "model",
         parts: [{ text: msg.content }],
       }));
