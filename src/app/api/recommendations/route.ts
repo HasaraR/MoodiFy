@@ -1,4 +1,4 @@
-import { getMusicByMood }       from '@/lib/spotify';
+import { getYouTubeMusicByMood } from '@/lib/youtubeMusic';
 import { getBooksByMood }       from '@/lib/books';
 import { getVideosByMood }      from '@/lib/youtube';
 import { getMeditationByMood }  from '@/lib/meditation';
@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
     try {
         // Fetch all in parallel for speed
         const [music, books, videos, meditation] = await Promise.all([
-            getMusicByMood(mood),
+            getYouTubeMusicByMood(mood),
             getBooksByMood(mood),
             getVideosByMood(mood),
             getMeditationByMood(mood)
