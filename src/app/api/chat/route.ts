@@ -53,11 +53,6 @@ export async function POST(req: Request) {
       );
     }
 
-    const model = genAI.getGenerativeModel({ 
-      model: "gemini-2.0-flash",
-      systemInstruction: SYSTEM_PROMPT,
-    });
-
     // Ensure history starts with a 'user' role and alternates correctly
     const history = messages.slice(0, -1)
       .filter((msg: ChatMessage, index: number) => {
@@ -70,20 +65,34 @@ export async function POST(req: Request) {
         parts: [{ text: msg.content }],
       }));
 
-    const chat = model.startChat({
-      history,
-      generationConfig: {
-        maxOutputTokens: 500,
-      },
-    });
-
     const lastMessage = messages[messages.length - 1];
     const userMessage = lastMessage.content;
-    
-    // Send only the user message as the system prompt is already in systemInstruction
-    const result = await chat.sendMessage(userMessage);
-    const response = await result.response;
-    const text = response.text();
+
+    const attemptGeneration = async (modelName: string) => {
+      const model = genAI.getGenerativeModel({ 
+        model: modelName,
+        systemInstruction: SYSTEM_PROMPT,
+      });
+
+      const chat = model.startChat({
+        history,
+        generationConfig: {
+          maxOutputTokens: 500,
+        },
+      });
+      
+      const result = await chat.sendMessage(userMessage);
+      const response = await result.response;
+      return response.text();
+    };
+
+    let text;
+    try {
+      text = await attemptGeneration("gemini-2.0-flash");
+    } catch (err: any) {
+      console.warn("Primary model failed, attempting fallback...", err.message);
+      text = await attemptGeneration("gemini-1.5-pro");
+    }
 
     return NextResponse.json({ content: text });
   } catch (error: any) {
