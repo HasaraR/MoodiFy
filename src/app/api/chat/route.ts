@@ -1,6 +1,11 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
 
+interface ChatMessage {
+  role: string;
+  content: string;
+}
+
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 const SYSTEM_PROMPT = `
@@ -13,6 +18,17 @@ Your goals:
 3. Suggest wellness tips based on their current feelings.
 4. Explain how MoodiFy works: detecting mood via camera and providing personalized recommendations.
 5. Keep responses concise and friendly.
+
+Knowledge Base:
+- MoodiFy - FAQs:
+  - Role: Wellness assistant.
+  - Features: Facial emotion recognition, Text analysis, Recommendations (Music, Books, Videos, Meditation).
+  - Recommendations: Spotify (Music), Google Books (Books), YouTube (Videos/Meditation).
+  - Privacy: No camera data is stored on servers; processing is local or via secure AI.
+  - Navigation: Use "Camera Access" for facial detection, "Describe Mood" for text detection.
+  - History: Access "Mood History" to see past trends.
+  - Feedback: Access "Feedback" to rate recommendations.
+  - Troubleshooting: Check .env.local for API keys if errors occur. Ensure camera permission is granted in the browser.
 
 Mood-to-Recommendation Mapping Reference:
 - Happy: Pop/Dance music, Comedy books, Uplifting videos, Gratitude meditation.
@@ -37,32 +53,63 @@ export async function POST(req: Request) {
       );
     }
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-    // Format history for Gemini
-    const chat = model.startChat({
-      history: messages.slice(0, -1).map((msg: { role: string; content: string }) => ({
+    // Ensure history starts with a 'user' role and alternates correctly
+    const history = messages.slice(0, -1)
+      .filter((msg: ChatMessage, index: number) => {
+        // Skip initial bot message if it's the first message
+        if (index === 0 && msg.role !== "user") return false;
+        return true;
+      })
+      .map((msg: ChatMessage) => ({
         role: msg.role === "user" ? "user" : "model",
         parts: [{ text: msg.content }],
-      })),
-      generationConfig: {
-        maxOutputTokens: 500,
-      },
-    });
+      }));
 
-    const userMessage = messages[messages.length - 1].content;
-    const fullPrompt = `${SYSTEM_PROMPT}\n\nUser: ${userMessage}`;
-    
-    const result = await chat.sendMessage(fullPrompt);
-    const response = await result.response;
-    const text = response.text();
+    const lastMessage = messages[messages.length - 1];
+    const userMessage = lastMessage.content;
+
+    const attemptGeneration = async (modelName: string) => {
+      const model = genAI.getGenerativeModel({ 
+        model: modelName,
+        systemInstruction: SYSTEM_PROMPT,
+      });
+
+      const chat = model.startChat({
+        history,
+        generationConfig: {
+          maxOutputTokens: 500,
+        },
+      });
+      
+      const result = await chat.sendMessage(userMessage);
+      const response = await result.response;
+      return response.text();
+    };
+
+    let text;
+    try {
+      text = await attemptGeneration("gemini-2.0-flash");
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      console.warn("Primary model failed, attempting fallback...", errorMessage);
+      text = await attemptGeneration("gemini-1.5-pro");
+    }
 
     return NextResponse.json({ content: text });
   } catch (error: unknown) {
     console.error("Gemini Chat Error:", error);
+    
+    let isRateLimited = false;
+    if (error && typeof error === 'object') {
+      const e = error as Record<string, unknown>;
+      isRateLimited = e.status === 429 || (typeof e.message === 'string' && e.message.includes("429"));
+    } else if (typeof error === 'string') {
+      isRateLimited = error.includes("429");
+    }
+    
     return NextResponse.json(
-      { error: "Failed to generate response. Please try again later." },
-      { status: 500 }
+      { error: isRateLimited ? "I am receiving too many requests right now. Please wait a minute and try again!" : "Failed to generate response. Please try again later." },
+      { status: isRateLimited ? 429 : 500 }
     );
   }
 }

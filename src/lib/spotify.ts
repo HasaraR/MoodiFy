@@ -9,30 +9,13 @@ interface SpotifyTrack {
 }
 
 interface SpotifyResponse {
-    tracks: SpotifyTrack[];
+    tracks: {
+        items: SpotifyTrack[];
+    };
 }
 
 const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
-
-// Mood → Spotify audio features mapping
-interface SpotifyParams {
-    valence?: number;
-    energy?: number;
-    min_valence?: number;
-    max_valence?: number;
-    min_energy?: number;
-}
-
-const moodToSpotifyParams: Record<string, SpotifyParams> = {
-    happy: { valence: 0.8, energy: 0.7, min_valence: 0.6 },
-    sad: { valence: 0.2, energy: 0.3, max_valence: 0.4 },
-    angry: { valence: 0.3, energy: 0.9, min_energy: 0.7 },
-    neutral: { valence: 0.5, energy: 0.5 },
-    surprise: { valence: 0.7, energy: 0.8 },
-    fear: { valence: 0.2, energy: 0.4 },
-    disgust: { valence: 0.2, energy: 0.5 }
-};
 
 const moodToGenres: Record<string, string> = {
     happy: 'pop,dance',
@@ -73,32 +56,30 @@ export async function getMusicByMood(mood: string) {
         }
 
         const token = await getSpotifyToken();
-        const params = moodToSpotifyParams[mood] || moodToSpotifyParams.neutral;
         const genres = moodToGenres[mood] || moodToGenres.neutral;
 
+        const genreQuery = genres.split(',').map(g => `genre:${g}`).join(' OR ');
+
+        // Using search API as recommendations API is restricted/deprecated
         const query = new URLSearchParams({
-            limit: '8',
+            q: genreQuery,
             type: 'track',
-            seed_genres: genres,
-            ...Object.entries(params).reduce((acc, [key, value]) => {
-                acc[key] = String(value);
-                return acc;
-            }, {} as Record<string, string>)
+            limit: '8',
         });
 
         const res = await fetch(
-            `https://api.spotify.com/v1/recommendations?${query}`,
+            `https://api.spotify.com/v1/search?${query}`,
             { headers: { Authorization: `Bearer ${token}` } }
         );
 
         if (!res.ok) {
             const errorBody = await res.text();
-            throw new Error(`Spotify recommendations error: ${res.status} ${res.statusText} - ${errorBody}`);
+            throw new Error(`Spotify search error: ${res.status} ${res.statusText} - ${errorBody}`);
         }
 
         const data = (await res.json()) as SpotifyResponse;
 
-        return data.tracks.map((track: SpotifyTrack) => ({
+        return data.tracks.items.map((track: SpotifyTrack) => ({
             id: track.id,
             title: track.name,
             artist: track.artists[0].name,
