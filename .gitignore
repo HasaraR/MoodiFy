@@ -23,6 +23,8 @@
 # misc
 .DS_Store
 *.pem
+.vscode/
+Thumbs.db
 
 # debug
 npm-debug.log*
@@ -39,3 +41,24 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Python & Machine Learning
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+
+# ML Data & Artifacts
+python_model/data/
+python_model/saved_model/
+python_model/training_log.txt
+python_model/training_results.png
+python_model/verification_output.txt
+*.h5
+*.keras
+*.pb
+*.tflite
+

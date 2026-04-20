@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { HydrationWrapper } from "@/components/HydrationWrapper";
 import ChatBot from "@/components/ChatBot";
 
 const geistSans = Geist({
@@ -31,8 +32,10 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <AuthProvider>
-          {children}
-          <ChatBot />
+          <HydrationWrapper>
+            {children}
+            <ChatBot />
+          </HydrationWrapper>
         </AuthProvider>
       </body>
     </html>

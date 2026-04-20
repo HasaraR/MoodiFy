@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     ".venv/**",
+    "node_modules/**",
+    "python_model/**",
     "moodify/**",
   ]),
 ]);
