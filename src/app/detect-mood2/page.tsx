@@ -132,7 +132,7 @@ export default function UploadImagePage() {
                 src={selectedImage}
                 alt="Uploaded"
                 fill
-                className="object-cover"
+                className="object-contain"
               />
             ) : (
               // Upload placeholder

@@ -84,7 +84,7 @@ export default function FeedbackPage() {
       ))}
 
       {/* Feedback Modal */}
-      <div className={`relative z-10 w-full max-w-2xl transition-all duration-1000 ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
+      <div className={`relative z-10 w-full max-w-2xl transition-all duration-1000 scale-90 origin-center ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
         <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-12 shadow-2xl relative">
 
           {/* Close Button */}

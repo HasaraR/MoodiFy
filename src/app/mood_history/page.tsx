@@ -69,7 +69,7 @@ export default function MoodHistoryPage() {
       ))}
 
       {/* Main content */}
-      <div className="relative z-10 px-6 py-8 max-w-7xl mx-auto scale-90 origin-top">
+      <div className="relative z-10 px-6 py-8 max-w-7xl mx-auto scale-90 origin-center">
 
         {/* Back Button */}
         <button
