@@ -39,7 +39,7 @@ export default function MoodResultPage() {
       setIsVisible(true);
 
       // Generate floating glassmorphic elements
-      const elements = Array.from({ length: 8 }, (_, i) => ({
+      const elements = Array.from({ length: 12 }, (_, i) => ({
         id: i,
         left: `${Math.random() * 100}%`,
         top: `${Math.random() * 100}%`,
@@ -52,18 +52,18 @@ export default function MoodResultPage() {
     return () => clearTimeout(timer);
   }, []);
 
-  const MOOD_DATA: Record<string, { emoji: string; message: string }> = {
-    'Angry': { emoji: '😠', message: 'Take a deep breath. Let the music calm your spirit.' },
-    'Disgust': { emoji: '🤢', message: "Let's refresh your vibe with some clean, uplifting beats." },
-    'Fear': { emoji: '😨', message: "Stay strong. We've got the perfect soundtrack to back you up." },
-    'Happy': { emoji: '😊', message: "You're glowing! Let's keep this energy going with some hits." },
-    'Neutral': { emoji: '😐', message: 'A fresh start. Perfect for some chill background tunes.' },
-    'Sad': { emoji: '😔', message: "It seems you might need some comfort. We're here for you." },
-    'Surprise': { emoji: '😲', message: "What a turn! Let's match that shock with something bold." }
+  const MOOD_DATA: Record<string, { emoji: string; message: string; color: string }> = {
+    'Angry': { emoji: '😠', message: 'Take a deep breath. Let the music calm your spirit.', color: '#ef4444' },
+    'Disgust': { emoji: '🤢', message: "Let's refresh your vibe with some clean, uplifting beats.", color: '#22c55e' },
+    'Fear': { emoji: '😨', message: "Stay strong. We've got the perfect soundtrack to back you up.", color: '#a855f7' },
+    'Happy': { emoji: '😊', message: "You're glowing! Let's keep this energy going with some hits.", color: '#eab308' },
+    'Neutral': { emoji: '😐', message: 'A fresh start. Perfect for some chill background tunes.', color: '#94a3b8' },
+    'Sad': { emoji: '😔', message: "It seems you might need some comfort. We're here for you.", color: '#3b82f6' },
+    'Surprise': { emoji: '😲', message: "What a turn! Let's match that shock with something bold.", color: '#ec4899' }
   };
 
   const currentMood = detectedMood?.emotion || 'Unknown';
-  const moodInfo = MOOD_DATA[currentMood] || { emoji: '🤔', message: 'Something went wrong, but we can still find some music for you.' };
+  const moodInfo = MOOD_DATA[currentMood] || { emoji: '🤔', message: 'Something went wrong, but we can still find some music for you.', color: '#ffffff' };
 
   const handleViewRecommendations = () => {
     window.location.href = '/recommendations';
@@ -78,18 +78,18 @@ export default function MoodResultPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-[#1a1c4b] via-[#4c1d95] to-[#831843] text-white overflow-hidden flex items-center justify-center">
+    <div className="fixed inset-0 bg-gradient-to-br from-[#1a1c4b] via-[#4c1d95] to-[#831843] text-white overflow-hidden flex items-center justify-center tracking-tight">
       {/* Animated gradient background / Floating circles */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         {floatingElements.map((el) => (
           <div
             key={el.id}
-            className="absolute w-48 h-48 rounded-full bg-white/5 blur-3xl animate-pulse"
+            className="absolute h-40 w-40 rounded-full bg-white/5 blur-3xl animate-pulse"
             style={{
               left: el.left,
               top: el.top,
               animationDelay: `${el.delay}s`,
-              animationDuration: `${el.duration / 2}s`
+              animationDuration: `${el.duration}s`
             }}
           />
         ))}
@@ -97,23 +97,24 @@ export default function MoodResultPage() {
 
       {/* Main glassmorphic card */}
       <div className={`relative z-10 w-full max-w-lg mx-4 transition-all duration-1000 scale-90 origin-center ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
-        <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-12 shadow-2xl">
+        <div className="backdrop-blur-3xl bg-white/10 border-2 border-white/20 rounded-[2.5rem] p-10 md:p-14 shadow-2xl flex flex-col items-center text-center">
+          
           {/* Emoji */}
-          <div className="mb-6">
-            <div className="text-9xl drop-shadow-lg">
+          <div className="mb-8">
+            <div className="text-9xl drop-shadow-2xl animate-float">
               {moodInfo.emoji}
             </div>
           </div>
 
           {/* Detected Mood Badge */}
-          <div className="mb-6">
-            <div className="backdrop-blur-lg bg-white/20 border border-white/30 rounded-full px-8 py-2">
-              <p className="text-lg font-bold text-white whitespace-nowrap">Detected Mood: {currentMood}</p>
+          <div className="mb-8">
+            <div className="backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-full px-8 py-2.5 shadow-lg">
+              <p className="text-sm md:text-base font-bold text-white tracking-widest uppercase">Detected Mood: <span style={{ color: moodInfo.color }}>{currentMood}</span></p>
             </div>
           </div>
 
           {/* Message */}
-          <p className="text-center text-lg text-white/90 mb-10 leading-relaxed max-w-[280px]">
+          <p className="text-white/90 text-lg md:text-xl mb-12 font-light leading-relaxed max-w-sm">
             {moodInfo.message}
           </p>
 
@@ -121,7 +122,7 @@ export default function MoodResultPage() {
           <div className="w-full space-y-4">
             <button
               onClick={handleViewRecommendations}
-              className="w-full bg-[#9333ea] hover:bg-[#a855f7] text-white rounded-2xl py-4 px-6 font-semibold text-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-lg shadow-purple-900/20"
+              className="w-full bg-[#9333ea] hover:bg-[#a855f7] active:scale-[0.98] text-white rounded-2xl py-4.5 px-8 font-bold text-lg transition-all duration-300 flex items-center justify-center gap-3 shadow-xl shadow-purple-900/30"
             >
               View Recommendations
               <ArrowIcon className="w-5 h-5" />
@@ -129,23 +130,28 @@ export default function MoodResultPage() {
 
             <button
               onClick={handleDetectAgain}
-              className="w-full backdrop-blur-md bg-white/5 hover:bg-white/10 border border-white/30 rounded-2xl py-4 px-6 font-semibold text-lg transition-all duration-300 flex items-center justify-center gap-2"
+              className="w-full backdrop-blur-xl bg-white/5 hover:bg-white/15 active:scale-[0.98] border-2 border-white/20 rounded-2xl py-4.5 px-8 font-bold text-lg transition-all duration-300 flex items-center justify-center gap-3"
             >
-              <RefreshIcon className="w-5 h-5" />
+              <RefreshIcon className="w-5 h-5 opacity-80" />
               Detect Again
             </button>
           </div>
-          
+
           {detectedMood && (
-            <p className="mt-6 text-white/40 text-xs font-mono tracking-tight">Confidence: {detectedMood.confidence.toFixed(1)}%</p>
+            <div className="mt-10 pt-6 border-t border-white/10 w-full">
+              <p className="text-white/40 text-[10px] font-mono tracking-[0.3em] uppercase">Confidence: {detectedMood.confidence.toFixed(1)}%</p>
+            </div>
           )}
         </div>
       </div>
 
       <style jsx>{`
         @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-20px); }
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-30px) rotate(5deg); }
+        }
+        .animate-float {
+          animation: float 4s ease-in-out infinite;
         }
       `}</style>
     </div>
