@@ -3,6 +3,21 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 
+const EMOJIS: Record<string, string> = {
+  'Angry': '😠',
+  'Disgust': '🤢',
+  'Fear': '😨',
+  'Happy': '😊',
+  'Neutral': '😐',
+  'Sad': '😢',
+  'Surprise': '😲'
+};
+
+interface MoodResult {
+  emotion: string;
+  confidence: number;
+}
+
 // Upload Icon SVG
 const UploadIcon = ({ className = "w-24 h-24" }: { className?: string }) => (
   <svg className={className} fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -22,6 +37,55 @@ export default function UploadImagePage() {
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [results, setResults] = useState<MoodResult[]>([]);
+
+  const handleAnalyze = async () => {
+    if (!selectedImage) return;
+    setIsAnalyzing(true);
+    setResults([]);
+    try {
+      // Compress the image before pushing to the Python API
+      const canvas = document.createElement('canvas');
+      const img = new window.Image();
+      img.src = selectedImage;
+      
+      await new Promise((resolve) => { img.onload = resolve; });
+      
+      let targetWidth = img.width;
+      let targetHeight = img.height;
+      if (Math.max(targetWidth, targetHeight) > 400) {
+        const ratio = 400 / Math.max(targetWidth, targetHeight);
+        targetWidth *= ratio;
+        targetHeight *= ratio;
+      }
+      
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext('2d');
+      ctx?.drawImage(img, 0, 0, targetWidth, targetHeight);
+      
+      const smallImage = canvas.toDataURL('image/jpeg', 0.8);
+
+      const res = await fetch('/api/detect-mood', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: smallImage })
+      });
+      const data = await res.json();
+      if (data.success && data.results && data.results.length > 0) {
+        sessionStorage.setItem('moodResults', JSON.stringify(data.results));
+        window.location.href = '/mood-results';
+      } else {
+        alert(data.error || 'No face detected or failed to analyze.');
+      }
+    } catch (error) {
+      console.error(error);
+      alert('Error connecting to mood detector.');
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -46,6 +110,7 @@ export default function UploadImagePage() {
       const reader = new FileReader();
       reader.onload = (e) => {
         setSelectedImage(e.target?.result as string);
+        setResults([]);
       };
       reader.readAsDataURL(file);
     } else {
@@ -85,7 +150,7 @@ export default function UploadImagePage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden">
+    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-y-auto overflow-x-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -145,34 +210,54 @@ export default function UploadImagePage() {
           </div>
         </div>
 
-        {/* Upload Button */}
-        <button
-          onClick={triggerFileInput}
-          className={`group relative px-12 py-5 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-2xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/40 flex items-center gap-4 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-500`}
-        >
-          <SmallUploadIcon className="w-8 h-8" />
-          <span className="relative z-10">Upload Image</span>
-        </button>
-
-        {/* Hidden file input */}
-        <input
-          id="file-input"
-          type="file"
-          accept="image/*"
-          onChange={handleFileSelect}
-          className="hidden"
-        />
-
-        {/* Analyze button - shown after upload */}
-        {selectedImage && (
+        {/* Buttons Container */}
+        <div className={`flex flex-wrap justify-center gap-6 mt-2 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-500`}>
+          {/* Upload Button */}
           <button
-            onClick={() => {
-              alert('Analyzing your mood... This would connect to your AI model!');
-            }}
-            className={`mt-6 px-10 py-4 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/50`}
+            onClick={triggerFileInput}
+            className="group relative px-10 py-4 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/40 flex items-center gap-4"
           >
-            Analyze Mood
+            <SmallUploadIcon className="w-6 h-6" />
+            <span className="relative z-10">Upload Image</span>
           </button>
+
+          {/* Hidden file input */}
+          <input
+            id="file-input"
+            type="file"
+            accept="image/*"
+            onChange={handleFileSelect}
+            className="hidden"
+          />
+
+          {/* Analyze button - shown after upload */}
+          {selectedImage && (
+            <button
+              onClick={handleAnalyze}
+              disabled={isAnalyzing}
+              className={`px-10 py-4 backdrop-blur-xl bg-pink-600/40 border-2 border-pink-400/50 rounded-2xl text-xl font-semibold transition-all duration-300 hover:bg-pink-600/50 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-pink-500/50 disabled:opacity-50`}
+            >
+              {isAnalyzing ? "Analyzing..." : "Analyze Mood"}
+            </button>
+          )}
+        </div>
+
+        {/* Results */}
+        {results.length > 0 && (
+          <div className="mt-8 flex gap-4 justify-center flex-wrap">
+            {results.map((r, idx) => (
+              <div key={idx} className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-6 shadow-xl min-w-[200px]">
+                <span className="block text-white/60 text-sm uppercase tracking-widest mb-2">Detected</span>
+                <span className="text-4xl block mb-2">{EMOJIS[r.emotion] || '❔'}</span>
+                <span className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-300 to-indigo-300">
+                  {r.emotion}
+                </span>
+                <span className="block mt-2 text-white/50 text-sm">
+                  Confidence: {r.confidence.toFixed(1)}%
+                </span>
+              </div>
+            ))}
+          </div>
         )}
 
         {/* Info text */}
