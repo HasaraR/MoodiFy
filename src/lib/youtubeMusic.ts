@@ -1,3 +1,5 @@
+import { getFallback } from './fallbackData';
+
 interface YouTubeVideo {
     id: { videoId: string };
     snippet: {
@@ -27,17 +29,18 @@ export async function getYouTubeMusicByMood(mood: string) {
         const apiKey = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY || process.env.YOUTUBE_API_KEY;
 
         if (!apiKey) {
-            throw new Error('YouTube API key not configured');
+            console.warn('YouTube API key not configured, using fallback');
+            return getFallback('music', mood);
         }
 
-        // videoCategoryId=10 restricts the search to the Music category
         const res = await fetch(
             `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&maxResults=8&videoCategoryId=10&key=${apiKey}`
         );
 
         if (!res.ok) {
             const errorBody = await res.text();
-            throw new Error(`YouTube Music API error: ${res.status} ${res.statusText} - ${errorBody}`);
+            console.warn(`YouTube Music API error (${res.status}), using fallback.`, errorBody);
+            return getFallback('music', mood);
         }
 
         const data = (await res.json()) as YouTubeResponse;
@@ -50,9 +53,9 @@ export async function getYouTubeMusicByMood(mood: string) {
             previewUrl: null,
             externalUrl: `https://www.youtube.com/watch?v=${item.id.videoId}`,
             contentType: 'music'
-        })) || [];
+        })) || getFallback('music', mood);
     } catch (error) {
-        console.error('Error fetching YouTube music:', error);
-        return [];
+        console.error('Error fetching YouTube music, returning fallback:', error);
+        return getFallback('music', mood);
     }
 }

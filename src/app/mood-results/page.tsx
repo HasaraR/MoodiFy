@@ -29,7 +29,7 @@ export default function MoodResultPage() {
   useEffect(() => {
     const saveMoodToHistory = async (userId: string, moodData: { emotion: string; confidence: number }) => {
       try {
-        await addDoc(collection(db, "mood_history"), {
+        const docRef = await addDoc(collection(db, "mood_history"), {
           userId,
           emotion: moodData.emotion,
           confidence: moodData.confidence,
@@ -37,7 +37,8 @@ export default function MoodResultPage() {
           // Use a dummy rating for now, which can be updated later if needed
           rating: 0 
         });
-        console.log("Mood saved to history");
+        sessionStorage.setItem('lastMoodHistoryId', docRef.id);
+        console.log("Mood saved to history with ID:", docRef.id);
       } catch (error) {
         console.error("Error saving mood to history: ", error);
       }

@@ -1,3 +1,5 @@
+import { getFallback } from './fallbackData';
+
 // YouTube is easiest; Calm/Insight Timer don't have free public APIs
 
 // Type definitions
@@ -30,7 +32,8 @@ export async function getMeditationByMood(mood: string) {
         const apiKey = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
 
         if (!apiKey) {
-            throw new Error('YouTube API key not configured');
+            console.warn('YouTube API key not configured, using fallback');
+            return getFallback('meditation', mood);
         }
 
         const res = await fetch(
@@ -39,7 +42,8 @@ export async function getMeditationByMood(mood: string) {
 
         if (!res.ok) {
             const errorBody = await res.text();
-            throw new Error(`Meditation API (YouTube) error: ${res.status} ${res.statusText} - ${errorBody}`);
+            console.warn(`Meditation API error (${res.status}), using fallback.`, errorBody);
+            return getFallback('meditation', mood);
         }
 
         const data = (await res.json()) as YouTubeResponse;
@@ -51,9 +55,9 @@ export async function getMeditationByMood(mood: string) {
             thumbnail: item.snippet.thumbnails.medium?.url,
             externalUrl: `https://www.youtube.com/watch?v=${item.id.videoId}`,
             contentType: 'meditation'
-        })) || [];
+        })) || getFallback('meditation', mood);
     } catch (error) {
-        console.error('Error fetching meditation content:', error);
-        return [];
+        console.error('Error fetching meditation content, returning fallback:', error);
+        return getFallback('meditation', mood);
     }
 }
