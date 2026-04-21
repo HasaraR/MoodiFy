@@ -145,8 +145,8 @@ export default function RecommendationsPage() {
     }
   };
 
-  const handleRate = () => {
-    window.location.href = '/feedback';
+  const handleRate = (title: string) => {
+    window.location.href = `/feedback?title=${encodeURIComponent(title)}`;
   };
 
   return (
@@ -236,7 +236,7 @@ export default function RecommendationsPage() {
                         {activeTab === 'Music' ? 'Play Now' : activeTab === 'Books' ? 'Read Sample' : 'Watch Now'}
                       </button>
                       <button 
-                        onClick={handleRate} 
+                        onClick={() => handleRate(item.title)} 
                         className="backdrop-blur-lg bg-white/5 hover:bg-white/15 border-2 border-white/20 rounded-xl px-6 py-3.5 font-semibold transition-all duration-300 active:scale-95"
                       >
                         Rate

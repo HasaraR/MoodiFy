@@ -1,3 +1,5 @@
+import { getFallback } from './fallbackData';
+
 // Type definitions
 interface GoogleBook {
     id: string;
@@ -30,7 +32,8 @@ export async function getBooksByMood(mood: string) {
         const apiKey = process.env.NEXT_PUBLIC_GOOGLE_BOOKS_API_KEY;
 
         if (!apiKey) {
-            throw new Error('Google Books API key not configured');
+            console.warn('Google Books API key not configured, using fallback');
+            return getFallback('books', mood);
         }
 
         const res = await fetch(
@@ -39,7 +42,8 @@ export async function getBooksByMood(mood: string) {
 
         if (!res.ok) {
             const errorBody = await res.text();
-            throw new Error(`Google Books API error: ${res.status} ${res.statusText} - ${errorBody}`);
+            console.warn(`Google Books API error (${res.status}), using fallback.`, errorBody);
+            return getFallback('books', mood);
         }
 
         const data = (await res.json()) as GoogleBooksResponse;
@@ -52,9 +56,9 @@ export async function getBooksByMood(mood: string) {
             description: item.volumeInfo.description?.slice(0, 120) + '...' || 'No description available',
             externalUrl: item.volumeInfo.previewLink,
             contentType: 'book'
-        })) || [];
+        })) || getFallback('books', mood);
     } catch (error) {
-        console.error('Error fetching books:', error);
-        return [];
+        console.error('Error fetching books, returning fallback:', error);
+        return getFallback('books', mood);
     }
 }

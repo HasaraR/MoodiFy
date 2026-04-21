@@ -1,3 +1,5 @@
+import { getFallback } from './fallbackData';
+
 // Type definitions
 interface YouTubeVideo {
     id: { videoId: string };
@@ -28,7 +30,8 @@ export async function getVideosByMood(mood: string) {
         const apiKey = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
 
         if (!apiKey) {
-            throw new Error('YouTube API key not configured');
+            console.warn('YouTube API key not configured, using fallback');
+            return getFallback('videos', mood);
         }
 
         const res = await fetch(
@@ -37,7 +40,8 @@ export async function getVideosByMood(mood: string) {
 
         if (!res.ok) {
             const errorBody = await res.text();
-            throw new Error(`YouTube API error: ${res.status} ${res.statusText} - ${errorBody}`);
+            console.warn(`YouTube Video API error (${res.status}), using fallback.`, errorBody);
+            return getFallback('videos', mood);
         }
 
         const data = (await res.json()) as YouTubeResponse;
@@ -49,9 +53,9 @@ export async function getVideosByMood(mood: string) {
             thumbnail: item.snippet.thumbnails.medium?.url,
             externalUrl: `https://www.youtube.com/watch?v=${item.id.videoId}`,
             contentType: 'video'
-        })) || [];
+        })) || getFallback('videos', mood);
     } catch (error) {
-        console.error('Error fetching videos:', error);
-        return [];
+        console.error('Error fetching videos, returning fallback:', error);
+        return getFallback('videos', mood);
     }
 }

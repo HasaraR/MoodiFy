@@ -1,6 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { db } from "@/lib/firebase";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { useAuth } from "@/context/AuthContext";
 
 // Arrow Icon
 const ArrowIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
@@ -20,14 +23,17 @@ export default function MoodResultPage() {
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [detectedMood, setDetectedMood] = useState<{ emotion: string; confidence: number } | null>(null);
+  const { user } = useAuth();
+  const hasSaved = useRef(false);
 
   useEffect(() => {
-    // Read from session storage
+    // Read from session storage on mount
     const stored = sessionStorage.getItem('moodResults');
     if (stored) {
       try {
         const results = JSON.parse(stored);
         if (results && results.length > 0) {
+          // Defer state update to avoid cascading render warning
           setTimeout(() => setDetectedMood(results[0]), 0);
         }
       } catch (e) {
@@ -37,8 +43,6 @@ export default function MoodResultPage() {
 
     const timer = setTimeout(() => {
       setIsVisible(true);
-
-      // Generate floating glassmorphic elements
       const elements = Array.from({ length: 12 }, (_, i) => ({
         id: i,
         left: `${Math.random() * 100}%`,
@@ -51,6 +55,28 @@ export default function MoodResultPage() {
 
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    const saveMoodToHistory = async (userId: string, moodData: { emotion: string; confidence: number }) => {
+      try {
+        const docRef = await addDoc(collection(db, "mood_history"), {
+          userId,
+          emotion: moodData.emotion,
+          confidence: moodData.confidence,
+          timestamp: serverTimestamp(),
+          rating: 0 
+        });
+        sessionStorage.setItem('lastMoodHistoryId', docRef.id);
+      } catch (error) {
+        console.error("Error saving mood to history: ", error);
+      }
+    };
+
+    if (user && detectedMood && !hasSaved.current) {
+      saveMoodToHistory(user.uid, detectedMood);
+      hasSaved.current = true;
+    }
+  }, [user, detectedMood]);
 
   const MOOD_DATA: Record<string, { emoji: string; message: string; color: string }> = {
     'Angry': { emoji: '🔥', message: "Channel that energy. Let's find something to help you find your center.", color: '#ef4444' },

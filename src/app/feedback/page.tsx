@@ -1,6 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { db } from "@/lib/firebase";
+import { collection, addDoc, serverTimestamp, query, where, orderBy, limit, getDocs, updateDoc, doc } from "firebase/firestore";
+import { useAuth } from "@/context/AuthContext";
 
 // Icons
 const ThumbsUpIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
@@ -27,11 +31,16 @@ const StarIcon = ({ className = "w-12 h-12", filled = false }: { className?: str
   </svg>
 );
 
-export default function FeedbackPage() {
+function FeedbackContent() {
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [helpful, setHelpful] = useState<boolean | null>(null);
   const [rating, setRating] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const searchParams = useSearchParams();
+  const title = searchParams.get('title') || 'this recommendation';
+  const { user } = useAuth();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -50,10 +59,61 @@ export default function FeedbackPage() {
     return () => clearTimeout(timer);
   }, []);
 
-  const handleSubmit = () => {
-    console.log('Feedback submitted:', { helpful, rating });
-    alert('Thank you for your feedback!');
-    window.location.href = '/recommendations';
+  const handleSubmit = async () => {
+    if (!user) {
+      alert("Please log in to submit feedback.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const lastId = sessionStorage.getItem('lastMoodHistoryId');
+      
+      if (lastId) {
+        // Super quick direct update
+        await updateDoc(doc(db, "mood_history", lastId), {
+          rating: rating,
+          wasHelpful: helpful,
+          recommendationRated: title
+        });
+      } else {
+        // Fallback: Find the most recent mood_history entry for this user
+        const historyQuery = query(
+          collection(db, "mood_history"),
+          where("userId", "==", user.uid),
+          orderBy("timestamp", "desc"),
+          limit(1)
+        );
+        
+        const querySnapshot = await getDocs(historyQuery);
+        if (!querySnapshot.empty) {
+          const lastDoc = querySnapshot.docs[0];
+          await updateDoc(doc(db, "mood_history", lastDoc.id), {
+            rating: rating,
+            wasHelpful: helpful,
+            recommendationRated: title
+          });
+        } else {
+          // Final fallback: create a new entry
+          await addDoc(collection(db, "mood_history"), {
+            userId: user.uid,
+            rating: rating,
+            wasHelpful: helpful,
+            recommendationRated: title,
+            timestamp: serverTimestamp(),
+            emotion: "Unknown"
+          });
+        }
+      }
+
+      console.log('Feedback submitted successfully');
+      // Navigation is already handled by the window.location.href below
+    } catch (error) {
+      console.error('Error submitting feedback:', error);
+    } finally {
+      // Navigate immediately to history even if update is still syncing (Firestore handles offline/background sync)
+      window.location.href = '/mood_history';
+    }
   };
 
   const handleClose = () => {
@@ -102,7 +162,7 @@ export default function FeedbackPage() {
 
           {/* Question */}
           <p className="text-xl text-center text-white/90 mb-10">
-            Was &quot;Hopeful Instrumentals&quot; helpful?
+            Was &quot;{title}&quot; helpful?
           </p>
 
           {/* Yes/No Buttons */}
@@ -149,10 +209,10 @@ export default function FeedbackPage() {
           {/* Submit Button */}
           <button
             onClick={handleSubmit}
-            disabled={helpful === null || rating === 0}
+            disabled={helpful === null || rating === 0 || isSubmitting}
             className="w-full backdrop-blur-lg bg-gradient-to-r from-purple-600/60 to-purple-500/60 hover:from-purple-600/80 hover:to-purple-500/80 disabled:opacity-50 disabled:cursor-not-allowed border-2 border-purple-400/40 rounded-2xl py-5 font-semibold text-2xl transition-all duration-300 transform hover:scale-105"
           >
-            Submit Feedback
+            {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
           </button>
         </div>
       </div>
@@ -173,3 +233,11 @@ export default function FeedbackPage() {
     </div>
   );
 }
+
+export default function FeedbackPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-indigo-900 flex items-center justify-center text-white">Loading...</div>}>
+      <FeedbackContent />
+    </Suspense>
+  );
+}

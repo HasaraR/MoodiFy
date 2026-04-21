@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { db } from "@/lib/firebase";
+import { collection, query, where, orderBy, getDocs } from "firebase/firestore";
+import { useAuth } from "@/context/AuthContext";
 
 // Back Arrow Icon
 const BackArrowIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
@@ -9,11 +12,68 @@ const BackArrowIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
   </svg>
 );
 
+interface MoodSession {
+  id: string;
+  date: string;
+  time: string;
+  mood: string;
+  rating: number;
+  rawEmotion: string;
+}
+
+const EMOJIS: Record<string, string> = {
+  'Angry': '🔥',
+  'Disgust': '🌿',
+  'Fear': '🛡️',
+  'Happy': '✨',
+  'Neutral': '🌊',
+  'Sad': '🕯️',
+  'Surprise': '⚡'
+};
+
 export default function MoodHistoryPage() {
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
+  const [sessions, setSessions] = useState<MoodSession[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
+    const fetchHistory = async () => {
+      if (!user) return;
+      
+      setIsLoading(true);
+      try {
+        const q = query(
+          collection(db, "mood_history"),
+          where("userId", "==", user.uid),
+          orderBy("timestamp", "desc")
+        );
+        
+        const querySnapshot = await getDocs(q);
+        const fetchedSessions: MoodSession[] = querySnapshot.docs.map(doc => {
+          const data = doc.data();
+          const dateObj = data.timestamp?.toDate() || new Date();
+          return {
+            id: doc.id,
+            date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+            mood: `${data.emotion} ${EMOJIS[data.emotion] || '🤔'}`,
+            rating: data.rating || 0,
+            rawEmotion: data.emotion
+          };
+        });
+        
+        setSessions(fetchedSessions);
+      } catch (error) {
+        console.error("Error fetching mood history: ", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchHistory();
+
     const timer = setTimeout(() => {
       setIsVisible(true);
 
@@ -28,22 +88,26 @@ export default function MoodHistoryPage() {
     }, 100);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [user]);
 
-  // Sample data - replace with real data
-  const stats = {
-    totalSessions: 24,
-    averageRating: 4.2,
-    mostCommonMood: 'Happy'
+  // Calculate stats from real data
+  const calculateStats = () => {
+    if (sessions.length === 0) return { totalSessions: 0, averageRating: 0, mostCommonMood: 'N/A' };
+    
+    const totalSessions = sessions.length;
+    const averageRating = (sessions.reduce((acc, s) => acc + s.rating, 0) / totalSessions).toFixed(1);
+    
+    const moodCounts: Record<string, number> = {};
+    sessions.forEach(s => {
+      moodCounts[s.rawEmotion] = (moodCounts[s.rawEmotion] || 0) + 1;
+    });
+    
+    const mostCommonMood = Object.keys(moodCounts).reduce((a, b) => moodCounts[a] > moodCounts[b] ? a : b);
+    
+    return { totalSessions, averageRating, mostCommonMood };
   };
 
-  const sessions = [
-    { id: 1, date: 'Jan 10, 2026', time: '10:30 AM', mood: 'Happy 😊', rating: 5 },
-    { id: 2, date: 'Jan 9, 2026', time: '2:15 PM', mood: 'Sad 😔', rating: 3 },
-    { id: 3, date: 'Jan 8, 2026', time: '8:45 AM', mood: 'Neutral 😐', rating: 4 },
-    { id: 4, date: 'Jan 7, 2026', time: '6:20 PM', mood: 'Happy 😊', rating: 5 },
-    { id: 5, date: 'Jan 6, 2026', time: '11:00 AM', mood: 'Anxious 😰', rating: 2 }
-  ];
+  const stats = calculateStats();
 
   return (
     <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-y-auto overflow-x-hidden">
@@ -112,47 +176,56 @@ export default function MoodHistoryPage() {
         <div className={`backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           <h2 className="text-3xl font-bold mb-8">Session History</h2>
 
-          {/* Table Header */}
-          <div className="grid grid-cols-3 gap-4 pb-6 border-b border-white/20 mb-6">
-            <div className="text-xl font-semibold text-white/90">Date & Time</div>
-            <div className="text-xl font-semibold text-white/90">Mood</div>
-            <div className="text-xl font-semibold text-white/90">Feedback Rating</div>
-          </div>
-
-          {/* Table Rows */}
-          <div className="space-y-4">
-            {sessions.map((session, index) => (
-              <div
-                key={session.id}
-                className="grid grid-cols-3 gap-4 py-4 border-b border-white/10 last:border-0 hover:bg-white/5 rounded-xl px-4 transition-all duration-300"
-                style={{
-                  animation: `fadeIn 0.5s ease-out ${0.8 + index * 0.1}s backwards`
-                }}
-              >
-                <div className="text-lg text-white/90">
-                  <div className="font-medium">{session.date}</div>
-                  <div className="text-white/60 text-base">{session.time}</div>
-                </div>
-                <div className="text-lg text-white/90 font-medium">
-                  {session.mood}
-                </div>
-                <div className="flex items-center gap-2">
-                  {[...Array(5)].map((_, i) => (
-                    <span key={i} className="text-2xl">
-                      {i < session.rating ? '⭐' : '☆'}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Empty State (if no sessions) */}
-          {sessions.length === 0 && (
-            <div className="text-center py-16 text-white/60">
-              <p className="text-xl">No session history yet</p>
-              <p className="text-base mt-2">Start detecting your mood to see your history</p>
+          {isLoading ? (
+            <div className="flex flex-col items-center justify-center py-20">
+              <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-400 mb-4"></div>
+              <p className="text-white/60 text-xl">Loading your journey...</p>
             </div>
+          ) : (
+            <>
+              {/* Table Header */}
+              <div className="grid grid-cols-3 gap-4 pb-6 border-b border-white/20 mb-6">
+                <div className="text-xl font-semibold text-white/90">Date & Time</div>
+                <div className="text-xl font-semibold text-white/90">Mood</div>
+                <div className="text-xl font-semibold text-white/90">Feedback Rating</div>
+              </div>
+
+              {/* Table Rows */}
+              <div className="space-y-4">
+                {sessions.map((session, index) => (
+                  <div
+                    key={session.id}
+                    className="grid grid-cols-3 gap-4 py-4 border-b border-white/10 last:border-0 hover:bg-white/5 rounded-xl px-4 transition-all duration-300"
+                    style={{
+                      animation: `fadeIn 0.5s ease-out ${0.2 + index * 0.05}s backwards`
+                    }}
+                  >
+                    <div className="text-lg text-white/90">
+                      <div className="font-medium">{session.date}</div>
+                      <div className="text-white/60 text-base">{session.time}</div>
+                    </div>
+                    <div className="text-lg text-white/90 font-medium">
+                      {session.mood}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {[...Array(5)].map((_, i) => (
+                        <span key={i} className="text-2xl">
+                          {i < session.rating ? '⭐' : '☆'}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Empty State (if no sessions) */}
+              {sessions.length === 0 && (
+                <div className="text-center py-16 text-white/60">
+                  <p className="text-xl">No session history yet</p>
+                  <p className="text-base mt-2">Start detecting your mood to see your history</p>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
