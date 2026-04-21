@@ -56,12 +56,25 @@ export default function RecommendationsPage() {
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [activeTab, setActiveTab] = useState('Music');
-  const [detectedMood] = useState<string>('neutral');
+  const [detectedMood, setDetectedMood] = useState<string>('neutral');
   const [recommendations, setRecommendations] = useState<{ music?: Recommendation[]; books?: Recommendation[]; videos?: Recommendation[]; meditation?: Recommendation[] } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // Read mood from session storage
+    const stored = sessionStorage.getItem('moodResults');
+    if (stored) {
+      try {
+        const results = JSON.parse(stored);
+        if (results && results.length > 0) {
+          setDetectedMood(results[0].emotion.toLowerCase());
+        }
+      } catch (e) {
+        console.error('Failed to parse mood results', e);
+      }
+    }
+
     const timer = setTimeout(() => {
       setIsVisible(true);
       const elements = Array.from({ length: 6 }, (_, i) => ({
@@ -93,6 +106,19 @@ export default function RecommendationsPage() {
     };
     fetchRecommendations();
   }, [detectedMood]);
+
+  const getMoodEmoji = (mood: string) => {
+    const emojis: Record<string, string> = {
+      happy: '😊',
+      sad: '😔',
+      angry: '😠',
+      neutral: '😐',
+      surprise: '😲',
+      fear: '😨',
+      disgust: '🤢'
+    };
+    return emojis[mood.toLowerCase()] || '🤔';
+  };
 
   const getRecommendations = (): Recommendation[] => {
     if (!recommendations) return [];
@@ -143,7 +169,7 @@ export default function RecommendationsPage() {
             <div className="flex items-center gap-4">
               <h1 className="text-4xl font-bold">MoodiFy</h1>
               <div className="backdrop-blur-lg bg-white/20 border-2 border-white/30 rounded-full px-5 py-2 flex items-center gap-2">
-                <span className="text-2xl">{detectedMood === 'happy' ? '😊' : detectedMood === 'sad' ? '😔' : detectedMood === 'angry' ? '😠' : '😐'}</span>
+                <span className="text-2xl">{getMoodEmoji(detectedMood)}</span>
                 <span className="font-semibold capitalize">{detectedMood}</span>
               </div>
             </div>
@@ -174,7 +200,59 @@ export default function RecommendationsPage() {
 
           {error && <div className={`text-center py-12 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100' : 'opacity-0'}`}><p className="text-red-300">Error: {error}</p><p className="text-white/70 mt-2">Please check your API keys in .env.local</p></div>}
 
-          {!isLoading && !error && <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>{getRecommendations().length > 0 ? getRecommendations().map((item) => <div key={item.id} className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 hover:bg-white/15 transition-all duration-300 flex flex-col">{(item.thumbnail || item.albumArt) && <div className="mb-4 rounded-2xl overflow-hidden h-40 bg-black/20 relative"><Image src={item.thumbnail || item.albumArt || ''} alt={item.title} fill className="object-cover" /></div>}<div className="flex items-center gap-3 mb-4">{getIcon(activeTab)}<h3 className="text-xl font-semibold">{activeTab}</h3></div><h4 className="text-2xl font-bold mb-2 line-clamp-2">{item.title}</h4>{(item.artist || item.author || item.channel) && <p className="text-white/60 mb-2 text-sm">{item.artist || item.author || item.channel}</p>}{item.description && <p className="text-white/70 mb-6 text-sm line-clamp-2">{item.description}</p>}<div className="flex gap-3 mt-auto"><button onClick={() => handleOpenContent(item)} className="flex-1 backdrop-blur-lg bg-purple-600/50 hover:bg-purple-600/70 border-2 border-purple-400/40 rounded-xl py-3 font-semibold transition-all duration-300">{activeTab === 'Music' ? 'Play' : activeTab === 'Books' ? 'Read' : 'Watch'}</button><button onClick={handleRate} className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300">Rate</button></div></div>) : <div className="col-span-full text-center py-12"><p className="text-white/70">No recommendations available for this mood</p></div>}</div>}
+          {!isLoading && !error && (
+            <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+              {getRecommendations().length > 0 ? (
+                getRecommendations().map((item) => (
+                  <div key={item.id} className="group backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 hover:bg-white/15 transition-all duration-300 flex flex-col relative overflow-hidden">
+                    {/* Mood Badge */}
+                    <div className="absolute top-4 right-4 z-20 backdrop-blur-md bg-white/10 border border-white/20 rounded-full w-10 h-10 flex items-center justify-center text-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
+                      {getMoodEmoji(detectedMood)}
+                    </div>
+
+                    {(item.thumbnail || item.albumArt) && (
+                      <div className="mb-4 rounded-2xl overflow-hidden h-48 bg-black/20 relative group-hover:shadow-2xl transition-all duration-500">
+                        <Image src={item.thumbnail || item.albumArt || ''} alt={item.title} fill className="object-cover group-hover:scale-110 transition-transform duration-700" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                      </div>
+                    )}
+                    
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="p-2 rounded-lg bg-white/10 text-purple-300">
+                        {getIcon(activeTab)}
+                      </div>
+                      <h3 className="text-sm font-bold tracking-widest uppercase text-white/50">{activeTab}</h3>
+                    </div>
+
+                    <h4 className="text-2xl font-bold mb-2 line-clamp-2 group-hover:text-purple-300 transition-colors duration-300">{item.title}</h4>
+                    {(item.artist || item.author || item.channel) && <p className="text-white/60 mb-2 text-sm font-medium">{item.artist || item.author || item.channel}</p>}
+                    {item.description && <p className="text-white/40 mb-6 text-sm line-clamp-2 leading-relaxed italic">&quot;{item.description}&quot;</p>}
+                    
+                    <div className="flex gap-3 mt-auto">
+                      <button 
+                        onClick={() => handleOpenContent(item)} 
+                        className="flex-1 backdrop-blur-lg bg-purple-600/50 hover:bg-purple-600/70 border-2 border-purple-400/40 rounded-xl py-3.5 font-bold transition-all duration-300 shadow-lg shadow-purple-900/20 active:scale-95"
+                      >
+                        {activeTab === 'Music' ? 'Play Now' : activeTab === 'Books' ? 'Read Sample' : 'Watch Now'}
+                      </button>
+                      <button 
+                        onClick={handleRate} 
+                        className="backdrop-blur-lg bg-white/5 hover:bg-white/15 border-2 border-white/20 rounded-xl px-6 py-3.5 font-semibold transition-all duration-300 active:scale-95"
+                      >
+                        Rate
+                      </button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-full text-center py-24 backdrop-blur-xl bg-white/5 border-2 border-dashed border-white/10 rounded-3xl">
+                  <span className="text-6xl mb-4 block">🔍</span>
+                  <p className="text-white/70 text-xl">No recommendations found for your &quot;{detectedMood}&quot; mood.</p>
+                  <button onClick={() => window.location.reload()} className="mt-6 text-purple-400 hover:text-purple-300 font-bold underline">Try refreshing?</button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

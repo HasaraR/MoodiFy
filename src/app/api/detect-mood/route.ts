@@ -34,7 +34,7 @@ export async function POST(request: Request) {
           } else {
              resolve(NextResponse.json({ error: 'Failed to parse JSON', details: dataString }, { status: 500 }));
           }
-        } catch (e) {
+        } catch {
           resolve(NextResponse.json({ error: 'Parse Exception', details: dataString }, { status: 500 }));
         }
       });

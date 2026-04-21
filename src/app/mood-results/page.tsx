@@ -53,13 +53,13 @@ export default function MoodResultPage() {
   }, []);
 
   const MOOD_DATA: Record<string, { emoji: string; message: string; color: string }> = {
-    'Angry': { emoji: '😠', message: 'Take a deep breath. Let the music calm your spirit.', color: '#ef4444' },
-    'Disgust': { emoji: '🤢', message: "Let's refresh your vibe with some clean, uplifting beats.", color: '#22c55e' },
-    'Fear': { emoji: '😨', message: "Stay strong. We've got the perfect soundtrack to back you up.", color: '#a855f7' },
-    'Happy': { emoji: '😊', message: "You're glowing! Let's keep this energy going with some hits.", color: '#eab308' },
-    'Neutral': { emoji: '😐', message: 'A fresh start. Perfect for some chill background tunes.', color: '#94a3b8' },
-    'Sad': { emoji: '😔', message: "It seems you might need some comfort. We're here for you.", color: '#3b82f6' },
-    'Surprise': { emoji: '😲', message: "What a turn! Let's match that shock with something bold.", color: '#ec4899' }
+    'Angry': { emoji: '🔥', message: "Channel that energy. Let's find something to help you find your center.", color: '#ef4444' },
+    'Disgust': { emoji: '🌿', message: "Time for a palate cleanser. Let's refresh your mood with something pure.", color: '#22c55e' },
+    'Fear': { emoji: '🛡️', message: "You are safe here. Let's find some soothing sounds to ground you.", color: '#a855f7' },
+    'Happy': { emoji: '✨', message: "Pure radiance! Let's celebrate this vibe with some uplifting hits.", color: '#eab308' },
+    'Neutral': { emoji: '🌊', message: "Perfectly balanced. Ideal for deep focus or a gentle drift.", color: '#94a3b8' },
+    'Sad': { emoji: '🕯️', message: "It's okay to feel this way. We've curated some comfort for your soul.", color: '#3b82f6' },
+    'Surprise': { emoji: '⚡', message: "What an unexpected spark! Let's match that energy with something bold.", color: '#ec4899' }
   };
 
   const currentMood = detectedMood?.emotion || 'Unknown';
@@ -139,7 +139,25 @@ export default function MoodResultPage() {
 
           {detectedMood && (
             <div className="mt-10 pt-6 border-t border-white/10 w-full">
-              <p className="text-white/40 text-[10px] font-mono tracking-[0.3em] uppercase">Confidence: {detectedMood.confidence.toFixed(1)}%</p>
+              <div className="flex justify-between items-center mb-4">
+                <p className="text-white/40 text-[10px] font-mono tracking-[0.3em] uppercase">Confidence: {detectedMood.confidence.toFixed(1)}%</p>
+                <div className="flex gap-1 text-sm">
+                  <span>{moodInfo.emoji}</span>
+                  <span className="text-white/60">Tailored for you</span>
+                </div>
+              </div>
+              
+              {/* Quick Suggestion */}
+              <div className="backdrop-blur-md bg-white/5 rounded-2xl p-4 border border-white/10 text-left flex items-center gap-4 hover:bg-white/10 transition-all duration-300 cursor-pointer group" onClick={handleViewRecommendations}>
+                <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                  {currentMood === 'Happy' ? '🎵' : currentMood === 'Sad' ? '📖' : currentMood === 'Angry' ? '🧘' : '🎬'}
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-white/90">Instant suggestion available</h4>
+                  <p className="text-xs text-white/50">Based on your {currentMood.toLowerCase()} vibe</p>
+                </div>
+                <ArrowIcon className="w-4 h-4 ml-auto text-white/30 group-hover:text-white group-hover:translate-x-1 transition-all" />
+              </div>
             </div>
           )}
         </div>
