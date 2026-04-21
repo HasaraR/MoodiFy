@@ -70,8 +70,9 @@ export default function MoodResultPage() {
         });
         sessionStorage.setItem('lastMoodHistoryId', docRef.id);
         console.log("Mood saved to Firestore");
-      } catch (error: any) {
-        if (error.code === 'permission-denied') {
+      } catch (error: unknown) {
+        const firebaseError = error as { code?: string; message?: string };
+        if (firebaseError.code === 'permission-denied') {
           console.warn("Firestore permissions denied. Saving to local history fallback.");
           saveToLocalFallback(moodData);
         } else {

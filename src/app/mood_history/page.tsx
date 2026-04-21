@@ -19,6 +19,7 @@ interface MoodSession {
   mood: string;
   rating: number;
   rawEmotion: string;
+  timestamp_ms?: number;
 }
 
 const EMOJIS: Record<string, string> = {
@@ -63,11 +64,13 @@ export default function MoodHistoryPage() {
               time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
               mood: `${data.emotion} ${EMOJIS[data.emotion] || '🤔'}`,
               rating: data.rating || 0,
-              rawEmotion: data.emotion
+              rawEmotion: data.emotion,
+              timestamp_ms: dateObj.getTime()
             };
           });
-        } catch (error: any) {
-          if (error.code === 'permission-denied') {
+        } catch (error: unknown) {
+          const firebaseError = error as { code?: string };
+          if (firebaseError.code === 'permission-denied') {
             console.warn("Firestore permissions denied. Relying on local history.");
           } else {
             console.error("Error fetching mood history from Firestore: ", error);
@@ -77,8 +80,15 @@ export default function MoodHistoryPage() {
 
       // 2. Always fetch from Local Storage
       try {
-        const localData = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
-        localSessions = localData.map((item: any) => {
+        interface LocalData {
+          id: string;
+          emotion: string;
+          confidence: number;
+          timestamp: string;
+          rating: number;
+        }
+        const localData: LocalData[] = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
+        localSessions = localData.map((item) => {
           const dateObj = new Date(item.timestamp);
           return {
             id: item.id,
@@ -87,7 +97,7 @@ export default function MoodHistoryPage() {
             mood: `${item.emotion} ${EMOJIS[item.emotion] || '🤔'}`,
             rating: item.rating || 0,
             rawEmotion: item.emotion,
-            timestamp_ms: dateObj.getTime() // For sorting
+            timestamp_ms: dateObj.getTime()
           };
         });
       } catch (e) {
@@ -95,8 +105,7 @@ export default function MoodHistoryPage() {
       }
 
       // 3. Merge and Sort
-      const combined = [...cloudSessions, ...localSessions].sort((a: any, b: any) => {
-        // Sort by timestamp (Firestore docs have timestamp, local items have timestamp_ms)
+      const combined = [...cloudSessions, ...localSessions].sort((a, b) => {
         const timeA = a.timestamp_ms || 0;
         const timeB = b.timestamp_ms || 0;
         return timeB - timeA;
