@@ -96,8 +96,11 @@ export default function DetectmoodPage() {
             });
             
             const data = await res.json();
-            if (data.success && data.results) {
+            if (data.success && data.results && data.results.length > 0) {
               setResults(data.results);
+              // Automatic navigation once a result is found
+              sessionStorage.setItem('moodResults', JSON.stringify(data.results));
+              window.location.href = '/mood-results';
             }
           }
         } catch (error) {
@@ -223,22 +226,7 @@ export default function DetectmoodPage() {
             </div>
           )}
 
-          {results.length > 0 && (
-             <div className="mt-8 flex gap-4 justify-center flex-wrap">
-               {results.map((r, idx) => (
-                 <div key={idx} className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-6 shadow-xl min-w-[200px]">
-                   <span className="block text-white/60 text-sm uppercase tracking-widest mb-2">Detected Mood</span>
-                   <span className="text-4xl block mb-2">{EMOJIS[r.emotion]}</span>
-                   <span className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-300 to-indigo-300">
-                     {r.emotion}
-                   </span>
-                   <span className="block mt-2 text-white/50 text-sm">
-                     Confidence: {r.confidence.toFixed(1)}%
-                   </span>
-                 </div>
-               ))}
-             </div>
-          )}
+
         </div>
       </div>
 

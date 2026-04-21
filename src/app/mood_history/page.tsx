@@ -19,6 +19,7 @@ interface MoodSession {
   mood: string;
   rating: number;
   rawEmotion: string;
+  timestamp_ms?: number;
 }
 
 const EMOJIS: Record<string, string> = {
@@ -40,36 +41,78 @@ export default function MoodHistoryPage() {
 
   useEffect(() => {
     const fetchHistory = async () => {
-      if (!user) return;
-      
       setIsLoading(true);
+      let cloudSessions: MoodSession[] = [];
+      let localSessions: MoodSession[] = [];
+
+      // 1. Try to fetch from Firestore
+      if (user) {
+        try {
+          const q = query(
+            collection(db, "mood_history"),
+            where("userId", "==", user.uid),
+            orderBy("timestamp", "desc")
+          );
+          
+          const querySnapshot = await getDocs(q);
+          cloudSessions = querySnapshot.docs.map(doc => {
+            const data = doc.data();
+            const dateObj = data.timestamp?.toDate() || new Date();
+            return {
+              id: doc.id,
+              date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+              time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+              mood: `${data.emotion} ${EMOJIS[data.emotion] || '🤔'}`,
+              rating: data.rating || 0,
+              rawEmotion: data.emotion,
+              timestamp_ms: dateObj.getTime()
+            };
+          });
+        } catch (error: unknown) {
+          const firebaseError = error as { code?: string };
+          if (firebaseError.code === 'permission-denied') {
+            console.warn("Firestore permissions denied. Relying on local history.");
+          } else {
+            console.error("Error fetching mood history from Firestore: ", error);
+          }
+        }
+      }
+
+      // 2. Always fetch from Local Storage
       try {
-        const q = query(
-          collection(db, "mood_history"),
-          where("userId", "==", user.uid),
-          orderBy("timestamp", "desc")
-        );
-        
-        const querySnapshot = await getDocs(q);
-        const fetchedSessions: MoodSession[] = querySnapshot.docs.map(doc => {
-          const data = doc.data();
-          const dateObj = data.timestamp?.toDate() || new Date();
+        interface LocalData {
+          id: string;
+          emotion: string;
+          confidence: number;
+          timestamp: string;
+          rating: number;
+        }
+        const localData: LocalData[] = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
+        localSessions = localData.map((item) => {
+          const dateObj = new Date(item.timestamp);
           return {
-            id: doc.id,
+            id: item.id,
             date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
             time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-            mood: `${data.emotion} ${EMOJIS[data.emotion] || '🤔'}`,
-            rating: data.rating || 0,
-            rawEmotion: data.emotion
+            mood: `${item.emotion} ${EMOJIS[item.emotion] || '🤔'}`,
+            rating: item.rating || 0,
+            rawEmotion: item.emotion,
+            timestamp_ms: dateObj.getTime()
           };
         });
-        
-        setSessions(fetchedSessions);
-      } catch (error) {
-        console.error("Error fetching mood history: ", error);
-      } finally {
-        setIsLoading(false);
+      } catch (e) {
+        console.error("Error fetching local history:", e);
       }
+
+      // 3. Merge and Sort
+      const combined = [...cloudSessions, ...localSessions].sort((a, b) => {
+        const timeA = a.timestamp_ms || 0;
+        const timeB = b.timestamp_ms || 0;
+        return timeB - timeA;
+      });
+
+      setSessions(combined);
+      setIsLoading(false);
     };
 
     fetchHistory();

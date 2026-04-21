@@ -23,7 +23,7 @@ export const FALLBACK_DATA: Record<string, Record<string, FallbackItem[]>> = {
         ],
         neutral: [
             { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study to', artist: 'Lofi Girl', albumArt: 'https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg', externalUrl: 'https://www.youtube.com/watch?v=jfKfPfyJRdk', contentType: 'music' },
-            { id: 'dwDws9j6yIs', title: 'Chill Out Music', artist: 'Chill Out', albumArt: 'https://i.ytimg.com/vi/dwDws9j6yIs/hqdefault.jpg', externalUrl: 'https://www.youtube.com/watch?v=dwDws9j6yIs', contentType: 'music' }
+            { id: 'tNkZsRW7h2c', title: 'Chill Lofi Mix', artist: 'Lofi Records', albumArt: 'https://i.ytimg.com/vi/tNkZsRW7h2c/hqdefault.jpg', externalUrl: 'https://www.youtube.com/watch?v=tNkZsRW7h2c', contentType: 'music' }
         ],
         angry: [
             { id: 'WM8bTdBs-cw', title: 'In the End - Linkin Park', artist: 'Linkin Park', albumArt: 'https://i.ytimg.com/vi/WM8bTdBs-cw/hqdefault.jpg', externalUrl: 'https://www.youtube.com/watch?v=WM8bTdBs-cw', contentType: 'music' }
