@@ -27,37 +27,13 @@ export default function MoodResultPage() {
   const hasSaved = useRef(false);
 
   useEffect(() => {
-    const saveMoodToHistory = async (userId: string, moodData: { emotion: string; confidence: number }) => {
-      try {
-        const docRef = await addDoc(collection(db, "mood_history"), {
-          userId,
-          emotion: moodData.emotion,
-          confidence: moodData.confidence,
-          timestamp: serverTimestamp(),
-          // Use a dummy rating for now, which can be updated later if needed
-          rating: 0 
-        });
-        sessionStorage.setItem('lastMoodHistoryId', docRef.id);
-        console.log("Mood saved to history with ID:", docRef.id);
-      } catch (error) {
-        console.error("Error saving mood to history: ", error);
-      }
-    };
-
-    // Read from session storage
+    // Read from session storage on mount
     const stored = sessionStorage.getItem('moodResults');
     if (stored) {
       try {
         const results = JSON.parse(stored);
         if (results && results.length > 0) {
-          const currentResult = results[0];
-          setDetectedMood(currentResult);
-          
-          // Save to Firestore if user is logged in and not already saved
-          if (user && !hasSaved.current) {
-            saveMoodToHistory(user.uid, currentResult);
-            hasSaved.current = true;
-          }
+          setDetectedMood(results[0]);
         }
       } catch (e) {
         console.error('Failed to parse mood results', e);
@@ -66,8 +42,6 @@ export default function MoodResultPage() {
 
     const timer = setTimeout(() => {
       setIsVisible(true);
-
-      // Generate floating glassmorphic elements
       const elements = Array.from({ length: 12 }, (_, i) => ({
         id: i,
         left: `${Math.random() * 100}%`,
@@ -79,7 +53,29 @@ export default function MoodResultPage() {
     }, 100);
 
     return () => clearTimeout(timer);
-  }, [user]);
+  }, []);
+
+  useEffect(() => {
+    const saveMoodToHistory = async (userId: string, moodData: { emotion: string; confidence: number }) => {
+      try {
+        const docRef = await addDoc(collection(db, "mood_history"), {
+          userId,
+          emotion: moodData.emotion,
+          confidence: moodData.confidence,
+          timestamp: serverTimestamp(),
+          rating: 0 
+        });
+        sessionStorage.setItem('lastMoodHistoryId', docRef.id);
+      } catch (error) {
+        console.error("Error saving mood to history: ", error);
+      }
+    };
+
+    if (user && detectedMood && !hasSaved.current) {
+      saveMoodToHistory(user.uid, detectedMood);
+      hasSaved.current = true;
+    }
+  }, [user, detectedMood]);
 
   const MOOD_DATA: Record<string, { emoji: string; message: string; color: string }> = {
     'Angry': { emoji: '🔥', message: "Channel that energy. Let's find something to help you find your center.", color: '#ef4444' },

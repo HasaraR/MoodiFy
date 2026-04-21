@@ -1,4 +1,17 @@
-export const FALLBACK_DATA: Record<string, any> = {
+interface FallbackItem {
+    id: string;
+    title: string;
+    artist?: string;
+    author?: string;
+    channel?: string;
+    albumArt?: string;
+    thumbnail?: string;
+    externalUrl: string;
+    contentType: string;
+    description?: string;
+}
+
+export const FALLBACK_DATA: Record<string, Record<string, FallbackItem[]>> = {
     music: {
         happy: [
             { id: 'ZbZSe6N_BXs', title: 'Happy - Pharrell Williams', artist: 'Pharrell Williams', albumArt: 'https://i.ytimg.com/vi/ZbZSe6N_BXs/hqdefault.jpg', externalUrl: 'https://www.youtube.com/watch?v=ZbZSe6N_BXs', contentType: 'music' },

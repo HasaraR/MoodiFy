@@ -21,22 +21,22 @@ interface MoodSession {
   rawEmotion: string;
 }
 
+const EMOJIS: Record<string, string> = {
+  'Angry': '🔥',
+  'Disgust': '🌿',
+  'Fear': '🛡️',
+  'Happy': '✨',
+  'Neutral': '🌊',
+  'Sad': '🕯️',
+  'Surprise': '⚡'
+};
+
 export default function MoodHistoryPage() {
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [sessions, setSessions] = useState<MoodSession[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { user } = useAuth();
-
-  const EMOJIS: Record<string, string> = {
-    'Angry': '🔥',
-    'Disgust': '🌿',
-    'Fear': '🛡️',
-    'Happy': '✨',
-    'Neutral': '🌊',
-    'Sad': '🕯️',
-    'Surprise': '⚡'
-  };
 
   useEffect(() => {
     const fetchHistory = async () => {
