@@ -226,7 +226,7 @@ export default function RecommendationsPage() {
 
                     <h4 className="text-2xl font-bold mb-2 line-clamp-2 group-hover:text-purple-300 transition-colors duration-300">{item.title}</h4>
                     {(item.artist || item.author || item.channel) && <p className="text-white/60 mb-2 text-sm font-medium">{item.artist || item.author || item.channel}</p>}
-                    {item.description && <p className="text-white/40 mb-6 text-sm line-clamp-2 leading-relaxed italic">"{item.description}"</p>}
+                    {item.description && <p className="text-white/40 mb-6 text-sm line-clamp-2 leading-relaxed italic">&quot;{item.description}&quot;</p>}
                     
                     <div className="flex gap-3 mt-auto">
                       <button 
@@ -247,7 +247,7 @@ export default function RecommendationsPage() {
               ) : (
                 <div className="col-span-full text-center py-24 backdrop-blur-xl bg-white/5 border-2 border-dashed border-white/10 rounded-3xl">
                   <span className="text-6xl mb-4 block">🔍</span>
-                  <p className="text-white/70 text-xl">No recommendations found for your "{detectedMood}" mood.</p>
+                  <p className="text-white/70 text-xl">No recommendations found for your &quot;{detectedMood}&quot; mood.</p>
                   <button onClick={() => window.location.reload()} className="mt-6 text-purple-400 hover:text-purple-300 font-bold underline">Try refreshing?</button>
                 </div>
               )}
