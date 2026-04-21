@@ -33,7 +33,8 @@ export default function MoodResultPage() {
       try {
         const results = JSON.parse(stored);
         if (results && results.length > 0) {
-          setDetectedMood(results[0]);
+          // Defer state update to avoid cascading render warning
+          setTimeout(() => setDetectedMood(results[0]), 0);
         }
       } catch (e) {
         console.error('Failed to parse mood results', e);
