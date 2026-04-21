@@ -1,6 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { db } from "@/lib/firebase";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { useAuth } from "@/context/AuthContext";
 
 // Arrow Icon
 const ArrowIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
@@ -20,15 +23,40 @@ export default function MoodResultPage() {
   const [isVisible, setIsVisible] = useState(false);
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [detectedMood, setDetectedMood] = useState<{ emotion: string; confidence: number } | null>(null);
+  const { user } = useAuth();
+  const hasSaved = useRef(false);
 
   useEffect(() => {
+    const saveMoodToHistory = async (userId: string, moodData: { emotion: string; confidence: number }) => {
+      try {
+        await addDoc(collection(db, "mood_history"), {
+          userId,
+          emotion: moodData.emotion,
+          confidence: moodData.confidence,
+          timestamp: serverTimestamp(),
+          // Use a dummy rating for now, which can be updated later if needed
+          rating: 0 
+        });
+        console.log("Mood saved to history");
+      } catch (error) {
+        console.error("Error saving mood to history: ", error);
+      }
+    };
+
     // Read from session storage
     const stored = sessionStorage.getItem('moodResults');
     if (stored) {
       try {
         const results = JSON.parse(stored);
         if (results && results.length > 0) {
-          setTimeout(() => setDetectedMood(results[0]), 0);
+          const currentResult = results[0];
+          setDetectedMood(currentResult);
+          
+          // Save to Firestore if user is logged in and not already saved
+          if (user && !hasSaved.current) {
+            saveMoodToHistory(user.uid, currentResult);
+            hasSaved.current = true;
+          }
         }
       } catch (e) {
         console.error('Failed to parse mood results', e);
@@ -50,7 +78,7 @@ export default function MoodResultPage() {
     }, 100);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [user]);
 
   const MOOD_DATA: Record<string, { emoji: string; message: string; color: string }> = {
     'Angry': { emoji: '🔥', message: "Channel that energy. Let's find something to help you find your center.", color: '#ef4444' },

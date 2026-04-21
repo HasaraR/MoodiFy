@@ -1,6 +1,7 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAnalytics, isSupported } from "firebase/analytics";
 import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
     apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -13,7 +14,6 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-// Initialize Firebase
 const app = getApps().length === 0 ? initializeApp(
     firebaseConfig.apiKey ? firebaseConfig : {
         apiKey: "AIzaSyD_EXAMPLE_KEY_FOR_BUILD_PROCESS_0",
@@ -25,7 +25,9 @@ const app = getApps().length === 0 ? initializeApp(
         measurementId: "G-DUMMYMEASURE"
     }
 ) : getApp();
+
 const auth = getAuth(app);
+const db = getFirestore(app);
 
 let analytics;
 if (typeof window !== "undefined") {
@@ -36,4 +38,4 @@ if (typeof window !== "undefined") {
     });
 }
 
-export { app, analytics, auth };
+export { app, analytics, auth, db };
