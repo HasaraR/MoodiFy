@@ -157,67 +157,67 @@ export default function MoodResultPage() {
       </div>
 
       {/* Main glassmorphic card */}
-      <div className={`relative z-10 w-full max-w-lg mx-4 transition-all duration-1000 scale-90 origin-center ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
-        <div className="backdrop-blur-3xl bg-white/10 border-2 border-white/20 rounded-[2.5rem] p-10 md:p-14 shadow-2xl flex flex-col items-center text-center">
+      <div className={`relative z-10 w-full max-w-sm mx-4 transition-all duration-1000 origin-center ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
+        <div className="backdrop-blur-3xl bg-white/10 border-2 border-white/20 rounded-[2.5rem] p-6 md:p-8 shadow-2xl flex flex-col items-center text-center">
           
           {/* Emoji */}
-          <div className="mb-8">
-            <div className="text-9xl drop-shadow-2xl animate-float">
+          <div className="mb-6">
+            <div className="text-6xl drop-shadow-2xl animate-float">
               {moodInfo.emoji}
             </div>
           </div>
 
           {/* Detected Mood Badge */}
-          <div className="mb-8">
-            <div className="backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-full px-8 py-2.5 shadow-lg">
-              <p className="text-sm md:text-base font-bold text-white tracking-widest uppercase">Detected Mood: <span style={{ color: moodInfo.color }}>{currentMood}</span></p>
+          <div className="mb-6">
+            <div className="backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-full px-6 py-2 shadow-lg">
+              <p className="text-xs md:text-sm font-bold text-white tracking-widest uppercase">Detected Mood: <span style={{ color: moodInfo.color }}>{currentMood}</span></p>
             </div>
           </div>
 
           {/* Message */}
-          <p className="text-white/90 text-lg md:text-xl mb-12 font-light leading-relaxed max-w-sm">
+          <p className="text-white/90 text-base md:text-lg mb-8 font-light leading-relaxed max-w-xs">
             {moodInfo.message}
           </p>
 
           {/* Action Buttons */}
-          <div className="w-full space-y-4">
+          <div className="w-full space-y-3">
             <button
               onClick={handleViewRecommendations}
-              className="w-full bg-[#9333ea] hover:bg-[#a855f7] active:scale-[0.98] text-white rounded-2xl py-4.5 px-8 font-bold text-lg transition-all duration-300 flex items-center justify-center gap-3 shadow-xl shadow-purple-900/30"
+              className="w-full bg-[#9333ea] hover:bg-[#a855f7] active:scale-[0.98] text-white rounded-2xl py-3 px-6 font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2 shadow-xl shadow-purple-900/30"
             >
               View Recommendations
-              <ArrowIcon className="w-5 h-5" />
+              <ArrowIcon className="w-4 h-4" />
             </button>
 
             <button
               onClick={handleDetectAgain}
-              className="w-full backdrop-blur-xl bg-white/5 hover:bg-white/15 active:scale-[0.98] border-2 border-white/20 rounded-2xl py-4.5 px-8 font-bold text-lg transition-all duration-300 flex items-center justify-center gap-3"
+              className="w-full backdrop-blur-xl bg-white/5 hover:bg-white/15 active:scale-[0.98] border-2 border-white/20 rounded-2xl py-3 px-6 font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2"
             >
-              <RefreshIcon className="w-5 h-5 opacity-80" />
+              <RefreshIcon className="w-4 h-4 opacity-80" />
               Detect Again
             </button>
           </div>
 
           {detectedMood && (
-            <div className="mt-10 pt-6 border-t border-white/10 w-full">
-              <div className="flex justify-between items-center mb-4">
-                <p className="text-white/40 text-[10px] font-mono tracking-[0.3em] uppercase">Confidence: {detectedMood.confidence.toFixed(1)}%</p>
-                <div className="flex gap-1 text-sm">
+            <div className="mt-6 pt-4 border-t border-white/10 w-full">
+              <div className="flex justify-between items-center mb-3">
+                <p className="text-white/40 text-[9px] font-mono tracking-[0.2em] uppercase">Confidence: {detectedMood.confidence.toFixed(1)}%</p>
+                <div className="flex gap-1 text-xs">
                   <span>{moodInfo.emoji}</span>
                   <span className="text-white/60">Tailored for you</span>
                 </div>
               </div>
               
               {/* Quick Suggestion */}
-              <div className="backdrop-blur-md bg-white/5 rounded-2xl p-4 border border-white/10 text-left flex items-center gap-4 hover:bg-white/10 transition-all duration-300 cursor-pointer group" onClick={handleViewRecommendations}>
-                <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              <div className="backdrop-blur-md bg-white/5 rounded-xl p-3 border border-white/10 text-left flex items-center gap-3 hover:bg-white/10 transition-all duration-300 cursor-pointer group" onClick={handleViewRecommendations}>
+                <div className="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-110 transition-transform">
                   {currentMood === 'Happy' ? '🎵' : currentMood === 'Sad' ? '📖' : currentMood === 'Angry' ? '🧘' : '🎬'}
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold text-white/90">Instant suggestion available</h4>
-                  <p className="text-xs text-white/50">Based on your {currentMood.toLowerCase()} vibe</p>
+                <div className="min-w-0">
+                  <h4 className="text-xs font-bold text-white/90">Instant suggestion</h4>
+                  <p className="text-xs text-white/50 truncate">Based on your {currentMood.toLowerCase()} vibe</p>
                 </div>
-                <ArrowIcon className="w-4 h-4 ml-auto text-white/30 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                <ArrowIcon className="w-3 h-3 text-white/30 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0" />
               </div>
             </div>
           )}
