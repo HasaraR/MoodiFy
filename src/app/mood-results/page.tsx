@@ -140,84 +140,98 @@ export default function MoodResultPage() {
 
   return (
     <div className="fixed inset-0 bg-gradient-to-br from-[#1a1c4b] via-[#4c1d95] to-[#831843] text-white overflow-hidden flex items-center justify-center tracking-tight">
-      {/* Animated gradient background / Floating circles */}
+      {/* Animated gradient background / Floating circles with borders */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        {floatingElements.map((el) => (
-          <div
-            key={el.id}
-            className="absolute h-40 w-40 rounded-full bg-white/5 blur-3xl animate-pulse"
-            style={{
-              left: el.left,
-              top: el.top,
-              animationDelay: `${el.delay}s`,
-              animationDuration: `${el.duration}s`
-            }}
-          />
-        ))}
+        {/* Top left circle */}
+        <div className="absolute top-20 left-10 h-40 w-40 rounded-full border-2 border-purple-500/30 opacity-60 animate-pulse"></div>
+        {/* Middle left large circle */}
+        <div className="absolute top-1/3 left-0 h-56 w-56 rounded-full border-2 border-purple-400/20 opacity-40" style={{ animation: 'float 20s ease-in-out infinite' }}></div>
+        {/* Bottom left circle */}
+        <div className="absolute bottom-20 left-20 h-32 w-32 rounded-full border-2 border-purple-500/25 opacity-50" style={{ animation: 'float 25s ease-in-out infinite 2s' }}></div>
+        {/* Right side large circle */}
+        <div className="absolute top-1/2 right-0 h-64 w-64 rounded-full border-2 border-pink-500/25 opacity-45" style={{ animation: 'float 22s ease-in-out infinite 1s' }}></div>
+        {/* Top right small circle */}
+        <div className="absolute top-40 right-32 h-28 w-28 rounded-full border-2 border-purple-400/20 opacity-35 animate-pulse" style={{ animationDelay: '1s' }}></div>
+        
+        {/* Additional floating circles */}
+        {/* Far top left */}
+        <div className="absolute -top-10 -left-20 h-48 w-48 rounded-full border-2 border-purple-500/15 opacity-30" style={{ animation: 'float 28s ease-in-out infinite 3s' }}></div>
+        {/* Center bottom circle */}
+        <div className="absolute bottom-0 left-1/3 h-52 w-52 rounded-full border-2 border-pink-500/20 opacity-35" style={{ animation: 'float 24s ease-in-out infinite 1.5s' }}></div>
+        {/* Bottom right corner */}
+        <div className="absolute bottom-10 right-20 h-36 w-36 rounded-full border-2 border-purple-400/25 opacity-45 animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+        {/* Top center area */}
+        <div className="absolute -top-5 left-1/2 h-44 w-44 rounded-full border-2 border-pink-500/15 opacity-25" style={{ animation: 'float 26s ease-in-out infinite 2.5s' }}></div>
+        {/* Right middle small circle */}
+        <div className="absolute top-1/4 right-10 h-24 w-24 rounded-full border-2 border-purple-500/30 opacity-50" style={{ animation: 'float 23s ease-in-out infinite 3.5s' }}></div>
+        {/* Far bottom left */}
+        <div className="absolute -bottom-10 left-1/4 h-40 w-40 rounded-full border-2 border-pink-400/20 opacity-30 animate-pulse" style={{ animationDelay: '1.5s' }}></div>
+        {/* Left center medium circle */}
+        <div className="absolute top-1/2 -left-16 h-48 w-48 rounded-full border-2 border-purple-400/15 opacity-35" style={{ animation: 'float 27s ease-in-out infinite 1.2s' }}></div>
       </div>
 
       {/* Main glassmorphic card */}
-      <div className={`relative z-10 w-full max-w-lg mx-4 transition-all duration-1000 scale-90 origin-center ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
-        <div className="backdrop-blur-3xl bg-white/10 border-2 border-white/20 rounded-[2.5rem] p-10 md:p-14 shadow-2xl flex flex-col items-center text-center">
+      <div className={`relative z-10 w-full max-w-sm mx-4 transition-all duration-1000 origin-center ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
+        <div className="backdrop-blur-3xl bg-white/10 border-2 border-white/20 rounded-[2.5rem] p-6 md:p-8 shadow-2xl flex flex-col items-center text-center">
           
           {/* Emoji */}
-          <div className="mb-8">
-            <div className="text-9xl drop-shadow-2xl animate-float">
+          <div className="mb-6">
+            <div className="text-6xl drop-shadow-2xl animate-float">
               {moodInfo.emoji}
             </div>
           </div>
 
           {/* Detected Mood Badge */}
-          <div className="mb-8">
-            <div className="backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-full px-8 py-2.5 shadow-lg">
-              <p className="text-sm md:text-base font-bold text-white tracking-widest uppercase">Detected Mood: <span style={{ color: moodInfo.color }}>{currentMood}</span></p>
+          <div className="mb-6">
+            <div className="backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-full px-6 py-2 shadow-lg">
+              <p className="text-xs md:text-sm font-bold text-white tracking-widest uppercase">Detected Mood: <span style={{ color: moodInfo.color }}>{currentMood}</span></p>
             </div>
           </div>
 
           {/* Message */}
-          <p className="text-white/90 text-lg md:text-xl mb-12 font-light leading-relaxed max-w-sm">
+          <p className="text-white/90 text-base md:text-lg mb-8 font-light leading-relaxed max-w-xs">
             {moodInfo.message}
           </p>
 
           {/* Action Buttons */}
-          <div className="w-full space-y-4">
+          <div className="w-full space-y-3">
             <button
               onClick={handleViewRecommendations}
-              className="w-full bg-[#9333ea] hover:bg-[#a855f7] active:scale-[0.98] text-white rounded-2xl py-4.5 px-8 font-bold text-lg transition-all duration-300 flex items-center justify-center gap-3 shadow-xl shadow-purple-900/30"
+              className="w-full bg-[#9333ea] hover:bg-[#a855f7] active:scale-[0.98] text-white rounded-2xl py-3 px-6 font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2 shadow-xl shadow-purple-900/30"
             >
               View Recommendations
-              <ArrowIcon className="w-5 h-5" />
+              <ArrowIcon className="w-4 h-4" />
             </button>
 
             <button
               onClick={handleDetectAgain}
-              className="w-full backdrop-blur-xl bg-white/5 hover:bg-white/15 active:scale-[0.98] border-2 border-white/20 rounded-2xl py-4.5 px-8 font-bold text-lg transition-all duration-300 flex items-center justify-center gap-3"
+              className="w-full backdrop-blur-xl bg-white/5 hover:bg-white/15 active:scale-[0.98] border-2 border-white/20 rounded-2xl py-3 px-6 font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2"
             >
-              <RefreshIcon className="w-5 h-5 opacity-80" />
+              <RefreshIcon className="w-4 h-4 opacity-80" />
               Detect Again
             </button>
           </div>
 
           {detectedMood && (
-            <div className="mt-10 pt-6 border-t border-white/10 w-full">
-              <div className="flex justify-between items-center mb-4">
-                <p className="text-white/40 text-[10px] font-mono tracking-[0.3em] uppercase">Confidence: {detectedMood.confidence.toFixed(1)}%</p>
-                <div className="flex gap-1 text-sm">
+            <div className="mt-6 pt-4 border-t border-white/10 w-full">
+              <div className="flex justify-between items-center mb-3">
+                <p className="text-white/40 text-[9px] font-mono tracking-[0.2em] uppercase">Confidence: {detectedMood.confidence.toFixed(1)}%</p>
+                <div className="flex gap-1 text-xs">
                   <span>{moodInfo.emoji}</span>
                   <span className="text-white/60">Tailored for you</span>
                 </div>
               </div>
               
               {/* Quick Suggestion */}
-              <div className="backdrop-blur-md bg-white/5 rounded-2xl p-4 border border-white/10 text-left flex items-center gap-4 hover:bg-white/10 transition-all duration-300 cursor-pointer group" onClick={handleViewRecommendations}>
-                <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              <div className="backdrop-blur-md bg-white/5 rounded-xl p-3 border border-white/10 text-left flex items-center gap-3 hover:bg-white/10 transition-all duration-300 cursor-pointer group" onClick={handleViewRecommendations}>
+                <div className="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-110 transition-transform">
                   {currentMood === 'Happy' ? '🎵' : currentMood === 'Sad' ? '📖' : currentMood === 'Angry' ? '🧘' : '🎬'}
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold text-white/90">Instant suggestion available</h4>
-                  <p className="text-xs text-white/50">Based on your {currentMood.toLowerCase()} vibe</p>
+                <div className="min-w-0">
+                  <h4 className="text-xs font-bold text-white/90">Instant suggestion</h4>
+                  <p className="text-xs text-white/50 truncate">Based on your {currentMood.toLowerCase()} vibe</p>
                 </div>
-                <ArrowIcon className="w-4 h-4 ml-auto text-white/30 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                <ArrowIcon className="w-3 h-3 text-white/30 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0" />
               </div>
             </div>
           )}
@@ -226,8 +240,9 @@ export default function MoodResultPage() {
 
       <style jsx>{`
         @keyframes float {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          50% { transform: translateY(-30px) rotate(5deg); }
+          0%, 100% { transform: translateY(0px) translateX(0px); }
+          33% { transform: translateY(-20px) translateX(10px); }
+          66% { transform: translateY(20px) translateX(-10px); }
         }
         .animate-float {
           animation: float 4s ease-in-out infinite;
