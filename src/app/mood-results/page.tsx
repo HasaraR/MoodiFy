@@ -140,20 +140,34 @@ export default function MoodResultPage() {
 
   return (
     <div className="fixed inset-0 bg-gradient-to-br from-[#1a1c4b] via-[#4c1d95] to-[#831843] text-white overflow-hidden flex items-center justify-center tracking-tight">
-      {/* Animated gradient background / Floating circles */}
+      {/* Animated gradient background / Floating circles with borders */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        {floatingElements.map((el) => (
-          <div
-            key={el.id}
-            className="absolute h-40 w-40 rounded-full bg-white/5 blur-3xl animate-pulse"
-            style={{
-              left: el.left,
-              top: el.top,
-              animationDelay: `${el.delay}s`,
-              animationDuration: `${el.duration}s`
-            }}
-          />
-        ))}
+        {/* Top left circle */}
+        <div className="absolute top-20 left-10 h-40 w-40 rounded-full border-2 border-purple-500/30 opacity-60 animate-pulse"></div>
+        {/* Middle left large circle */}
+        <div className="absolute top-1/3 left-0 h-56 w-56 rounded-full border-2 border-purple-400/20 opacity-40" style={{ animation: 'float 20s ease-in-out infinite' }}></div>
+        {/* Bottom left circle */}
+        <div className="absolute bottom-20 left-20 h-32 w-32 rounded-full border-2 border-purple-500/25 opacity-50" style={{ animation: 'float 25s ease-in-out infinite 2s' }}></div>
+        {/* Right side large circle */}
+        <div className="absolute top-1/2 right-0 h-64 w-64 rounded-full border-2 border-pink-500/25 opacity-45" style={{ animation: 'float 22s ease-in-out infinite 1s' }}></div>
+        {/* Top right small circle */}
+        <div className="absolute top-40 right-32 h-28 w-28 rounded-full border-2 border-purple-400/20 opacity-35 animate-pulse" style={{ animationDelay: '1s' }}></div>
+        
+        {/* Additional floating circles */}
+        {/* Far top left */}
+        <div className="absolute -top-10 -left-20 h-48 w-48 rounded-full border-2 border-purple-500/15 opacity-30" style={{ animation: 'float 28s ease-in-out infinite 3s' }}></div>
+        {/* Center bottom circle */}
+        <div className="absolute bottom-0 left-1/3 h-52 w-52 rounded-full border-2 border-pink-500/20 opacity-35" style={{ animation: 'float 24s ease-in-out infinite 1.5s' }}></div>
+        {/* Bottom right corner */}
+        <div className="absolute bottom-10 right-20 h-36 w-36 rounded-full border-2 border-purple-400/25 opacity-45 animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+        {/* Top center area */}
+        <div className="absolute -top-5 left-1/2 h-44 w-44 rounded-full border-2 border-pink-500/15 opacity-25" style={{ animation: 'float 26s ease-in-out infinite 2.5s' }}></div>
+        {/* Right middle small circle */}
+        <div className="absolute top-1/4 right-10 h-24 w-24 rounded-full border-2 border-purple-500/30 opacity-50" style={{ animation: 'float 23s ease-in-out infinite 3.5s' }}></div>
+        {/* Far bottom left */}
+        <div className="absolute -bottom-10 left-1/4 h-40 w-40 rounded-full border-2 border-pink-400/20 opacity-30 animate-pulse" style={{ animationDelay: '1.5s' }}></div>
+        {/* Left center medium circle */}
+        <div className="absolute top-1/2 -left-16 h-48 w-48 rounded-full border-2 border-purple-400/15 opacity-35" style={{ animation: 'float 27s ease-in-out infinite 1.2s' }}></div>
       </div>
 
       {/* Main glassmorphic card */}
@@ -226,8 +240,9 @@ export default function MoodResultPage() {
 
       <style jsx>{`
         @keyframes float {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          50% { transform: translateY(-30px) rotate(5deg); }
+          0%, 100% { transform: translateY(0px) translateX(0px); }
+          33% { transform: translateY(-20px) translateX(10px); }
+          66% { transform: translateY(20px) translateX(-10px); }
         }
         .animate-float {
           animation: float 4s ease-in-out infinite;
