@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { db } from "@/lib/firebase";
-import { collection, query, where, orderBy, getDocs } from "firebase/firestore";
+import { collection, query, where, orderBy, getDocs, Timestamp } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
 
 // Back Arrow Icon
 const BackArrowIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
@@ -37,6 +38,8 @@ export default function MoodHistoryPage() {
   const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [sessions, setSessions] = useState<MoodSession[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [dateRange, setDateRange] = useState<7 | 14 | 30>(7);
+  const [moodFilter, setMoodFilter] = useState<string>('all');
   const { user } = useAuth();
 
   useEffect(() => {
@@ -45,12 +48,16 @@ export default function MoodHistoryPage() {
       let cloudSessions: MoodSession[] = [];
       let localSessions: MoodSession[] = [];
 
-      // 1. Try to fetch from Firestore
+      const cutoffDate = new Date();
+      cutoffDate.setDate(cutoffDate.getDate() - dateRange);
+
+      // 1. Try to fetch from Firestore with date range filter
       if (user) {
         try {
           const q = query(
             collection(db, "mood_history"),
             where("userId", "==", user.uid),
+            where("timestamp", ">=", Timestamp.fromDate(cutoffDate)),
             orderBy("timestamp", "desc")
           );
           
@@ -78,7 +85,7 @@ export default function MoodHistoryPage() {
         }
       }
 
-      // 2. Always fetch from Local Storage
+      // 2. Always fetch from Local Storage and filter by date range
       try {
         interface LocalData {
           id: string;
@@ -88,18 +95,23 @@ export default function MoodHistoryPage() {
           rating: number;
         }
         const localData: LocalData[] = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
-        localSessions = localData.map((item) => {
-          const dateObj = new Date(item.timestamp);
-          return {
-            id: item.id,
-            date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-            time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-            mood: `${item.emotion} ${EMOJIS[item.emotion] || '🤔'}`,
-            rating: item.rating || 0,
-            rawEmotion: item.emotion,
-            timestamp_ms: dateObj.getTime()
-          };
-        });
+        localSessions = localData
+          .filter((item) => {
+            const itemDate = new Date(item.timestamp);
+            return itemDate >= cutoffDate;
+          })
+          .map((item) => {
+            const dateObj = new Date(item.timestamp);
+            return {
+              id: item.id,
+              date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+              time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+              mood: `${item.emotion} ${EMOJIS[item.emotion] || '🤔'}`,
+              rating: item.rating || 0,
+              rawEmotion: item.emotion,
+              timestamp_ms: dateObj.getTime()
+            };
+          });
       } catch (e) {
         console.error("Error fetching local history:", e);
       }
@@ -131,29 +143,98 @@ export default function MoodHistoryPage() {
     }, 100);
 
     return () => clearTimeout(timer);
-  }, [user]);
+  }, [user, dateRange]);
 
-  // Calculate stats from real data
-  const calculateStats = () => {
-    if (sessions.length === 0) return { totalSessions: 0, averageRating: 0, mostCommonMood: 'N/A' };
+  // Calculate stats from real data using useMemo for performance
+  const { stats, filteredSessions, chartData, allMoods } = useMemo(() => {
+    if (sessions.length === 0) return { 
+      stats: { totalSessions: 0, averageRating: 0, mostCommonMood: 'N/A', streak: 0 },
+      filteredSessions: [],
+      chartData: [],
+      allMoods: []
+    };
     
-    const totalSessions = sessions.length;
-    const averageRating = (sessions.reduce((acc, s) => acc + s.rating, 0) / totalSessions).toFixed(1);
+    const filtered = moodFilter === 'all' 
+      ? sessions 
+      : sessions.filter(s => s.rawEmotion === moodFilter);
+    
+    const totalSessions = filtered.length;
+    const averageRating = totalSessions > 0 ? (filtered.reduce((acc, s) => acc + s.rating, 0) / totalSessions).toFixed(1) : 0;
     
     const moodCounts: Record<string, number> = {};
-    sessions.forEach(s => {
+    filtered.forEach(s => {
       moodCounts[s.rawEmotion] = (moodCounts[s.rawEmotion] || 0) + 1;
     });
     
-    const mostCommonMood = Object.keys(moodCounts).reduce((a, b) => moodCounts[a] > moodCounts[b] ? a : b);
-    
-    return { totalSessions, averageRating, mostCommonMood };
-  };
+    const mostCommonMood = Object.keys(moodCounts).length > 0 
+      ? Object.keys(moodCounts).reduce((a, b) => moodCounts[a] > moodCounts[b] ? a : b)
+      : 'N/A';
 
-  const stats = calculateStats();
+    // Get all unique moods from sessions
+    const moodsSet = new Set(sessions.map(s => s.rawEmotion));
+    const moodsList = Array.from(moodsSet).sort();
+    
+    // Calculate streak (consecutive days with mood entries from most recent)
+    let streak = 0;
+    if (filtered.length > 0) {
+      const sortedByDate = [...filtered].sort((a, b) => (b.timestamp_ms || 0) - (a.timestamp_ms || 0));
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      let currentDate = new Date(today);
+      for (const session of sortedByDate) {
+        const sessionDate = new Date(session.timestamp_ms || 0);
+        sessionDate.setHours(0, 0, 0, 0);
+        
+        const diffTime = currentDate.getTime() - sessionDate.getTime();
+        const diffDays = diffTime / (1000 * 60 * 60 * 24);
+        
+        if (diffDays <= streak || streak === 0) {
+          if (streak === 0 || diffDays === streak) {
+            streak++;
+            currentDate = new Date(sessionDate);
+            currentDate.setDate(currentDate.getDate() - 1);
+          }
+        } else {
+          break;
+        }
+      }
+    }
+
+    // Build chart data - mood frequency by day
+    const chartMap: Record<string, Record<string, number>> = {};
+    filtered.forEach(session => {
+      const date = new Date(session.timestamp_ms || 0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      if (!chartMap[date]) {
+        chartMap[date] = {};
+        moodsList.forEach(mood => {
+          chartMap[date][mood] = 0;
+        });
+      }
+      chartMap[date][session.rawEmotion]++;
+    });
+
+    const chartDataArray = Object.entries(chartMap)
+      .sort((a, b) => {
+        const dateA = new Date(`${a[0]} 2026`).getTime();
+        const dateB = new Date(`${b[0]} 2026`).getTime();
+        return dateA - dateB;
+      })
+      .map(([date, moods]) => ({
+        name: date,
+        ...moods
+      }));
+
+    return {
+      stats: { totalSessions, averageRating, mostCommonMood, streak },
+      filteredSessions: filtered,
+      chartData: chartDataArray,
+      allMoods: moodsList
+    };
+  }, [sessions, moodFilter]);
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-y-auto overflow-x-hidden">
+    <div className="fixed inset-0 bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-y-auto overflow-x-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -188,32 +269,126 @@ export default function MoodHistoryPage() {
         </button>
 
         {/* Header */}
-        <div className={`mb-4 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <div className={`mb-6 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           <h1 className="text-4xl font-bold mb-1">Mood History</h1>
           <p className="text-lg text-white/80">Track your emotional journey over time</p>
         </div>
 
+        {/* Controls: Date Range & Mood Filter */}
+        <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          
+          {/* Date Range Selector */}
+          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
+            <label className="block text-sm font-semibold text-white/80 mb-3">Date Range</label>
+            <div className="flex gap-2">
+              {([7, 14, 30] as const).map(days => (
+                <button
+                  key={days}
+                  onClick={() => setDateRange(days)}
+                  className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
+                    dateRange === days
+                      ? 'bg-linear-to-r from-purple-500 to-pink-500 text-white'
+                      : 'bg-white/10 text-white/70 hover:bg-white/20'
+                  }`}
+                >
+                  {days}d
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Mood Filter */}
+          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
+            <label className="block text-sm font-semibold text-white/80 mb-3">Filter by Mood</label>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setMoodFilter('all')}
+                className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
+                  moodFilter === 'all'
+                    ? 'bg-linear-to-r from-purple-500 to-pink-500 text-white'
+                    : 'bg-white/10 text-white/70 hover:bg-white/20'
+                }`}
+              >
+                All
+              </button>
+              {allMoods.map(mood => (
+                <button
+                  key={mood}
+                  onClick={() => setMoodFilter(mood)}
+                  className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
+                    moodFilter === mood
+                      ? 'bg-linear-to-r from-purple-500 to-pink-500 text-white'
+                      : 'bg-white/10 text-white/70 hover:bg-white/20'
+                  }`}
+                >
+                  {mood} {EMOJIS[mood]}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
         {/* Stats Cards */}
-        <div className={`grid grid-cols-1 md:grid-cols-3 gap-3 mb-4 transition-all duration-1000 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <div className={`grid grid-cols-1 md:grid-cols-4 gap-3 mb-6 transition-all duration-1000 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
 
           {/* Total Sessions Card */}
           <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
-            <h3 className="text-lg font-semibold mb-2 text-white/80">Total Sessions</h3>
-            <p className="text-4xl font-bold">{stats.totalSessions}</p>
+            <h3 className="text-sm font-semibold mb-2 text-white/80">Total Sessions</h3>
+            <p className="text-3xl font-bold">{stats.totalSessions}</p>
           </div>
 
           {/* Average Rating Card */}
           <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
-            <h3 className="text-lg font-semibold mb-2 text-white/80">Average Rating</h3>
-            <p className="text-4xl font-bold">{stats.averageRating}</p>
+            <h3 className="text-sm font-semibold mb-2 text-white/80">Average Rating</h3>
+            <p className="text-3xl font-bold">{stats.averageRating}</p>
           </div>
 
           {/* Most Common Mood Card */}
           <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
-            <h3 className="text-lg font-semibold mb-2 text-white/80">Most common mood</h3>
-            <p className="text-4xl font-bold">{stats.mostCommonMood}</p>
+            <h3 className="text-sm font-semibold mb-2 text-white/80">Most Common Mood</h3>
+            <p className="text-3xl font-bold">{stats.mostCommonMood} {EMOJIS[stats.mostCommonMood] || '🤔'}</p>
+          </div>
+
+          {/* Streak Card */}
+          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
+            <h3 className="text-sm font-semibold mb-2 text-white/80">Current Streak</h3>
+            <p className="text-3xl font-bold">{stats.streak} 🔥</p>
           </div>
         </div>
+
+        {/* Mood Frequency Chart */}
+        {!isLoading && sessions.length > 0 && (
+          <div className={`backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 mb-6 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+            <h2 className="text-2xl font-bold mb-4">Mood Frequency Timeline</h2>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                <XAxis dataKey="name" stroke="rgba(255,255,255,0.7)" />
+                <YAxis stroke="rgba(255,255,255,0.7)" />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'rgba(0,0,0,0.8)', 
+                    border: '1px solid rgba(255,255,255,0.2)',
+                    borderRadius: '8px'
+                  }}
+                  labelStyle={{ color: '#fff' }}
+                />
+                <Legend wrapperStyle={{ color: 'rgba(255,255,255,0.8)' }} />
+                {allMoods.map((mood, index) => {
+                  const colors = ['#EC4899', '#8B5CF6', '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#F97316'];
+                  return (
+                    <Bar 
+                      key={mood} 
+                      dataKey={mood} 
+                      fill={colors[index % colors.length]} 
+                      stackId="a"
+                    />
+                  );
+                })}
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
 
         {/* Session History Table */}
         <div className={`backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
@@ -235,7 +410,7 @@ export default function MoodHistoryPage() {
 
               {/* Table Rows */}
               <div className="space-y-2">
-                {sessions.map((session, index) => (
+                {filteredSessions.map((session, index) => (
                   <div
                     key={session.id}
                     className="grid grid-cols-3 gap-3 py-2 border-b border-white/10 last:border-0 hover:bg-white/5 rounded-xl px-2 transition-all duration-300"
@@ -262,10 +437,10 @@ export default function MoodHistoryPage() {
               </div>
 
               {/* Empty State (if no sessions) */}
-              {sessions.length === 0 && (
+              {filteredSessions.length === 0 && (
                 <div className="text-center py-8 text-white/60">
-                  <p className="text-lg">No session history yet</p>
-                  <p className="text-sm mt-1">Start detecting your mood to see your history</p>
+                  <p className="text-lg">No session history for this filter</p>
+                  <p className="text-sm mt-1">Try selecting a different date range or mood filter</p>
                 </div>
               )}
             </>
