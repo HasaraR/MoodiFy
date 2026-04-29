@@ -21,7 +21,6 @@ const RefreshIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
 
 export default function MoodResultPage() {
   const [isVisible, setIsVisible] = useState(false);
-  const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [detectedMood, setDetectedMood] = useState<{ emotion: string; confidence: number } | null>(null);
   const { user, loading } = useAuth();
   const hasSaved = useRef(false);
@@ -43,14 +42,6 @@ export default function MoodResultPage() {
 
     const timer = setTimeout(() => {
       setIsVisible(true);
-      const elements = Array.from({ length: 12 }, (_, i) => ({
-        id: i,
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        delay: Math.random() * 5,
-        duration: 15 + Math.random() * 10
-      }));
-      setFloatingElements(elements);
     }, 100);
 
     return () => clearTimeout(timer);

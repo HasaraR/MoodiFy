@@ -73,7 +73,7 @@ function FeedbackContent() {
       if (lastId) {
         if (lastId.startsWith('local_')) {
           const localData = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
-          const itemIndex = localData.findIndex((item: any) => item.id === lastId);
+          const itemIndex = localData.findIndex((item: { id: string }) => item.id === lastId);
           if (itemIndex > -1) {
             localData[itemIndex].rating = rating;
             localData[itemIndex].wasHelpful = helpful;
