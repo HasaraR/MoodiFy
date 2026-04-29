@@ -91,11 +91,11 @@ export async function POST(req: Request) {
 
     let text;
     try {
-      text = await attemptGeneration("gemini-1.5-flash");
+      text = await attemptGeneration("gemini-2.5-flash");
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       console.warn("Primary model failed, attempting fallback...", errorMessage);
-      text = await attemptGeneration("gemini-1.5-flash-8b");
+      text = await attemptGeneration("gemini-2.5-flash-lite");
     }
 
     return NextResponse.json({ content: text });
