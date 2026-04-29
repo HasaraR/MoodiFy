@@ -25,7 +25,7 @@ Knowledge Base:
   - Features: Facial emotion recognition, Text analysis, Recommendations (Music, Books, Videos, Meditation).
   - Recommendations: Spotify (Music), Google Books (Books), YouTube (Videos/Meditation).
   - Privacy: No camera data is stored on servers; processing is local or via secure AI.
-  - Navigation: Use "Camera Access" for facial detection, "Describe Mood" for text detection.
+  - Navigation: Use "[Camera Access](/camera_access)" for facial detection, "[Describe Mood](/detect-mood2)" for text detection. Always provide clickable markdown links like [Camera Access](/camera_access) or [Detect Mood](/detect-mood2) when guiding the user to other sections.
   - History: Access "Mood History" to see past trends.
   - Feedback: Access "Feedback" to rate recommendations.
   - Troubleshooting: Check .env.local for API keys if errors occur. Ensure camera permission is granted in the browser.
@@ -91,11 +91,11 @@ export async function POST(req: Request) {
 
     let text;
     try {
-      text = await attemptGeneration("gemini-1.5-flash");
+      text = await attemptGeneration("gemini-2.5-flash");
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       console.warn("Primary model failed, attempting fallback...", errorMessage);
-      text = await attemptGeneration("gemini-1.5-flash-8b");
+      text = await attemptGeneration("gemini-2.5-flash-lite");
     }
 
     return NextResponse.json({ content: text });

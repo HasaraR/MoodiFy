@@ -68,15 +68,31 @@ function FeedbackContent() {
     setIsSubmitting(true);
     try {
       const lastId = sessionStorage.getItem('lastMoodHistoryId');
+      let updated = false;
       
       if (lastId) {
-        // Super quick direct update
-        await updateDoc(doc(db, "mood_history", lastId), {
-          rating: rating,
-          wasHelpful: helpful,
-          recommendationRated: title
-        });
-      } else {
+        if (lastId.startsWith('local_')) {
+          const localData = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
+          const itemIndex = localData.findIndex((item: { id: string }) => item.id === lastId);
+          if (itemIndex > -1) {
+            localData[itemIndex].rating = rating;
+            localData[itemIndex].wasHelpful = helpful;
+            localData[itemIndex].recommendationRated = title;
+            localStorage.setItem('mood_history_local', JSON.stringify(localData));
+            updated = true;
+          }
+        } else {
+          // Super quick direct update
+          await updateDoc(doc(db, "mood_history", lastId), {
+            rating: rating,
+            wasHelpful: helpful,
+            recommendationRated: title
+          });
+          updated = true;
+        }
+      }
+      
+      if (!updated) {
         // Fallback: Find the most recent mood_history entry for this user
         const historyQuery = query(
           collection(db, "mood_history"),
@@ -107,12 +123,11 @@ function FeedbackContent() {
       }
 
       console.log('Feedback submitted successfully');
-      // Navigation is already handled by the window.location.href below
+      window.location.href = '/mood_history';
     } catch (error) {
       console.error('Error submitting feedback:', error);
-    } finally {
-      // Navigate immediately to history even if update is still syncing (Firestore handles offline/background sync)
-      window.location.href = '/mood_history';
+      alert("There was an error saving your feedback. Please try again.");
+      setIsSubmitting(false);
     }
   };
 
