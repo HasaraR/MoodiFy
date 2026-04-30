@@ -1,6 +1,8 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { useAuth } from '@/context/AuthContext';
+import { getCachedRecommendations, cacheRecommendations } from '@/lib/recommendationsCache';
 
 interface Recommendation {
   id: string;
@@ -60,6 +62,7 @@ export default function RecommendationsPage() {
   const [recommendations, setRecommendations] = useState<{ music?: Recommendation[]; books?: Recommendation[]; videos?: Recommendation[]; meditation?: Recommendation[] } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { user } = useAuth();
 
   useEffect(() => {
     // Read mood from session storage
@@ -94,10 +97,26 @@ export default function RecommendationsPage() {
       setIsLoading(true);
       setError(null);
       try {
+        // ── 1. For logged-in users: check Firestore cache first ──
+        if (user) {
+          const cached = await getCachedRecommendations(user.uid, detectedMood);
+          if (cached) {
+            setRecommendations(cached);
+            setIsLoading(false);
+            return;
+          }
+        }
+
+        // ── 2. Cache miss (or guest): fetch from external API ──
         const response = await fetch(`/api/recommendations?mood=${detectedMood}`);
         if (!response.ok) throw new Error('Failed to fetch recommendations');
         const data = await response.json();
         setRecommendations(data);
+
+        // ── 3. Persist result to Firestore for logged-in users ──
+        if (user) {
+          await cacheRecommendations(user.uid, detectedMood, data);
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unknown error');
       } finally {
@@ -105,7 +124,7 @@ export default function RecommendationsPage() {
       }
     };
     fetchRecommendations();
-  }, [detectedMood]);
+  }, [detectedMood, user]);
 
   const getMoodEmoji = (mood: string) => {
     const emojis: Record<string, string> = {

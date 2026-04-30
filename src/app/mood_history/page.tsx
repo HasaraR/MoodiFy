@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { db } from "@/lib/firebase";
-import { collection, query, where, orderBy, getDocs, Timestamp } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
+import { fetchMoodHistory } from "@/lib/moodHistory";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 // Back Arrow Icon
@@ -45,85 +44,63 @@ export default function MoodHistoryPage() {
   useEffect(() => {
     const fetchHistory = async () => {
       setIsLoading(true);
-      let cloudSessions: MoodSession[] = [];
-      let localSessions: MoodSession[] = [];
 
       const cutoffDate = new Date();
       cutoffDate.setDate(cutoffDate.getDate() - dateRange);
 
-      // 1. Try to fetch from Firestore with date range filter
       if (user) {
+        // ── Logged-in user: fetch exclusively from Firestore ──
         try {
-          const q = query(
-            collection(db, "mood_history"),
-            where("userId", "==", user.uid),
-            where("timestamp", ">=", Timestamp.fromDate(cutoffDate)),
-            orderBy("timestamp", "desc")
-          );
-          
-          const querySnapshot = await getDocs(q);
-          cloudSessions = querySnapshot.docs.map(doc => {
-            const data = doc.data();
-            const dateObj = data.timestamp?.toDate() || new Date();
-            return {
-              id: doc.id,
-              date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-              time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-              mood: `${data.emotion} ${EMOJIS[data.emotion] || '🤔'}`,
-              rating: data.rating || 0,
-              rawEmotion: data.emotion,
-              timestamp_ms: dateObj.getTime()
-            };
-          });
-        } catch (error: unknown) {
-          const firebaseError = error as { code?: string };
-          if (firebaseError.code === 'permission-denied') {
-            console.warn("Firestore permissions denied. Relying on local history.");
-          } else {
-            console.error("Error fetching mood history from Firestore: ", error);
+          const entries = await fetchMoodHistory(user.uid, dateRange);
+          const mapped: MoodSession[] = entries.map((e) => ({
+            id: e.id,
+            date: e.timestamp.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            time: e.timestamp.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+            mood: `${e.emotion} ${EMOJIS[e.emotion] || '🤔'}`,
+            rating: e.rating,
+            rawEmotion: e.emotion,
+            timestamp_ms: e.timestamp.getTime(),
+          }));
+          setSessions(mapped);
+        } catch (err) {
+          console.error('Error fetching mood history from Firestore:', err);
+          setSessions([]);
+        }
+      } else {
+        // ── Guest mode: read from localStorage only ──
+        try {
+          interface LocalData {
+            id: string;
+            emotion: string;
+            confidence: number;
+            timestamp: string;
+            rating: number;
           }
+          const localData: LocalData[] = JSON.parse(
+            localStorage.getItem('mood_history_local') || '[]'
+          );
+          const localSessions: MoodSession[] = localData
+            .filter((item) => new Date(item.timestamp) >= cutoffDate)
+            .map((item) => {
+              const dateObj = new Date(item.timestamp);
+              return {
+                id: item.id,
+                date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+                mood: `${item.emotion} ${EMOJIS[item.emotion] || '🤔'}`,
+                rating: item.rating || 0,
+                rawEmotion: item.emotion,
+                timestamp_ms: dateObj.getTime(),
+              };
+            })
+            .sort((a, b) => (b.timestamp_ms || 0) - (a.timestamp_ms || 0));
+          setSessions(localSessions);
+        } catch (e) {
+          console.error('Error reading local mood history:', e);
+          setSessions([]);
         }
       }
 
-      // 2. Always fetch from Local Storage and filter by date range
-      try {
-        interface LocalData {
-          id: string;
-          emotion: string;
-          confidence: number;
-          timestamp: string;
-          rating: number;
-        }
-        const localData: LocalData[] = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
-        localSessions = localData
-          .filter((item) => {
-            const itemDate = new Date(item.timestamp);
-            return itemDate >= cutoffDate;
-          })
-          .map((item) => {
-            const dateObj = new Date(item.timestamp);
-            return {
-              id: item.id,
-              date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-              time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-              mood: `${item.emotion} ${EMOJIS[item.emotion] || '🤔'}`,
-              rating: item.rating || 0,
-              rawEmotion: item.emotion,
-              timestamp_ms: dateObj.getTime()
-            };
-          });
-      } catch (e) {
-        console.error("Error fetching local history:", e);
-      }
-
-      // 3. Merge and Sort
-      const combined = [...cloudSessions, ...localSessions].sort((a, b) => {
-        const timeA = a.timestamp_ms || 0;
-        const timeB = b.timestamp_ms || 0;
-        return timeB - timeA;
-      });
-
-      setSessions(combined);
       setIsLoading(false);
     };
 
