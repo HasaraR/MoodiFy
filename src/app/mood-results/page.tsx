@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { db } from "@/lib/firebase";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
+import { saveMoodToHistory } from "@/lib/moodHistory";
 
 // Arrow Icon
 const ArrowIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
@@ -50,57 +49,45 @@ export default function MoodResultPage() {
   useEffect(() => {
     if (loading) return; // Wait for auth to resolve
 
-    const saveMoodToHistory = async (userId: string, moodData: { emotion: string; confidence: number }) => {
-      try {
-        const docRef = await addDoc(collection(db, "mood_history"), {
-          userId,
-          emotion: moodData.emotion,
-          confidence: moodData.confidence,
-          timestamp: serverTimestamp(),
-          rating: 0 
-        });
-        sessionStorage.setItem('lastMoodHistoryId', docRef.id);
-        console.log("Mood saved to Firestore");
-      } catch (error: unknown) {
-        const firebaseError = error as { code?: string; message?: string };
-        if (firebaseError.code === 'permission-denied') {
-          console.warn("Firestore permissions denied. Saving to local history fallback.");
-          saveToLocalFallback(moodData);
-        } else {
-          console.error("Error saving mood to history: ", error);
+    if (detectedMood && !hasSaved.current) {
+      hasSaved.current = true;
+
+      if (user) {
+        // ── Logged-in user: persist to Firestore ──
+        saveMoodToHistory({
+          userId: user.uid,
+          emotion: detectedMood.emotion,
+          confidence: detectedMood.confidence,
+        })
+          .then((docId) => {
+            sessionStorage.setItem('lastMoodHistoryId', docId);
+            console.log("Mood saved to Firestore:", docId);
+          })
+          .catch((err) => {
+            console.error("Error saving mood to Firestore:", err);
+          });
+      } else {
+        // ── Guest mode: save to localStorage only ──
+        try {
+          const localHistory = JSON.parse(
+            localStorage.getItem('mood_history_local') || '[]'
+          );
+          const newEntry = {
+            id: `local_${Date.now()}`,
+            userId: 'guest',
+            emotion: detectedMood.emotion,
+            confidence: detectedMood.confidence,
+            timestamp: new Date().toISOString(),
+            rating: 0,
+          };
+          localHistory.push(newEntry);
+          localStorage.setItem('mood_history_local', JSON.stringify(localHistory));
+          sessionStorage.setItem('lastMoodHistoryId', newEntry.id);
+          console.log("Guest mood saved to localStorage");
+        } catch (e) {
+          console.error("Failed to save guest mood to localStorage:", e);
         }
       }
-    };
-
-    const saveToLocalFallback = (moodData: { emotion: string; confidence: number }) => {
-      try {
-        const localHistory = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
-        const newEntry = {
-          id: `local_${Date.now()}`,
-          userId: user?.uid || 'guest',
-          emotion: moodData.emotion,
-          confidence: moodData.confidence,
-          timestamp: new Date().toISOString(),
-          rating: 0
-        };
-        localHistory.push(newEntry);
-        localStorage.setItem('mood_history_local', JSON.stringify(localHistory));
-        sessionStorage.setItem('lastMoodHistoryId', newEntry.id);
-        console.log("Mood saved to local storage fallback");
-      } catch (e) {
-        console.error("Failed to save to local storage:", e);
-      }
-    };
-
-    if (detectedMood && !hasSaved.current) {
-      if (user) {
-        saveMoodToHistory(user.uid, detectedMood);
-      } else {
-        // Guest mode - save locally
-        console.log("Guest detected. Saving to local history.");
-        saveToLocalFallback(detectedMood);
-      }
-      hasSaved.current = true;
     }
   }, [user, loading, detectedMood]);
 

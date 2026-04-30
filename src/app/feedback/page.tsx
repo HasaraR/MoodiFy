@@ -2,9 +2,8 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { db } from "@/lib/firebase";
-import { collection, addDoc, serverTimestamp, query, where, orderBy, limit, getDocs, updateDoc, doc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
+import { updateMoodFeedback } from "@/lib/moodHistory";
 
 // Icons
 const ThumbsUpIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
@@ -60,73 +59,39 @@ function FeedbackContent() {
   }, []);
 
   const handleSubmit = async () => {
-    if (!user) {
-      alert("Please log in to submit feedback.");
-      return;
-    }
-
     setIsSubmitting(true);
     try {
       const lastId = sessionStorage.getItem('lastMoodHistoryId');
-      let updated = false;
-      
-      if (lastId) {
-        if (lastId.startsWith('local_')) {
-          const localData = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
-          const itemIndex = localData.findIndex((item: { id: string }) => item.id === lastId);
-          if (itemIndex > -1) {
-            localData[itemIndex].rating = rating;
-            localData[itemIndex].wasHelpful = helpful;
-            localData[itemIndex].recommendationRated = title;
-            localStorage.setItem('mood_history_local', JSON.stringify(localData));
-            updated = true;
-          }
-        } else {
-          // Super quick direct update
-          await updateDoc(doc(db, "mood_history", lastId), {
-            rating: rating,
-            wasHelpful: helpful,
-            recommendationRated: title
-          });
-          updated = true;
+
+      if (lastId && lastId.startsWith('local_')) {
+        // ── Guest mode: update localStorage entry ──
+        const localData = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
+        const idx = localData.findIndex((item: { id: string }) => item.id === lastId);
+        if (idx > -1) {
+          localData[idx].rating = rating;
+          localData[idx].wasHelpful = helpful;
+          localData[idx].recommendationRated = title;
+          localStorage.setItem('mood_history_local', JSON.stringify(localData));
         }
-      }
-      
-      if (!updated) {
-        // Fallback: Find the most recent mood_history entry for this user
-        const historyQuery = query(
-          collection(db, "mood_history"),
-          where("userId", "==", user.uid),
-          orderBy("timestamp", "desc"),
-          limit(1)
-        );
-        
-        const querySnapshot = await getDocs(historyQuery);
-        if (!querySnapshot.empty) {
-          const lastDoc = querySnapshot.docs[0];
-          await updateDoc(doc(db, "mood_history", lastDoc.id), {
-            rating: rating,
-            wasHelpful: helpful,
-            recommendationRated: title
-          });
-        } else {
-          // Final fallback: create a new entry
-          await addDoc(collection(db, "mood_history"), {
-            userId: user.uid,
-            rating: rating,
-            wasHelpful: helpful,
-            recommendationRated: title,
-            timestamp: serverTimestamp(),
-            emotion: "Unknown"
-          });
-        }
+      } else if (lastId && user) {
+        // ── Logged-in user: update Firestore document ──
+        await updateMoodFeedback({
+          docId: lastId,
+          rating,
+          wasHelpful: helpful,
+          recommendationRated: title,
+        });
+      } else if (!user) {
+        alert('Please log in to submit feedback.');
+        setIsSubmitting(false);
+        return;
       }
 
       console.log('Feedback submitted successfully');
       window.location.href = '/mood_history';
     } catch (error) {
       console.error('Error submitting feedback:', error);
-      alert("There was an error saving your feedback. Please try again.");
+      alert('There was an error saving your feedback. Please try again.');
       setIsSubmitting(false);
     }
   };
