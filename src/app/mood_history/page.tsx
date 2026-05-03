@@ -6,6 +6,12 @@ import { fetchMoodHistory } from "@/lib/moodHistory";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 // Back Arrow Icon
+const PencilIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+  </svg>
+);
+
 const BackArrowIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
   <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -26,6 +32,9 @@ interface MoodSession {
   rating: number;
   rawEmotion: string;
   timestamp_ms?: number;
+  source: 'face' | 'journal';
+  journalText?: string;
+  journalSummary?: string;
 }
 
 const EMOJIS: Record<string, string> = {
@@ -68,6 +77,9 @@ export default function MoodHistoryPage() {
             rating: e.rating,
             rawEmotion: e.emotion,
             timestamp_ms: e.timestamp.getTime(),
+            source: e.source,
+            journalText: e.journalText,
+            journalSummary: e.journalSummary
           }));
           setSessions(mapped);
         } catch (err) {
@@ -89,7 +101,7 @@ export default function MoodHistoryPage() {
           );
           const localSessions: MoodSession[] = localData
             .filter((item) => new Date(item.timestamp) >= cutoffDate)
-            .map((item) => {
+            .map((item: any) => {
               const dateObj = new Date(item.timestamp);
               return {
                 id: item.id,
@@ -99,6 +111,9 @@ export default function MoodHistoryPage() {
                 rating: item.rating || 0,
                 rawEmotion: item.emotion,
                 timestamp_ms: dateObj.getTime(),
+                source: item.source || 'face',
+                journalText: item.journalText,
+                journalSummary: item.journalSummary
               };
             })
             .sort((a, b) => (b.timestamp_ms || 0) - (a.timestamp_ms || 0));
@@ -454,7 +469,20 @@ export default function MoodHistoryPage() {
                       <div className="text-white/60 text-xs">{session.time}</div>
                     </div>
                     <div className="text-sm text-white/90 font-medium">
-                      {session.mood}
+                      <div className="flex items-center gap-2">
+                        {session.mood}
+                        {session.source === 'journal' && (
+                          <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/30 text-[10px] text-purple-200 border border-purple-400/30">
+                            <PencilIcon className="w-2 h-2" />
+                            Journal
+                          </span>
+                        )}
+                      </div>
+                      {session.journalSummary && (
+                        <p className="text-white/40 text-[11px] font-normal italic mt-0.5 line-clamp-1">
+                          &quot;{session.journalSummary}&quot;
+                        </p>
+                      )}
                     </div>
                     <div className="flex items-center gap-1">
                       {[...Array(5)].map((_, i) => (

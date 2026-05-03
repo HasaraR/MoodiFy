@@ -58,6 +58,7 @@ export default function MoodResultPage() {
           userId: user.uid,
           emotion: detectedMood.emotion,
           confidence: detectedMood.confidence,
+          source: 'face'
         })
           .then((docId) => {
             sessionStorage.setItem('lastMoodHistoryId', docId);

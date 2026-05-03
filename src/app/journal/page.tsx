@@ -72,11 +72,36 @@ export default function JournalPage() {
         
         // Save to history if user is logged in
         if (user) {
-          await saveMoodToHistory({
+          const docId = await saveMoodToHistory({
             userId: user.uid,
             emotion: data.emotion,
-            confidence: data.confidence * 100
+            confidence: data.confidence * 100,
+            source: 'journal',
+            journalText: text,
+            journalSummary: data.summary
           });
+          sessionStorage.setItem('lastMoodHistoryId', docId);
+        } else {
+          // ── Guest mode: save to localStorage ──
+          try {
+            const localHistory = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
+            const newEntry = {
+              id: `local_${Date.now()}`,
+              userId: 'guest',
+              emotion: data.emotion,
+              confidence: data.confidence * 100,
+              timestamp: new Date().toISOString(),
+              rating: 0,
+              source: 'journal',
+              journalText: text,
+              journalSummary: data.summary
+            };
+            localHistory.push(newEntry);
+            localStorage.setItem('mood_history_local', JSON.stringify(localHistory));
+            sessionStorage.setItem('lastMoodHistoryId', newEntry.id);
+          } catch (e) {
+            console.error("Failed to save guest journal to localStorage:", e);
+          }
         }
       } else {
         alert(data.error || "Failed to analyze journal.");

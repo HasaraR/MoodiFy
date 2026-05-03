@@ -33,12 +33,18 @@ export interface MoodHistoryEntry {
   rating: number;
   wasHelpful?: boolean | null;
   recommendationRated?: string;
+  source: 'face' | 'journal';
+  journalText?: string;
+  journalSummary?: string;
 }
 
 export interface SaveMoodPayload {
   userId: string;
   emotion: string;
   confidence: number;
+  source?: 'face' | 'journal';
+  journalText?: string;
+  journalSummary?: string;
 }
 
 export interface UpdateFeedbackPayload {
@@ -64,6 +70,9 @@ export async function saveMoodToHistory(payload: SaveMoodPayload): Promise<strin
     rating: 0,
     wasHelpful: null,
     recommendationRated: null,
+    source: payload.source || 'face',
+    journalText: payload.journalText || null,
+    journalSummary: payload.journalSummary || null,
   });
   return docRef.id;
 }
@@ -112,6 +121,9 @@ export async function fetchMoodHistory(
       rating: data.rating ?? 0,
       wasHelpful: data.wasHelpful ?? null,
       recommendationRated: data.recommendationRated ?? null,
+      source: data.source || 'face',
+      journalText: data.journalText || undefined,
+      journalSummary: data.journalSummary || undefined,
     };
   });
 }
