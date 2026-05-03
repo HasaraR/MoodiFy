@@ -100,10 +100,13 @@ export default function HomePage() {
           </p>
 
           {/* Glassmorphic feature cards */}
-          <div className={`grid md:grid-cols-3 gap-3 lg:gap-4 max-w-5xl w-full mb-6 transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 max-w-7xl w-full mb-6 transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
 
-            {/* Card 1 - Glassmorphism */}
-            <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20">
+            {/* Card 1 - AI-Powered Detection */}
+            <div 
+              onClick={() => router.push('/camera_access')}
+              className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20 cursor-pointer"
+            >
               <div className="relative z-10">
                 <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors border border-white/30">
                   <SparklesIcon className="w-5 h-5 text-purple-200" />
@@ -113,7 +116,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Card 2 - Glassmorphism */}
+            {/* Card 2 - Personalized Content */}
             <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-pink-500/20">
               <div className="relative z-10">
                 <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors border border-white/30">
@@ -124,14 +127,30 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Card 3 - Glassmorphism */}
+            {/* Card 3 - Mood Journaling */}
+            <div 
+              onClick={() => router.push('/journal')}
+              className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-indigo-500/20 cursor-pointer"
+            >
+              <div className="relative z-10">
+                <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors border border-white/30">
+                  <svg className="w-5 h-5 text-indigo-200" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-bold mb-2 text-white">Mood Journaling</h3>
+                <p className="text-sm text-white/70">Express yourself and let AI analyze your thoughts</p>
+              </div>
+            </div>
+
+            {/* Card 4 - Privacy First */}
             <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-indigo-500/20">
               <div className="relative z-10">
                 <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors border border-white/30">
                   <ShieldIcon className="w-5 h-5 text-indigo-200" />
                 </div>
                 <h3 className="text-lg font-bold mb-2 text-white">Privacy First</h3>
-                <p className="text-sm text-white/70">All processing happens locally</p>
+                <p className="text-sm text-white/70">All processing happens locally and securely</p>
               </div>
             </div>
           </div>

@@ -12,6 +12,12 @@ const BackArrowIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
   </svg>
 );
 
+const SparklesIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+  </svg>
+);
+
 interface MoodSession {
   id: string;
   date: string;
@@ -39,6 +45,8 @@ export default function MoodHistoryPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [dateRange, setDateRange] = useState<7 | 14 | 30>(7);
   const [moodFilter, setMoodFilter] = useState<string>('all');
+  const [weeklyInsight, setWeeklyInsight] = useState<string>('');
+  const [isInsightLoading, setIsInsightLoading] = useState(false);
   const { user } = useAuth();
 
   useEffect(() => {
@@ -210,6 +218,29 @@ export default function MoodHistoryPage() {
     };
   }, [sessions, moodFilter]);
 
+  // Fetch AI Insights when sessions change
+  useEffect(() => {
+    const getInsights = async () => {
+      if (sessions.length < 3) return;
+      setIsInsightLoading(true);
+      try {
+        const res = await fetch('/api/mood-insights', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ history: sessions.slice(0, 10) })
+        });
+        const data = await res.json();
+        setWeeklyInsight(data.insight);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setIsInsightLoading(false);
+      }
+    };
+    if (sessions.length > 0) getInsights();
+  }, [sessions]);
+
+
   return (
     <div className="fixed inset-0 bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-y-auto overflow-x-hidden">
       {/* Animated gradient background */}
@@ -330,6 +361,29 @@ export default function MoodHistoryPage() {
           <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
             <h3 className="text-sm font-semibold mb-2 text-white/80">Current Streak</h3>
             <p className="text-3xl font-bold">{stats.streak} 🔥</p>
+          </div>
+        </div>
+
+        {/* Weekly Insights Section */}
+        <div className={`transition-all duration-1000 delay-350 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 relative overflow-hidden mb-8">
+            <div className="absolute top-0 right-0 p-4 opacity-10">
+              <SparklesIcon className="w-24 h-24" />
+            </div>
+            <h3 className="text-2xl font-bold mb-4 flex items-center gap-2">
+              Weekly AI Insights <SparklesIcon className="w-6 h-6 text-purple-300" />
+            </h3>
+            
+            {isInsightLoading ? (
+              <div className="flex items-center gap-4 py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-white"></div>
+                <p className="text-white/60 italic text-lg">AI is analyzing your emotional patterns...</p>
+              </div>
+            ) : (
+              <p className="text-xl text-white/90 italic leading-relaxed">
+                {weeklyInsight || "Not enough data yet. Keep tracking your mood to unlock AI-powered insights!"}
+              </p>
+            )}
           </div>
         </div>
 

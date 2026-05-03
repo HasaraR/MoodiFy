@@ -141,13 +141,13 @@ export default function CameraAccessPage() {
             </div>
 
             {/* Heading */}
-            <h1 className="text-3xl md:text-4xl font-bold text-center mb-4 text-white">
-              Camera Access Required
+            <h1 className="text-3xl font-bold text-center mb-3 text-white">
+              Choose Your Method
             </h1>
 
             {/* Description */}
-            <p className="text-center text-white/70 mb-8 leading-relaxed text-base">
-              We need camera access to detect your mood. This helps us provide personalized recommendations based on your current emotional state.
+            <p className="text-center text-white/70 mb-8 leading-relaxed text-sm">
+              How would you like to detect your mood today? Choose one of the options below to get started.
             </p>
 
             {/* Button Container */}
@@ -155,27 +155,36 @@ export default function CameraAccessPage() {
               {/* Allow Camera Access Button */}
               <button
                 onClick={handleCameraAccess}
-                className="w-full backdrop-blur-lg bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 border border-white/20 rounded-xl py-4 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 flex items-center justify-center gap-3 group"
+                className="w-full backdrop-blur-lg bg-linear-to-r from-purple-500/80 to-pink-500/80 hover:from-purple-600 hover:to-pink-600 border border-white/20 rounded-xl py-3.5 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 flex items-center justify-center gap-3 group"
               >
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" />
-                </svg>
-                Allow Camera Access
+                <CameraIconCustom className="w-5 h-5" />
+                Detect via Camera
               </button>
 
               {/* Upload Image Button */}
               <button
                 onClick={handleImageUpload}
-                className="w-full backdrop-blur-lg bg-white/5 hover:bg-white/10 border-2 border-white/30 hover:border-white/40 rounded-xl py-4 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-white/10 flex items-center justify-center gap-3 group"
+                className="w-full backdrop-blur-lg bg-white/5 hover:bg-white/10 border-2 border-white/30 hover:border-white/40 rounded-xl py-3.5 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-white/10 flex items-center justify-center gap-3 group"
               >
                 <UploadIcon className="w-5 h-5 group-hover:translate-y-1 transition-transform duration-300" />
                 Upload Image Instead
               </button>
+
+              {/* Mood Journal Button */}
+              <button
+                onClick={() => router.push('/journal')}
+                className="w-full backdrop-blur-lg bg-white/5 hover:bg-white/10 border-2 border-white/30 hover:border-white/40 rounded-xl py-3.5 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-white/10 flex items-center justify-center gap-3 group"
+              >
+                <svg className="w-5 h-5 text-purple-300" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+                Write in Journal
+              </button>
             </div>
 
             {/* Privacy Notice */}
-            <p className="text-center text-white/50 text-sm mt-6 pt-6 border-t border-white/10">
-              Your privacy is important. We don&apos;t store or share your images.
+            <p className="text-center text-white/50 text-xs mt-6 pt-6 border-t border-white/10 italic">
+              Your privacy is important. No sensitive data is stored on our servers.
             </p>
           </div>
         </div>
