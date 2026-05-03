@@ -398,7 +398,7 @@ export default function MoodHistoryPage() {
                 <p className="text-white/60 italic text-lg">AI is analyzing your emotional patterns...</p>
               </div>
             ) : (
-              <p className="text-xl text-white/90 italic leading-relaxed">
+              <p className="text-xl text-white/90 italic leading-relaxed whitespace-pre-wrap">
                 {weeklyInsight || "Not enough data yet. Keep tracking your mood to unlock AI-powered insights!"}
               </p>
             )}
