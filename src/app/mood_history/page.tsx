@@ -95,13 +95,16 @@ export default function MoodHistoryPage() {
             confidence: number;
             timestamp: string;
             rating: number;
+            source?: 'face' | 'journal';
+            journalText?: string;
+            journalSummary?: string;
           }
           const localData: LocalData[] = JSON.parse(
             localStorage.getItem('mood_history_local') || '[]'
           );
           const localSessions: MoodSession[] = localData
             .filter((item) => new Date(item.timestamp) >= cutoffDate)
-            .map((item: any) => {
+            .map((item: LocalData) => {
               const dateObj = new Date(item.timestamp);
               return {
                 id: item.id,
