@@ -28,7 +28,12 @@ export async function POST(req: Request) {
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
-    const historyText = history.map((h: any) => `${h.date}: ${h.mood}`).join("\n");
+    interface HistoryItem {
+      date: string;
+      mood: string;
+    }
+
+    const historyText = history.map((h: HistoryItem) => `${h.date}: ${h.mood}`).join("\n");
 
     const result = await model.generateContent([
       { text: SYSTEM_PROMPT },

@@ -156,7 +156,7 @@ export default function JournalPage() {
             <div className="backdrop-blur-xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 flex flex-col justify-center">
               <span className="text-white/60 text-sm uppercase tracking-widest mb-4">AI Insights</span>
               <p className="text-xl text-white/90 italic leading-relaxed mb-8">
-                "{analysisResult.summary}"
+                &quot;{analysisResult.summary}&quot;
               </p>
               <button
                 onClick={() => router.push('/recommendations')}
