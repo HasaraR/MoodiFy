@@ -169,11 +169,11 @@ export default function RecommendationsPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden" suppressHydrationWarning>
+    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-hidden" suppressHydrationWarning>
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
       </div>
 
       <div suppressHydrationWarning>
@@ -209,10 +209,10 @@ export default function RecommendationsPage() {
           </p>
 
           <div className={`flex gap-4 mb-8 transition-all duration-1000 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            <button onClick={() => setActiveTab('Music')} className={`backdrop-blur-lg ${activeTab === 'Music' ? 'bg-purple-600/50' : 'bg-white/10'} hover:bg-purple-600/40 border-2 border-purple-400/40 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><MusicIcon className="w-5 h-5" />Music</button>
-            <button onClick={() => setActiveTab('Books')} className={`backdrop-blur-lg ${activeTab === 'Books' ? 'bg-purple-600/50' : 'bg-white/10'} hover:bg-purple-600/40 border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><BookIcon className="w-5 h-5" />Books</button>
-            <button onClick={() => setActiveTab('Videos')} className={`backdrop-blur-lg ${activeTab === 'Videos' ? 'bg-purple-600/50' : 'bg-white/10'} hover:bg-purple-600/40 border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><VideoIcon className="w-5 h-5" />Videos</button>
-            <button onClick={() => setActiveTab('Meditation')} className={`backdrop-blur-lg ${activeTab === 'Meditation' ? 'bg-purple-600/50' : 'bg-white/10'} hover:bg-purple-600/40 border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><HeartIcon className="w-5 h-5" />Meditation</button>
+            <button onClick={() => setActiveTab('Music')} className={`backdrop-blur-lg ${activeTab === 'Music' ? 'bg-teal-500/' : 'bg-white/10'} hover:bg-teal-500/ border-2 border-teal-500/ rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><MusicIcon className="w-5 h-5" />Music</button>
+            <button onClick={() => setActiveTab('Books')} className={`backdrop-blur-lg ${activeTab === 'Books' ? 'bg-teal-500/' : 'bg-white/10'} hover:bg-teal-500/ border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><BookIcon className="w-5 h-5" />Books</button>
+            <button onClick={() => setActiveTab('Videos')} className={`backdrop-blur-lg ${activeTab === 'Videos' ? 'bg-teal-500/' : 'bg-white/10'} hover:bg-teal-500/ border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><VideoIcon className="w-5 h-5" />Videos</button>
+            <button onClick={() => setActiveTab('Meditation')} className={`backdrop-blur-lg ${activeTab === 'Meditation' ? 'bg-teal-500/' : 'bg-white/10'} hover:bg-teal-500/ border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><HeartIcon className="w-5 h-5" />Meditation</button>
           </div>
 
           {isLoading && <div className={`text-center py-12 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100' : 'opacity-0'}`}><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto"></div><p className="text-white/70 mt-4">Loading recommendations...</p></div>}
@@ -237,20 +237,20 @@ export default function RecommendationsPage() {
                     )}
                     
                     <div className="flex items-center gap-3 mb-4">
-                      <div className="p-2 rounded-lg bg-white/10 text-purple-300">
+                      <div className="p-2 rounded-lg bg-white/10 text-teal-">
                         {getIcon(activeTab)}
                       </div>
                       <h3 className="text-sm font-bold tracking-widest uppercase text-white/50">{activeTab}</h3>
                     </div>
 
-                    <h4 className="text-2xl font-bold mb-2 line-clamp-2 group-hover:text-purple-300 transition-colors duration-300">{item.title}</h4>
+                    <h4 className="text-2xl font-bold mb-2 line-clamp-2 group-hover:text-teal- transition-colors duration-300">{item.title}</h4>
                     {(item.artist || item.author || item.channel) && <p className="text-white/60 mb-2 text-sm font-medium">{item.artist || item.author || item.channel}</p>}
                     {item.description && <p className="text-white/40 mb-6 text-sm line-clamp-2 leading-relaxed italic">&quot;{item.description}&quot;</p>}
                     
                     <div className="flex gap-3 mt-auto">
                       <button 
                         onClick={() => handleOpenContent(item)} 
-                        className="flex-1 backdrop-blur-lg bg-purple-600/50 hover:bg-purple-600/70 border-2 border-purple-400/40 rounded-xl py-3.5 font-bold transition-all duration-300 shadow-lg shadow-purple-900/20 active:scale-95"
+                        className="flex-1 backdrop-blur-lg bg-teal-500/ hover:bg-teal-500/ border-2 border-teal-500/ rounded-xl py-3.5 font-bold transition-all duration-300 shadow-lg shadow-teal-500/ active:scale-95"
                       >
                         {activeTab === 'Music' ? 'Play Now' : activeTab === 'Books' ? 'Read Sample' : 'Watch Now'}
                       </button>
@@ -267,7 +267,7 @@ export default function RecommendationsPage() {
                 <div className="col-span-full text-center py-24 backdrop-blur-xl bg-white/5 border-2 border-dashed border-white/10 rounded-3xl">
                   <span className="text-6xl mb-4 block">🔍</span>
                   <p className="text-white/70 text-xl">No recommendations found for your &quot;{detectedMood}&quot; mood.</p>
-                  <button onClick={() => window.location.reload()} className="mt-6 text-purple-400 hover:text-purple-300 font-bold underline">Try refreshing?</button>
+                  <button onClick={() => window.location.reload()} className="mt-6 text-teal- hover:text-teal- font-bold underline">Try refreshing?</button>
                 </div>
               )}
             </div>

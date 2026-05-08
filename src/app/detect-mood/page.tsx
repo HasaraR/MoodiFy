@@ -132,11 +132,11 @@ export default function DetectmoodPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden">
+    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-hidden">
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
       </div>
 
       {floatingElements.map((el) => (
@@ -168,7 +168,7 @@ export default function DetectmoodPage() {
                 <div className="absolute inset-0 pointer-events-none">
                    {results.map((r, i) => {
                       return (
-                        <div key={i} className="absolute border-4 border-pink-500 rounded-lg flex flex-col items-start justify-end transition-all duration-300"
+                        <div key={i} className="absolute border-4 border-cyan- rounded-lg flex flex-col items-start justify-end transition-all duration-300"
                              style={{
                                left: `${(r.box.x / canvasRef.current!.width) * 100}%`,
                                top: `${(r.box.y / canvasRef.current!.height) * 100}%`,
@@ -176,7 +176,7 @@ export default function DetectmoodPage() {
                                height: `${(r.box.h / canvasRef.current!.height) * 100}%`
                              }}>
                            {/* Render result as an overlay float */}
-                           <div className="bg-pink-500/90 text-white font-bold px-3 py-1 rounded-full whitespace-nowrap -translate-y-12">
+                           <div className="bg-cyan-500/ text-white font-bold px-3 py-1 rounded-full whitespace-nowrap -translate-y-12">
                              {EMOJIS[r.emotion] || '❔'} {r.emotion} ({r.confidence.toFixed(1)}%)
                            </div>
                         </div>
@@ -188,11 +188,11 @@ export default function DetectmoodPage() {
                 <canvas ref={canvasRef} className="hidden" />
               </div>
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-purple-900/50 to-pink-900/50">
+              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-teal-500/ to-cyan-500/">
                 <CameraIcon className="w-20 h-20 text-white/40 mb-4" />
                 <button
                   onClick={startCamera}
-                  className="px-8 py-4 text-xl bg-purple-600/80 hover:bg-purple-500 rounded-xl font-medium transition-colors backdrop-blur-sm"
+                  className="px-8 py-4 text-xl bg-teal-500/ hover:bg-teal- rounded-xl font-medium transition-colors backdrop-blur-sm"
                 >
                   Start Detective Mode
                 </button>
@@ -205,7 +205,7 @@ export default function DetectmoodPage() {
               <button
                 onClick={() => setIsDetecting(!isDetecting)}
                 className={`px-8 py-4 text-xl rounded-xl font-bold transition-all duration-300 shadow-xl hover:scale-105 ${
-                  isDetecting ? 'bg-red-500/80 hover:bg-red-500' : 'bg-indigo-600/80 hover:bg-indigo-500'
+                  isDetecting ? 'bg-red-500/80 hover:bg-red-500' : 'bg-blue-500/ hover:bg-blue-'
                 }`}
               >
                 {isDetecting ? 'Stop Analyzing' : 'Start Analyzing Mood'}
@@ -217,7 +217,7 @@ export default function DetectmoodPage() {
                     sessionStorage.setItem('moodResults', JSON.stringify(results));
                     window.location.href = '/mood-results';
                   }}
-                  className="px-8 py-4 text-xl bg-pink-600/80 hover:bg-pink-500 rounded-xl font-bold transition-all duration-300 shadow-xl hover:scale-105 flex items-center gap-3"
+                  className="px-8 py-4 text-xl bg-cyan-500/ hover:bg-cyan- rounded-xl font-bold transition-all duration-300 shadow-xl hover:scale-105 flex items-center gap-3"
                 >
                   <span className="text-2xl">📊</span>
                   View Detailed Results

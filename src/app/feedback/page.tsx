@@ -101,12 +101,12 @@ function FeedbackContent() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden flex items-center justify-center">
+    <div className="fixed inset-0 bg-gradient-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-hidden flex items-center justify-center">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
       </div>
 
       {/* Floating glassmorphic shapes */}
@@ -124,7 +124,7 @@ function FeedbackContent() {
       ))}
 
       {/* Feedback Modal */}
-      <div className={`relative z-10 w-full max-w-2xl transition-all duration-1000 scale-90 origin-center ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
+      <div className={`relative z-10 w-full max-w-2xl transition-all duration-1000 origin-center ${isVisible ? 'opacity-100 scale-[0.8]' : 'opacity-0 scale-[0.75]'}`}>
         <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-12 shadow-2xl relative">
 
           {/* Close Button */}
@@ -149,7 +149,7 @@ function FeedbackContent() {
           <div className="flex gap-4 mb-12">
             <button
               onClick={() => setHelpful(true)}
-              className={`flex-1 backdrop-blur-lg ${helpful === true ? 'bg-purple-600/60' : 'bg-purple-600/40'} hover:bg-purple-600/60 border-2 border-purple-400/40 rounded-2xl py-4 px-6 font-semibold text-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-3`}
+              className={`flex-1 backdrop-blur-lg ${helpful === true ? 'bg-teal-500/40' : 'bg-teal-500/20'} hover:bg-teal-500/30 border-2 border-teal-500/30 rounded-2xl py-4 px-6 font-semibold text-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-3`}
             >
               <ThumbsUpIcon className="w-6 h-6" />
               Yes
@@ -157,7 +157,7 @@ function FeedbackContent() {
 
             <button
               onClick={() => setHelpful(false)}
-              className={`flex-1 backdrop-blur-lg ${helpful === false ? 'bg-purple-600/60' : 'bg-purple-600/40'} hover:bg-purple-600/60 border-2 border-purple-400/40 rounded-2xl py-4 px-6 font-semibold text-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-3`}
+              className={`flex-1 backdrop-blur-lg ${helpful === false ? 'bg-teal-500/40' : 'bg-teal-500/20'} hover:bg-teal-500/30 border-2 border-teal-500/30 rounded-2xl py-4 px-6 font-semibold text-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-3`}
             >
               <ThumbsDownIcon className="w-6 h-6" />
               No
@@ -190,7 +190,7 @@ function FeedbackContent() {
           <button
             onClick={handleSubmit}
             disabled={helpful === null || rating === 0 || isSubmitting}
-            className="w-full backdrop-blur-lg bg-gradient-to-r from-purple-600/60 to-purple-500/60 hover:from-purple-600/80 hover:to-purple-500/80 disabled:opacity-50 disabled:cursor-not-allowed border-2 border-purple-400/40 rounded-2xl py-5 font-semibold text-2xl transition-all duration-300 transform hover:scale-105"
+            className="w-full backdrop-blur-lg bg-gradient-to-r from-teal-500/80 to-cyan-500/80 hover:from-teal-500/90 hover:to-cyan-500/90 disabled:opacity-50 disabled:cursor-not-allowed border-2 border-teal-500/30 rounded-2xl py-5 font-semibold text-2xl transition-all duration-300 transform hover:scale-105"
           >
             {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
           </button>
@@ -216,7 +216,7 @@ function FeedbackContent() {
 
 export default function FeedbackPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-indigo-900 flex items-center justify-center text-white">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">Loading...</div>}>
       <FeedbackContent />
     </Suspense>
   );

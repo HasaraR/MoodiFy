@@ -24,6 +24,12 @@ const SparklesIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
   </svg>
 );
 
+const StarIcon = ({ className = "w-4 h-4", filled = false }: { className?: string; filled?: boolean }) => (
+  <svg className={className} fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+  </svg>
+);
+
 interface MoodSession {
   id: string;
   date: string;
@@ -38,13 +44,13 @@ interface MoodSession {
 }
 
 const EMOJIS: Record<string, string> = {
-  'Angry': '🔥',
-  'Disgust': '🌿',
-  'Fear': '🛡️',
-  'Happy': '✨',
-  'Neutral': '🌊',
-  'Sad': '🕯️',
-  'Surprise': '⚡'
+  'Angry': '😡',
+  'Disgust': '🤢',
+  'Fear': '😨',
+  'Happy': '😄',
+  'Neutral': '😐',
+  'Sad': '😢',
+  'Surprise': '😲'
 };
 
 export default function MoodHistoryPage() {
@@ -260,12 +266,12 @@ export default function MoodHistoryPage() {
 
 
   return (
-    <div className="fixed inset-0 bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-y-auto overflow-x-hidden">
+    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-y-auto overflow-x-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
       </div>
 
       {/* Floating glassmorphic shapes */}
@@ -313,7 +319,7 @@ export default function MoodHistoryPage() {
                   onClick={() => setDateRange(days)}
                   className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
                     dateRange === days
-                      ? 'bg-linear-to-r from-purple-500 to-pink-500 text-white'
+                      ? 'bg-linear-to-r from-teal-500 to-cyan-500 text-white'
                       : 'bg-white/10 text-white/70 hover:bg-white/20'
                   }`}
                 >
@@ -331,7 +337,7 @@ export default function MoodHistoryPage() {
                 onClick={() => setMoodFilter('all')}
                 className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
                   moodFilter === 'all'
-                    ? 'bg-linear-to-r from-purple-500 to-pink-500 text-white'
+                    ? 'bg-linear-to-r from-teal-500 to-cyan-500 text-white'
                     : 'bg-white/10 text-white/70 hover:bg-white/20'
                 }`}
               >
@@ -343,7 +349,7 @@ export default function MoodHistoryPage() {
                   onClick={() => setMoodFilter(mood)}
                   className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
                     moodFilter === mood
-                      ? 'bg-linear-to-r from-purple-500 to-pink-500 text-white'
+                      ? 'bg-linear-to-r from-teal-500 to-cyan-500 text-white'
                       : 'bg-white/10 text-white/70 hover:bg-white/20'
                   }`}
                 >
@@ -389,7 +395,7 @@ export default function MoodHistoryPage() {
               <SparklesIcon className="w-24 h-24" />
             </div>
             <h3 className="text-2xl font-bold mb-4 flex items-center gap-2">
-              Weekly AI Insights <SparklesIcon className="w-6 h-6 text-purple-300" />
+              Weekly AI Insights <SparklesIcon className="w-6 h-6 text-teal-400" />
             </h3>
             
             {isInsightLoading ? (
@@ -424,7 +430,7 @@ export default function MoodHistoryPage() {
                 />
                 <Legend wrapperStyle={{ color: 'rgba(255,255,255,0.8)' }} />
                 {allMoods.map((mood, index) => {
-                  const colors = ['#EC4899', '#8B5CF6', '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#F97316'];
+                  const colors = ['#2dd4bf', '#22d3ee', '#38bdf8', '#818cf8', '#34d399', '#60a5fa', '#a78bfa'];
                   return (
                     <Bar 
                       key={mood} 
@@ -445,7 +451,7 @@ export default function MoodHistoryPage() {
 
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20">
-              <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-400 mb-4"></div>
+              <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-teal-500 mb-4"></div>
               <p className="text-white/60 text-xl">Loading your journey...</p>
             </div>
           ) : (
@@ -475,7 +481,7 @@ export default function MoodHistoryPage() {
                       <div className="flex items-center gap-2">
                         {session.mood}
                         {session.source === 'journal' && (
-                          <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/30 text-[10px] text-purple-200 border border-purple-400/30">
+                          <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-500/20 text-[10px] text-teal-300 border border-teal-500/30">
                             <PencilIcon className="w-2 h-2" />
                             Journal
                           </span>
@@ -489,8 +495,11 @@ export default function MoodHistoryPage() {
                     </div>
                     <div className="flex items-center gap-1">
                       {[...Array(5)].map((_, i) => (
-                        <span key={i} className="text-lg">
-                          {i < session.rating ? '⭐' : '☆'}
+                        <span key={i}>
+                          <StarIcon 
+                            className={`w-4 h-4 ${i < session.rating ? 'text-teal-400 drop-shadow-[0_0_5px_rgba(45,212,191,0.5)]' : 'text-white/20'}`} 
+                            filled={i < session.rating} 
+                          />
                         </span>
                       ))}
                     </div>

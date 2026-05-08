@@ -115,12 +115,12 @@ export default function JournalPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-y-auto overflow-x-hidden">
+    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-y-auto overflow-x-hidden">
       {/* Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
       </div>
 
       {floatingElements.map((el) => (
@@ -133,7 +133,7 @@ export default function JournalPage() {
             ← Back
           </button>
           <h1 className="text-5xl font-bold mb-4 flex items-center gap-4">
-            Mood Journal <PencilIcon className="w-10 h-10 text-purple-300" />
+            Mood Journal <PencilIcon className="w-10 h-10 text-teal-" />
           </h1>
           <p className="text-xl text-white/70 mb-8">Write about your day, your feelings, or just whatever is on your mind. Our AI will help identify your mood.</p>
         </div>
@@ -143,7 +143,7 @@ export default function JournalPage() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="How are you feeling today?"
-            className="w-full h-64 bg-white/5 border-2 border-white/10 rounded-2xl p-6 text-xl text-white placeholder-white/30 focus:outline-none focus:border-purple-400/50 transition-all resize-none mb-6"
+            className="w-full h-64 bg-white/5 border-2 border-white/10 rounded-2xl p-6 text-xl text-white placeholder-white/30 focus:outline-none focus:border-teal-500/ transition-all resize-none mb-6"
           />
 
           <div className="flex justify-between items-center">
@@ -151,7 +151,7 @@ export default function JournalPage() {
             <button
               onClick={handleAnalyze}
               disabled={isAnalyzing || text.length < 10}
-              className="group relative px-10 py-4 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 disabled:opacity-50 flex items-center gap-3"
+              className="group relative px-10 py-4 backdrop-blur-xl bg-teal-500/ border-2 border-teal-500/ rounded-2xl text-xl font-semibold hover:bg-teal-500/ transition-all duration-300 hover:transform hover:scale-105 disabled:opacity-50 flex items-center gap-3"
             >
               {isAnalyzing ? (
                 <>
@@ -173,7 +173,7 @@ export default function JournalPage() {
             <div className="backdrop-blur-xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 flex flex-col items-center justify-center text-center">
               <span className="text-white/60 text-sm uppercase tracking-widest mb-4">Detected Emotion</span>
               <span className="text-7xl mb-4">{EMOJIS[analysisResult.emotion] || '🤔'}</span>
-              <h2 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-300 to-pink-300">
+              <h2 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal- to-cyan-">
                 {analysisResult.emotion}
               </h2>
             </div>
@@ -185,7 +185,7 @@ export default function JournalPage() {
               </p>
               <button
                 onClick={() => router.push('/recommendations')}
-                className="w-full py-4 bg-linear-to-r from-purple-500 to-pink-500 rounded-xl font-bold text-lg hover:shadow-2xl hover:shadow-purple-500/30 transition-all active:scale-95"
+                className="w-full py-4 bg-linear-to-r from-teal- to-cyan- rounded-xl font-bold text-lg hover:shadow-2xl hover:shadow-teal-500/ transition-all active:scale-95"
               >
                 See Recommendations
               </button>

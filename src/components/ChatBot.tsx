@@ -89,7 +89,7 @@ export default function ChatBot() {
         <a
           key={match.index}
           href={match[2]}
-          className="text-purple-300 hover:text-purple-200 underline font-semibold transition-colors"
+          className="text-teal-300 hover:text-teal-200 underline font-semibold transition-colors"
         >
           {match[1]}
         </a>
@@ -112,7 +112,7 @@ export default function ChatBot() {
           {/* Header */}
           <div className="px-6 py-4 bg-white/10 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-teal-500 to-cyan-500 flex items-center justify-center">
                 <ChatIcon className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -141,7 +141,7 @@ export default function ChatBot() {
                 <div
                   className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm whitespace-pre-wrap ${
                     msg.role === 'user'
-                      ? 'bg-purple-600/40 border border-purple-400/30 text-white rounded-tr-none'
+                      ? 'bg-teal-600/40 border border-teal-400/30 text-white rounded-tr-none'
                       : 'bg-white/10 border border-white/20 text-white/90 rounded-tl-none'
                   }`}
                 >
@@ -170,12 +170,12 @@ export default function ChatBot() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                 placeholder="Ask MoodiFy AI..."
-                className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all pr-12"
+                className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-teal-400/50 focus:bg-white/15 transition-all pr-12"
               />
               <button
                 onClick={handleSend}
                 disabled={!input.trim() || isLoading}
-                className="absolute right-2 p-1.5 text-purple-400 hover:text-purple-300 disabled:text-white/20 transition-colors"
+                className="absolute right-2 p-1.5 text-teal-400 hover:text-teal-300 disabled:text-white/20 transition-colors"
               >
                 <SendIcon />
               </button>
@@ -190,7 +190,7 @@ export default function ChatBot() {
         className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 ${
           isOpen 
             ? 'bg-white/10 border-2 border-white/20 text-white backdrop-blur-xl' 
-            : 'bg-gradient-to-tr from-purple-600 to-pink-600 text-white border-2 border-white/20'
+            : 'bg-gradient-to-tr from-teal-600 to-cyan-600 text-white border-2 border-white/20'
         }`}
       >
         {isOpen ? <CloseIcon className="w-7 h-7" /> : <ChatIcon className="w-7 h-7" />}

@@ -150,12 +150,12 @@ export default function UploadImagePage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-y-auto overflow-x-hidden">
+    <div className="fixed inset-0 bg-gradient-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-y-auto overflow-x-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
       </div>
 
       {/* Floating glassmorphic shapes */}
@@ -185,7 +185,7 @@ export default function UploadImagePage() {
         <div className={`relative w-full max-w-4xl mb-8 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           {/* Glassmorphic frame */}
           <div
-            className={`relative backdrop-blur-2xl bg-white/10 border-4 ${isDragging ? 'border-purple-400/60' : 'border-white/20'} rounded-3xl overflow-hidden shadow-2xl aspect-video transition-all duration-300 cursor-pointer`}
+            className={`relative backdrop-blur-2xl bg-white/10 border-4 ${isDragging ? 'border-teal-500/' : 'border-white/20'} rounded-3xl overflow-hidden shadow-2xl aspect-video transition-all duration-300 cursor-pointer`}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
@@ -201,7 +201,7 @@ export default function UploadImagePage() {
               />
             ) : (
               // Upload placeholder
-              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-purple-900/50 to-pink-900/50">
+              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-teal-500/ to-cyan-500/">
                 <UploadIcon className="w-32 h-32 text-white/40 mb-6" />
                 <p className="text-2xl text-white/60 font-medium mb-2">No Image Selected</p>
                 <p className="text-lg text-white/50">Click the button below to upload a photo</p>
@@ -215,7 +215,7 @@ export default function UploadImagePage() {
           {/* Upload Button */}
           <button
             onClick={triggerFileInput}
-            className="group relative px-10 py-4 backdrop-blur-xl bg-purple-600/30 border-2 border-purple-400/40 rounded-2xl text-xl font-semibold hover:bg-purple-600/40 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/40 flex items-center gap-4"
+            className="group relative px-10 py-4 backdrop-blur-xl bg-teal-500/ border-2 border-teal-500/ rounded-2xl text-xl font-semibold hover:bg-teal-500/ transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-teal-500/ flex items-center gap-4"
           >
             <SmallUploadIcon className="w-6 h-6" />
             <span className="relative z-10">Upload Image</span>
@@ -235,7 +235,7 @@ export default function UploadImagePage() {
             <button
               onClick={handleAnalyze}
               disabled={isAnalyzing}
-              className={`px-10 py-4 backdrop-blur-xl bg-pink-600/40 border-2 border-pink-400/50 rounded-2xl text-xl font-semibold transition-all duration-300 hover:bg-pink-600/50 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-pink-500/50 disabled:opacity-50`}
+              className={`px-10 py-4 backdrop-blur-xl bg-cyan-500/ border-2 border-cyan-500/ rounded-2xl text-xl font-semibold transition-all duration-300 hover:bg-cyan-500/ hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-cyan-500/ disabled:opacity-50`}
             >
               {isAnalyzing ? "Analyzing..." : "Analyze Mood"}
             </button>
@@ -249,7 +249,7 @@ export default function UploadImagePage() {
               <div key={idx} className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-6 shadow-xl min-w-[200px]">
                 <span className="block text-white/60 text-sm uppercase tracking-widest mb-2">Detected</span>
                 <span className="text-4xl block mb-2">{EMOJIS[r.emotion] || '❔'}</span>
-                <span className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-300 to-indigo-300">
+                <span className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan- to-blue-">
                   {r.emotion}
                 </span>
                 <span className="block mt-2 text-white/50 text-sm">

@@ -96,12 +96,12 @@ export default function CameraAccessPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden">
+    <div className="fixed inset-0 bg-gradient-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
       </div>
 
       {/* Floating glassmorphic shapes */}
@@ -135,7 +135,7 @@ export default function CameraAccessPage() {
 
             {/* Camera Icon */}
             <div className="flex justify-center mb-6">
-              <div className="w-24 h-24 bg-gradient-to-br from-purple-500/30 to-pink-500/30 rounded-full flex items-center justify-center backdrop-blur-lg border border-white/20">
+              <div className="w-24 h-24 bg-gradient-to-br from-teal-500/30 to-cyan-500/30 rounded-full flex items-center justify-center backdrop-blur-lg border border-white/20">
                 <CameraIconCustom className="w-12 h-12 text-white" />
               </div>
             </div>
@@ -155,7 +155,7 @@ export default function CameraAccessPage() {
               {/* Allow Camera Access Button */}
               <button
                 onClick={handleCameraAccess}
-                className="w-full backdrop-blur-lg bg-linear-to-r from-purple-500/80 to-pink-500/80 hover:from-purple-600 hover:to-pink-600 border border-white/20 rounded-xl py-3.5 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 flex items-center justify-center gap-3 group"
+                className="w-full backdrop-blur-lg bg-linear-to-r from-teal-500/80 to-cyan-500/80 hover:from-teal-600 hover:to-cyan-600 border border-white/20 rounded-xl py-3.5 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:shadow-teal-500/30 flex items-center justify-center gap-3 group"
               >
                 <CameraIconCustom className="w-5 h-5" />
                 Detect via Camera
@@ -175,7 +175,7 @@ export default function CameraAccessPage() {
                 onClick={() => router.push('/journal')}
                 className="w-full backdrop-blur-lg bg-white/5 hover:bg-white/10 border-2 border-white/30 hover:border-white/40 rounded-xl py-3.5 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-white/10 flex items-center justify-center gap-3 group"
               >
-                <svg className="w-5 h-5 text-purple-300" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <svg className="w-5 h-5 text-teal-300" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                 </svg>
                 Write in Journal

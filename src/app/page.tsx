@@ -47,12 +47,12 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="fixed inset-0 bg-linear-to-br from-indigo-900 via-purple-900 to-pink-800 text-white overflow-hidden">
+    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-hidden">
       {/* Animated gradient background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
       </div>
 
       {/* Floating glassmorphic shapes */}
@@ -82,7 +82,7 @@ export default function HomePage() {
                   src="/logo.png"
                   alt="MoodiFy Logo"
                   fill
-                  className="object-contain drop-shadow-2xl"
+                  className="object-contain filter brightness-0 invert opacity-95 drop-shadow-[0_0_25px_rgba(45,212,191,0.5)]"
                   priority
                 />
               </div>
@@ -105,11 +105,11 @@ export default function HomePage() {
             {/* Card 1 - AI-Powered Detection */}
             <div 
               onClick={() => router.push('/camera_access')}
-              className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20 cursor-pointer"
+              className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-teal-500/20 cursor-pointer"
             >
               <div className="relative z-10">
                 <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors border border-white/30">
-                  <SparklesIcon className="w-5 h-5 text-purple-200" />
+                  <SparklesIcon className="w-5 h-5 text-teal-200" />
                 </div>
                 <h3 className="text-lg font-bold mb-2 text-white">AI-Powered Detection</h3>
                 <p className="text-sm text-white/70">Advanced emotion recognition technology</p>
@@ -117,10 +117,10 @@ export default function HomePage() {
             </div>
 
             {/* Card 2 - Personalized Content */}
-            <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-pink-500/20">
+            <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-cyan-500/20">
               <div className="relative z-10">
                 <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors border border-white/30">
-                  <HeartIcon className="w-5 h-5 text-pink-200" />
+                  <HeartIcon className="w-5 h-5 text-cyan-200" />
                 </div>
                 <h3 className="text-lg font-bold mb-2 text-white">Personalized Content</h3>
                 <p className="text-sm text-white/70">Recommendations tailored to your mood</p>
@@ -130,11 +130,11 @@ export default function HomePage() {
             {/* Card 3 - Mood Journaling */}
             <div 
               onClick={() => router.push('/journal')}
-              className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-indigo-500/20 cursor-pointer"
+              className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/20 cursor-pointer"
             >
               <div className="relative z-10">
                 <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors border border-white/30">
-                  <svg className="w-5 h-5 text-indigo-200" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-blue-200" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                   </svg>
                 </div>
@@ -144,10 +144,10 @@ export default function HomePage() {
             </div>
 
             {/* Card 4 - Privacy First */}
-            <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-indigo-500/20">
+            <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-emerald-500/20">
               <div className="relative z-10">
                 <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors border border-white/30">
-                  <ShieldIcon className="w-5 h-5 text-indigo-200" />
+                  <ShieldIcon className="w-5 h-5 text-emerald-200" />
                 </div>
                 <h3 className="text-lg font-bold mb-2 text-white">Privacy First</h3>
                 <p className="text-sm text-white/70">All processing happens locally and securely</p>
@@ -156,7 +156,7 @@ export default function HomePage() {
           </div>
 
           {/* Glassmorphic CTA Button */}
-          <button onClick={() => router.push('/loginpage')} className={`group relative px-10 py-3 backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-2xl text-lg font-semibold hover:bg-white/30 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-1000`}>
+          <button onClick={() => router.push('/loginpage')} className={`group relative px-10 py-3 backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-2xl text-lg font-semibold hover:bg-white/30 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-teal-500/30 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-1000`}>
             <span className="relative z-10">Get Started</span>
           </button>
         </div>
