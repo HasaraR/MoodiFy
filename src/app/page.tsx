@@ -100,7 +100,7 @@ export default function HomePage() {
           </p>
 
           {/* Glassmorphic feature cards */}
-          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 max-w-7xl w-full mb-6 transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 lg:gap-4 max-w-7xl w-full mb-6 transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
 
             {/* Card 1 - AI-Powered Detection */}
             <div 
@@ -151,6 +151,20 @@ export default function HomePage() {
                 </div>
                 <h3 className="text-lg font-bold mb-2 text-white">Privacy First</h3>
                 <p className="text-sm text-white/70">All processing happens locally and securely</p>
+              </div>
+            </div>
+
+            {/* Card 5 - Smart Wellness Reminders */}
+            <div
+              onClick={() => router.push('/wellness-reminders')}
+              className="group relative cursor-pointer rounded-3xl border border-white/20 bg-white/10 p-6 backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:bg-white/15 hover:shadow-2xl hover:shadow-cyan-500/20"
+            >
+              <div className="relative z-10">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl border border-white/30 bg-white/20 text-xl transition-colors group-hover:bg-white/30" aria-hidden="true">
+                  💧
+                </div>
+                <h3 className="mb-2 text-lg font-bold text-white">Wellness Reminders</h3>
+                <p className="text-sm text-white/70">Hydrate, fix your posture, and take movement breaks</p>
               </div>
             </div>
           </div>
