@@ -2,9 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
+import { fetchMoodHistory } from '@/lib/moodHistory';
 
 type ActivityPreference = 'breathing' | 'movement' | 'mindfulness' | 'quiet';
 type StressLevel = 'low' | 'moderate' | 'high';
+type CoachMoodEntry = {
+  id: string;
+  emotion: string;
+  dateLabel: string;
+  timestamp: number;
+  source: 'face' | 'journal';
+};
+type StoredMoodEntry = {
+  emotion: string;
+  timestamp: string;
+  source?: string;
+};
 
 const activityLabels: Record<ActivityPreference, string> = {
   breathing: 'Guided breathing',
@@ -14,6 +28,15 @@ const activityLabels: Record<ActivityPreference, string> = {
 };
 
 const stressLevels: StressLevel[] = ['low', 'moderate', 'high'];
+
+function isStoredMoodEntry(value: unknown): value is StoredMoodEntry {
+  return typeof value === 'object' &&
+    value !== null &&
+    'emotion' in value &&
+    typeof value.emotion === 'string' &&
+    'timestamp' in value &&
+    typeof value.timestamp === 'string';
+}
 
 function isActivityPreference(value: string): value is ActivityPreference {
   return value === 'breathing' || value === 'movement' || value === 'mindfulness' || value === 'quiet';
@@ -34,6 +57,7 @@ function getBreathingPhase(elapsedSeconds: number) {
 
 export default function StressManagementPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const [durationMinutes, setDurationMinutes] = useState(5);
   const [activityPreference, setActivityPreference] = useState<ActivityPreference>('breathing');
   const [stressLevel, setStressLevel] = useState<StressLevel>('moderate');
@@ -44,6 +68,69 @@ export default function StressManagementPage() {
   const [breakPlan, setBreakPlan] = useState('');
   const [planError, setPlanError] = useState('');
   const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
+  const [includeMoodEntries, setIncludeMoodEntries] = useState(false);
+  const [moodEntries, setMoodEntries] = useState<CoachMoodEntry[]>([]);
+  const [selectedMoodEntryIds, setSelectedMoodEntryIds] = useState<string[]>([]);
+  const [isLoadingMoodEntries, setIsLoadingMoodEntries] = useState(false);
+  const [moodEntryError, setMoodEntryError] = useState('');
+
+  useEffect(() => {
+    if (!includeMoodEntries) {
+      setMoodEntries([]);
+      setSelectedMoodEntryIds([]);
+      setMoodEntryError('');
+      return;
+    }
+
+    let isCancelled = false;
+    setIsLoadingMoodEntries(true);
+    setMoodEntryError('');
+    setSelectedMoodEntryIds([]);
+
+    const loadMoodEntries = async () => {
+      try {
+        let entries: CoachMoodEntry[];
+        if (user) {
+          const history = await fetchMoodHistory(user.uid, 30);
+          entries = history.map((entry) => ({
+            id: entry.id,
+            emotion: entry.emotion,
+            dateLabel: entry.timestamp.toLocaleDateString(),
+            timestamp: entry.timestamp.getTime(),
+            source: entry.source,
+          }));
+        } else {
+          const saved: unknown = JSON.parse(window.localStorage.getItem('mood_history_local') || '[]');
+          if (!Array.isArray(saved)) throw new Error('Saved mood history has an unexpected format.');
+          entries = saved.filter(isStoredMoodEntry).flatMap((entry, index) => {
+            const timestamp = Date.parse(entry.timestamp);
+            if (!Number.isFinite(timestamp)) return [];
+            return [{
+              id: `local-${index}-${timestamp}`,
+              emotion: entry.emotion,
+              dateLabel: new Date(timestamp).toLocaleDateString(),
+              timestamp,
+              source: entry.source === 'journal' ? 'journal' : 'face',
+            }];
+          });
+        }
+
+        if (!isCancelled) {
+          setMoodEntries(entries.sort((first, second) => second.timestamp - first.timestamp).slice(0, 10));
+        }
+      } catch (error) {
+        console.error('Unable to load mood entries for the wellness coach:', error);
+        if (!isCancelled) setMoodEntryError('Could not load your saved mood entries. You can still get suggestions without them.');
+      } finally {
+        if (!isCancelled) setIsLoadingMoodEntries(false);
+      }
+    };
+
+    void loadMoodEntries();
+    return () => {
+      isCancelled = true;
+    };
+  }, [includeMoodEntries, user]);
 
   useEffect(() => {
     if (!breathingActive) return;
@@ -81,13 +168,21 @@ export default function StressManagementPage() {
     setPlanError('');
     setBreakPlan('');
     try {
+      const selectedMoodEntries = includeMoodEntries
+        ? moodEntries.filter((entry) => selectedMoodEntryIds.includes(entry.id))
+        : [];
+      const moodContext = selectedMoodEntries.length > 0
+        ? `The user has explicitly selected these mood entries to share: ${selectedMoodEntries
+            .map((entry) => `${entry.emotion} (${entry.dateLabel}, ${entry.source === 'journal' ? 'journal' : 'mood check-in'})`)
+            .join('; ')}. Use them only as light context; do not infer a diagnosis or repeat private journal text.`
+        : 'No mood history was selected to share.';
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           messages: [{
             role: 'user',
-            content: `Create a practical ${durationMinutes}-minute stress reset. The user says their stress feels ${stressLevel} and prefers ${activityLabels[activityPreference].toLowerCase()}. Give a short, gentle plan with simple steps and no medical claims. Keep it actionable and supportive.`,
+            content: `Act as a supportive personal wellness coach. Create a practical ${durationMinutes}-minute self-care plan. The user says their stress feels ${stressLevel} and prefers ${activityLabels[activityPreference].toLowerCase()}. ${moodContext} Suggest a suitable activity, a simple relaxation or mindfulness exercise, and a gentle break. Keep it concise and actionable, avoid medical claims, and make clear the user can skip anything that does not feel right.`,
           }],
         }),
       });
@@ -180,12 +275,13 @@ export default function StressManagementPage() {
           <div className="flex flex-col gap-5">
             <section aria-labelledby="preferences-title" className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl shadow-black/10 backdrop-blur-xl sm:p-6">
               <div className="mb-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-teal-200">Personalize your pause</p>
-                <h2 id="preferences-title" className="mt-1 text-xl font-bold text-white">What would help right now?</h2>
+                <p className="text-xs font-bold uppercase tracking-wide text-teal-200">AI Personalised Wellness Coach</p>
+                <h2 id="preferences-title" className="mt-1 text-xl font-bold text-white">Build a self-care plan</h2>
+                <p className="mt-1 text-sm leading-5 text-white/65">Suggestions adapt to your preferences and any mood details you choose to share.</p>
               </div>
 
               <fieldset>
-                <legend className="mb-2 text-sm font-semibold text-slate-700">Time you have</legend>
+                <legend className="mb-2 text-sm font-semibold text-white/85">Time you have</legend>
                 <div className="grid grid-cols-3 gap-2">
                   {[2, 5, 10].map((minutes) => (
                     <button
@@ -243,18 +339,64 @@ export default function StressManagementPage() {
                 </div>
               </fieldset>
 
+              <div className="mt-4 rounded-2xl border border-white/10 bg-slate-950/20 p-3">
+                <label className="flex cursor-pointer items-start gap-3 text-sm font-semibold text-white/90">
+                  <input
+                    type="checkbox"
+                    checked={includeMoodEntries}
+                    onChange={(event) => {
+                      const include = event.currentTarget.checked;
+                      setIncludeMoodEntries(include);
+                      if (!include) setSelectedMoodEntryIds([]);
+                    }}
+                    className="mt-0.5 h-4 w-4 accent-teal-300"
+                  />
+                  <span>Choose saved mood entries to share</span>
+                </label>
+                <p className="mt-2 pl-7 text-xs leading-5 text-white/55">
+                  Off by default. Only selected mood labels and dates are sent with your request, never journal text.
+                </p>
+
+                {includeMoodEntries && (
+                  <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
+                    {isLoadingMoodEntries && <p className="text-xs text-white/65">Loading recent mood entries…</p>}
+                    {!isLoadingMoodEntries && moodEntries.length === 0 && (
+                      <p className="text-xs text-white/65">No saved mood entries were found. You can still get suggestions using your preferences.</p>
+                    )}
+                    {moodEntries.map((entry) => (
+                      <label key={entry.id} className="flex cursor-pointer items-center gap-3 rounded-xl bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10">
+                        <input
+                          type="checkbox"
+                          checked={selectedMoodEntryIds.includes(entry.id)}
+                          onChange={(event) => {
+                            const selected = event.currentTarget.checked;
+                            setSelectedMoodEntryIds((current) => selected
+                              ? [...current, entry.id]
+                              : current.filter((id) => id !== entry.id));
+                          }}
+                          className="h-4 w-4 accent-teal-300"
+                        />
+                        <span className="flex-1">{entry.emotion}</span>
+                        <span className="text-xs text-white/50">{entry.dateLabel}</span>
+                      </label>
+                    ))}
+                    {moodEntryError && <p role="alert" className="text-xs text-rose-200">{moodEntryError}</p>}
+                  </div>
+                )}
+              </div>
+
               <button
                 type="button"
                 onClick={generateBreakPlan}
                 disabled={isGeneratingPlan}
                 className="mt-5 w-full rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20 disabled:cursor-wait disabled:opacity-60"
               >
-                {isGeneratingPlan ? 'Creating your break plan…' : 'Get a personalized break plan'}
+                {isGeneratingPlan ? 'Creating your self-care plan…' : 'Get personalized self-care suggestions'}
               </button>
 
               {breakPlan && (
                 <div role="status" className="mt-4 rounded-2xl border border-teal-200/25 bg-teal-300/10 p-4">
-                  <h3 className="text-sm font-bold text-teal-100">Your suggested reset</h3>
+                  <h3 className="text-sm font-bold text-teal-100">Your personalized self-care plan</h3>
                   <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-white/80">{breakPlan}</p>
                 </div>
               )}
