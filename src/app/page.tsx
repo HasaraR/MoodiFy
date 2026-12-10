@@ -167,6 +167,20 @@ export default function HomePage() {
                 <p className="text-sm text-white/70">Hydrate, fix your posture, and take movement breaks</p>
               </div>
             </div>
+
+            {/* Card 6 - Stress Management */}
+            <div
+              onClick={() => router.push('/stress-management')}
+              className="group relative cursor-pointer rounded-3xl border border-white/20 bg-white/10 p-6 backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:bg-white/15 hover:shadow-2xl hover:shadow-emerald-500/20"
+            >
+              <div className="relative z-10">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl border border-white/30 bg-white/20 text-xl transition-colors group-hover:bg-white/30" aria-hidden="true">
+                  🌿
+                </div>
+                <h3 className="mb-2 text-lg font-bold text-white">Stress Management</h3>
+                <p className="text-sm text-white/70">Breathing, mindfulness, and personalized breaks</p>
+              </div>
+            </div>
           </div>
 
           {/* Glassmorphic CTA Button */}
