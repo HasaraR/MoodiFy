@@ -64,6 +64,11 @@ export default function StressManagementPage() {
   const [breathingActive, setBreathingActive] = useState(false);
   const [breathingRemaining, setBreathingRemaining] = useState(0);
   const [sessionCompleted, setSessionCompleted] = useState(false);
+  const [gardenGameActive, setGardenGameActive] = useState(false);
+  const [gardenGameRemaining, setGardenGameRemaining] = useState(30);
+  const [gardenScore, setGardenScore] = useState(0);
+  const [gardenFlowerPosition, setGardenFlowerPosition] = useState({ x: 50, y: 50 });
+  const [gardenGameMessage, setGardenGameMessage] = useState('Start a round and collect flowers at your own pace.');
   const [showGroundingSteps, setShowGroundingSteps] = useState(false);
   const [breakPlan, setBreakPlan] = useState('');
   const [planError, setPlanError] = useState('');
@@ -144,6 +149,18 @@ export default function StressManagementPage() {
     return () => window.clearTimeout(timer);
   }, [breathingActive, breathingRemaining]);
 
+  useEffect(() => {
+    if (!gardenGameActive) return;
+    if (gardenGameRemaining <= 0) {
+      setGardenGameActive(false);
+      setGardenGameMessage('Lovely work — your garden is blooming.');
+      return;
+    }
+
+    const timer = window.setTimeout(() => setGardenGameRemaining((remaining) => remaining - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [gardenGameActive, gardenGameRemaining]);
+
   const elapsedSeconds = durationMinutes * 60 - breathingRemaining;
   const breathingPhase = breathingActive
     ? getBreathingPhase(elapsedSeconds)
@@ -161,6 +178,24 @@ export default function StressManagementPage() {
     setBreathingActive(false);
     setBreathingRemaining(0);
     setSessionCompleted(false);
+  };
+
+  const startGardenGame = () => {
+    setGardenScore(0);
+    setGardenGameRemaining(30);
+    setGardenGameActive(true);
+    setGardenGameMessage('Take your time. Each flower is a small moment of calm.');
+    setGardenFlowerPosition({ x: 50, y: 50 });
+  };
+
+  const collectGardenFlower = () => {
+    if (!gardenGameActive) return;
+    setGardenScore((score) => score + 1);
+    setGardenGameMessage('One gentle moment at a time.');
+    setGardenFlowerPosition({
+      x: 14 + Math.random() * 72,
+      y: 18 + Math.random() * 64,
+    });
   };
 
   const generateBreakPlan = async () => {
@@ -441,6 +476,60 @@ export default function StressManagementPage() {
             </ol>
           )}
         </section>
+
+          <section aria-labelledby="garden-game-title" className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_8px_24px_rgba(27,65,56,0.07)]">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-teal-700">A little mindful play</p>
+                <h2 id="garden-game-title" className="mt-1 text-base font-bold text-slate-900">Calm Garden</h2>
+                <p className="mt-1 text-xs text-slate-600">Collect drifting flowers in a gentle 30-second reset. There is no wrong pace.</p>
+              </div>
+              <div className="flex items-center gap-3 text-xs font-semibold text-slate-600">
+                <span>Flowers <strong className="text-teal-800">{gardenScore}</strong></span>
+                <span aria-label={`${gardenGameRemaining} seconds remaining`} className="font-mono tabular-nums text-slate-800">
+                  {formatTime(gardenGameRemaining)}
+                </span>
+              </div>
+            </div>
+
+            <div
+              role="region"
+              aria-label="Calm Garden game board"
+              className="relative mt-3 h-40 overflow-hidden rounded-xl border border-emerald-100 bg-gradient-to-b from-sky-50 via-emerald-50 to-green-100"
+            >
+              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-7 bg-emerald-200/50" />
+              <div aria-hidden="true" className="absolute bottom-3 left-[12%] text-lg opacity-50">🌱</div>
+              <div aria-hidden="true" className="absolute bottom-4 right-[14%] text-xl opacity-50">🌿</div>
+              <button
+                type="button"
+                onClick={collectGardenFlower}
+                disabled={!gardenGameActive}
+                aria-label="Collect the flower"
+                className={`absolute z-10 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-3xl transition-[left,top,transform] duration-700 ease-in-out focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-300 disabled:cursor-default ${
+                  gardenGameActive ? 'cursor-pointer hover:scale-110 active:scale-95' : 'cursor-default'
+                }`}
+                style={{ left: `${gardenFlowerPosition.x}%`, top: `${gardenFlowerPosition.y}%` }}
+              >
+                🌸
+              </button>
+              {!gardenGameActive && (
+                <p className="absolute inset-x-16 top-1/2 -translate-y-1/2 text-center text-xs font-medium text-emerald-900/70">
+                  {gardenGameRemaining === 0 ? 'Your garden is blooming.' : 'A quiet moment, ready when you are.'}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-3 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
+              <p role="status" aria-live="polite" className="text-xs text-slate-600">{gardenGameMessage}</p>
+              <button
+                type="button"
+                onClick={startGardenGame}
+                className="rounded-lg bg-teal-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
+              >
+                {gardenGameActive ? 'Restart round' : gardenGameRemaining === 0 ? 'Play again' : 'Start game'}
+              </button>
+            </div>
+          </section>
 
         <p className="mt-3 text-center text-[10px] text-slate-500">
           These activities are for general wellbeing and are not a substitute for professional care.
