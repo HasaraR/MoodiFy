@@ -56,7 +56,6 @@ const LogoutIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
 
 export default function RecommendationsPage() {
   const [isVisible, setIsVisible] = useState(false);
-  const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [activeTab, setActiveTab] = useState('Music');
   const [detectedMood, setDetectedMood] = useState<string>('neutral');
   const [recommendations, setRecommendations] = useState<{ music?: Recommendation[]; books?: Recommendation[]; videos?: Recommendation[]; meditation?: Recommendation[] } | null>(null);
@@ -80,14 +79,6 @@ export default function RecommendationsPage() {
 
     const timer = setTimeout(() => {
       setIsVisible(true);
-      const elements = Array.from({ length: 6 }, (_, i) => ({
-        id: i,
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        delay: Math.random() * 5,
-        duration: 15 + Math.random() * 10
-      }));
-      setFloatingElements(elements);
     }, 100);
     return () => clearTimeout(timer);
   }, []);
@@ -156,11 +147,11 @@ export default function RecommendationsPage() {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'Music': return <MusicIcon className="w-6 h-6" />;
-      case 'Books': return <BookIcon className="w-6 h-6" />;
-      case 'Videos': return <VideoIcon className="w-6 h-6" />;
-      case 'Meditation': return <HeartIcon className="w-6 h-6" />;
-      default: return <MusicIcon className="w-6 h-6" />;
+      case 'Music': return <MusicIcon className="h-4 w-4" />;
+      case 'Books': return <BookIcon className="h-4 w-4" />;
+      case 'Videos': return <VideoIcon className="h-4 w-4" />;
+      case 'Meditation': return <HeartIcon className="h-4 w-4" />;
+      default: return <MusicIcon className="h-4 w-4" />;
     }
   };
 
@@ -169,111 +160,130 @@ export default function RecommendationsPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-hidden" suppressHydrationWarning>
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
-      </div>
+    <main className="relative min-h-screen overflow-x-hidden bg-[#f3f8f6] text-slate-800" suppressHydrationWarning>
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,180,146,0.12),transparent_42%),linear-gradient(135deg,#f3f8f6,#edf5f2)]" />
 
-      <div suppressHydrationWarning>
-        {floatingElements.map((el) => (
-          <div key={el.id} className="absolute w-32 h-32 rounded-full backdrop-blur-xl bg-white/5 border border-white/10" style={{ left: el.left, top: el.top, animation: `float ${el.duration}s ease-in-out infinite`, animationDelay: `${el.delay}s` }} />
-        ))}
-      </div>
-
-      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden pt-8 pb-10">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className={`flex items-center justify-between mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`} suppressHydrationWarning>
-            <div className="flex items-center gap-4">
-              <h1 className="text-4xl font-bold">MoodiFy</h1>
-              <div className="backdrop-blur-lg bg-white/20 border-2 border-white/30 rounded-full px-5 py-2 flex items-center gap-2">
-                <span className="text-2xl">{getMoodEmoji(detectedMood)}</span>
-                <span className="font-semibold capitalize">{detectedMood}</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <button onClick={() => window.location.href = '/camera_access'} className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2">
-                <RefreshIcon className="w-5 h-5" />
-                Detect again
-              </button>
-              <button onClick={() => window.location.href = '/loginpage'} className="backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2">
-                <LogoutIcon className="w-5 h-5" />
-                LogOut
-              </button>
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 py-5 sm:px-6">
+        <header className={`mb-5 flex flex-wrap items-center justify-between gap-3 transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}`} suppressHydrationWarning>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">MoodiFy</h1>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white px-3 py-1.5 text-xs font-semibold capitalize text-slate-700 shadow-sm">
+              <span className="text-base">{getMoodEmoji(detectedMood)}</span>
+              <span>{detectedMood}</span>
             </div>
           </div>
-
-          <p className={`text-xl text-white/80 mb-8 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`} suppressHydrationWarning>
-            Here are personalized recommendations based on your current mood
-          </p>
-
-          <div className={`flex gap-4 mb-8 transition-all duration-1000 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            <button onClick={() => setActiveTab('Music')} className={`backdrop-blur-lg ${activeTab === 'Music' ? 'bg-teal-500/' : 'bg-white/10'} hover:bg-teal-500/ border-2 border-teal-500/ rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><MusicIcon className="w-5 h-5" />Music</button>
-            <button onClick={() => setActiveTab('Books')} className={`backdrop-blur-lg ${activeTab === 'Books' ? 'bg-teal-500/' : 'bg-white/10'} hover:bg-teal-500/ border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><BookIcon className="w-5 h-5" />Books</button>
-            <button onClick={() => setActiveTab('Videos')} className={`backdrop-blur-lg ${activeTab === 'Videos' ? 'bg-teal-500/' : 'bg-white/10'} hover:bg-teal-500/ border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><VideoIcon className="w-5 h-5" />Videos</button>
-            <button onClick={() => setActiveTab('Meditation')} className={`backdrop-blur-lg ${activeTab === 'Meditation' ? 'bg-teal-500/' : 'bg-white/10'} hover:bg-teal-500/ border-2 border-white/30 rounded-2xl px-6 py-3 font-semibold transition-all duration-300 flex items-center gap-2`}><HeartIcon className="w-5 h-5" />Meditation</button>
+          <div className="flex items-center gap-2">
+            <button onClick={() => window.location.href = '/camera_access'} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50">
+              <RefreshIcon className="h-4 w-4" />
+              Detect again
+            </button>
+            <button onClick={() => window.location.href = '/loginpage'} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50">
+              <LogoutIcon className="h-4 w-4" />
+              Log out
+            </button>
           </div>
+        </header>
 
-          {isLoading && <div className={`text-center py-12 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100' : 'opacity-0'}`}><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto"></div><p className="text-white/70 mt-4">Loading recommendations...</p></div>}
-
-          {error && <div className={`text-center py-12 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100' : 'opacity-0'}`}><p className="text-red-300">Error: {error}</p><p className="text-white/70 mt-2">Please check your API keys in .env.local</p></div>}
-
-          {!isLoading && !error && (
-            <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-              {getRecommendations().length > 0 ? (
-                getRecommendations().map((item) => (
-                  <div key={item.id} className="group backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 hover:bg-white/15 transition-all duration-300 flex flex-col relative overflow-hidden">
-                    {/* Mood Badge */}
-                    <div className="absolute top-4 right-4 z-20 backdrop-blur-md bg-white/10 border border-white/20 rounded-full w-10 h-10 flex items-center justify-center text-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
-                      {getMoodEmoji(detectedMood)}
-                    </div>
-
-                    {(item.thumbnail || item.albumArt) && (
-                      <div className="mb-4 rounded-2xl overflow-hidden h-48 bg-black/20 relative group-hover:shadow-2xl transition-all duration-500">
-                        <Image src={item.thumbnail || item.albumArt || ''} alt={item.title} fill className="object-cover group-hover:scale-110 transition-transform duration-700" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                      </div>
-                    )}
-                    
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="p-2 rounded-lg bg-white/10 text-teal-">
-                        {getIcon(activeTab)}
-                      </div>
-                      <h3 className="text-sm font-bold tracking-widest uppercase text-white/50">{activeTab}</h3>
-                    </div>
-
-                    <h4 className="text-2xl font-bold mb-2 line-clamp-2 group-hover:text-teal- transition-colors duration-300">{item.title}</h4>
-                    {(item.artist || item.author || item.channel) && <p className="text-white/60 mb-2 text-sm font-medium">{item.artist || item.author || item.channel}</p>}
-                    {item.description && <p className="text-white/40 mb-6 text-sm line-clamp-2 leading-relaxed italic">&quot;{item.description}&quot;</p>}
-                    
-                    <div className="flex gap-3 mt-auto">
-                      <button 
-                        onClick={() => handleOpenContent(item)} 
-                        className="flex-1 backdrop-blur-lg bg-teal-500/ hover:bg-teal-500/ border-2 border-teal-500/ rounded-xl py-3.5 font-bold transition-all duration-300 shadow-lg shadow-teal-500/ active:scale-95"
-                      >
-                        {activeTab === 'Music' ? 'Play Now' : activeTab === 'Books' ? 'Read Sample' : 'Watch Now'}
-                      </button>
-                      <button 
-                        onClick={() => handleRate(item.title)} 
-                        className="backdrop-blur-lg bg-white/5 hover:bg-white/15 border-2 border-white/20 rounded-xl px-6 py-3.5 font-semibold transition-all duration-300 active:scale-95"
-                      >
-                        Rate
-                      </button>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="col-span-full text-center py-24 backdrop-blur-xl bg-white/5 border-2 border-dashed border-white/10 rounded-3xl">
-                  <span className="text-6xl mb-4 block">🔍</span>
-                  <p className="text-white/70 text-xl">No recommendations found for your &quot;{detectedMood}&quot; mood.</p>
-                  <button onClick={() => window.location.reload()} className="mt-6 text-teal- hover:text-teal- font-bold underline">Try refreshing?</button>
-                </div>
-              )}
-            </div>
-          )}
+        <div className="mb-4">
+          <h2 className="text-lg font-bold text-slate-900">Recommendations for your mood</h2>
+          <p className="mt-1 text-xs text-slate-600">Explore music, books, videos, and meditation selected for how you feel.</p>
         </div>
+
+        <nav aria-label="Recommendation categories" className="mb-4 flex flex-wrap gap-2">
+          {([
+            { name: 'Music', icon: <MusicIcon className="h-4 w-4" /> },
+            { name: 'Books', icon: <BookIcon className="h-4 w-4" /> },
+            { name: 'Videos', icon: <VideoIcon className="h-4 w-4" /> },
+            { name: 'Meditation', icon: <HeartIcon className="h-4 w-4" /> },
+          ]).map(({ name, icon }) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => setActiveTab(name)}
+              aria-pressed={activeTab === name}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                activeTab === name
+                  ? 'border-teal-700 bg-teal-700 text-white shadow-sm'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:bg-teal-50'
+              }`}
+            >
+              {icon}
+              {name}
+            </button>
+          ))}
+        </nav>
+
+        {isLoading && (
+          <div className={`rounded-xl border border-slate-200 bg-white py-8 text-center shadow-sm transition-opacity ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
+            <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-teal-100 border-t-teal-700" />
+            <p className="mt-2 text-xs text-slate-600">Loading recommendations...</p>
+          </div>
+        )}
+
+        {error && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-center">
+            <p className="text-sm font-semibold text-rose-800">Could not load recommendations</p>
+            <p className="mt-1 text-xs text-rose-700">{error}</p>
+          </div>
+        )}
+
+        {!isLoading && !error && (
+          <div className={`grid grid-cols-1 gap-3 transition-all duration-700 sm:grid-cols-2 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+            {getRecommendations().length > 0 ? (
+              getRecommendations().map((item) => (
+                <article key={item.id} className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_8px_24px_rgba(27,65,56,0.07)] transition hover:border-teal-200 hover:shadow-md">
+                  {(item.thumbnail || item.albumArt) && (
+                    <div className="relative mb-3 h-36 overflow-hidden rounded-lg bg-slate-100">
+                      <Image src={item.thumbnail || item.albumArt || ''} alt={item.title} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                    </div>
+                  )}
+
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-teal-800">
+                      {getIcon(activeTab)}
+                      <span className="text-[10px] font-bold uppercase tracking-wider">{activeTab}</span>
+                    </div>
+                    <span className="rounded-full bg-teal-50 px-2 py-1 text-sm" aria-label={`For ${detectedMood} mood`}>
+                      {getMoodEmoji(detectedMood)}
+                    </span>
+                  </div>
+
+                  <h3 className="line-clamp-2 text-base font-bold text-slate-900">{item.title}</h3>
+                  {(item.artist || item.author || item.channel) && (
+                    <p className="mt-1 text-xs font-medium text-slate-600">{item.artist || item.author || item.channel}</p>
+                  )}
+                  {item.description && (
+                    <p className="mt-2 line-clamp-2 text-xs leading-4 text-slate-500">{item.description}</p>
+                  )}
+
+                  <div className="mt-3 flex gap-2">
+                    <button
+                      onClick={() => handleOpenContent(item)}
+                      className="min-h-9 flex-1 rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100"
+                    >
+                      {activeTab === 'Music' ? 'Play now' : activeTab === 'Books' ? 'Read sample' : 'Watch now'}
+                    </button>
+                    <button
+                      onClick={() => handleRate(item.title)}
+                      className="min-h-9 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-teal-100"
+                    >
+                      Rate
+                    </button>
+                  </div>
+                </article>
+              ))
+            ) : (
+              <div className="col-span-full rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center">
+                <span className="mb-2 block text-3xl" aria-hidden="true">🔍</span>
+                <p className="text-sm font-semibold text-slate-800">No recommendations found for your {detectedMood} mood.</p>
+                <button onClick={() => window.location.reload()} className="mt-2 text-xs font-bold text-teal-800 underline hover:text-teal-900">
+                  Try refreshing
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+    </main>
   );
 }
