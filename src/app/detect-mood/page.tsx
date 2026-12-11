@@ -36,6 +36,7 @@ export default function DetectmoodPage() {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [isDetecting, setIsDetecting] = useState(false);
+  const [cameraError, setCameraError] = useState('');
   const [results, setResults] = useState<MoodResult[]>([]);
   
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -108,17 +109,37 @@ export default function DetectmoodPage() {
   }, [isCameraActive, isDetecting]);
 
   const startCamera = async () => {
-    setIsCameraActive(true);
+    setCameraError('');
     try {
-      const mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+      let mediaStream: MediaStream;
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+      } catch (error) {
+        const errorName = error instanceof Error ? error.name : '';
+        if (!['NotFoundError', 'DevicesNotFoundError', 'OverconstrainedError', 'NotReadableError', 'TrackStartError'].includes(errorName)) {
+          throw error;
+        }
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      }
+
       setStream(mediaStream);
+      setIsCameraActive(true);
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
       }
-    } catch (err) {
-      console.error("Error accessing camera:", err);
+    } catch (error) {
+      console.error('Error accessing camera:', error);
       setIsCameraActive(false);
-      alert('Unable to access camera.');
+      const errorName = error instanceof Error ? error.name : '';
+      if (errorName === 'NotReadableError' || errorName === 'TrackStartError') {
+        setCameraError('The camera is busy or unavailable. Close apps or tabs using it, then retry—or upload a photo instead.');
+      } else if (errorName === 'NotAllowedError' || errorName === 'PermissionDeniedError') {
+        setCameraError('Camera access was denied. Allow camera access in your browser settings, or upload a photo instead.');
+      } else if (errorName === 'NotFoundError' || errorName === 'DevicesNotFoundError') {
+        setCameraError('No camera was found. Connect a camera or upload a photo instead.');
+      } else {
+        setCameraError('Unable to access the camera. Retry or upload a photo instead.');
+      }
     }
   };
 
@@ -170,12 +191,26 @@ export default function DetectmoodPage() {
                 <CameraIcon className="h-7 w-7" />
               </div>
               <p className="text-xs text-slate-500">Your camera preview will appear here</p>
+              {cameraError && (
+                <p role="alert" className="max-w-md rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-800">
+                  {cameraError}
+                </p>
+              )}
               <button
                 onClick={startCamera}
                 className="rounded-lg bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100"
               >
-                Start camera
+                {cameraError ? 'Try camera again' : 'Start camera'}
               </button>
+              {cameraError && (
+                <button
+                  type="button"
+                  onClick={() => window.location.href = '/detect-mood2'}
+                  className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                >
+                  Upload a photo instead
+                </button>
+              )}
             </div>
           )}
         </div>

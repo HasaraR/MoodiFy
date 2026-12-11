@@ -26,183 +26,127 @@ const ShieldIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
 export default function HomePage() {
   const router = useRouter();
   const [isVisible, setIsVisible] = useState(false);
-  const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsVisible(true);
-
-      // Generate floating glassmorphic elements
-      const elements = Array.from({ length: 8 }, (_, i) => ({
-        id: i,
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        delay: Math.random() * 5,
-        duration: 15 + Math.random() * 10
-      }));
-      setFloatingElements(elements);
     }, 100);
 
     return () => clearTimeout(timer);
   }, []);
 
   return (
-    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-hidden">
-      {/* Animated gradient background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
-      </div>
-
-      {/* Floating glassmorphic shapes */}
-      {floatingElements.map((el) => (
-        <div
-          key={el.id}
-          className="absolute w-32 h-32 rounded-full backdrop-blur-xl bg-white/5 border border-white/10"
-          style={{
-            left: el.left,
-            top: el.top,
-            animation: `float ${el.duration}s ease-in-out infinite`,
-            animationDelay: `${el.delay}s`
-          }}
-        />
-      ))}
+    <main className="relative min-h-screen overflow-x-hidden bg-[#f3f8f6] px-4 pb-4 pt-1 text-slate-800 sm:px-6 sm:pb-5 sm:pt-1">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,180,146,0.12),transparent_42%),linear-gradient(135deg,#f3f8f6,#edf5f2)]" />
 
       {/* Main content wrapper with scaling and scroll support */}
-      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden pt-0 pb-20">
-        <div className="flex flex-col items-center justify-start gap-2 px-4">
+      <div className="relative z-10 mx-auto w-full max-w-5xl">
+        <div className="flex flex-col items-center px-2">
 
           {/* Logo with glassmorphic background */}
-          <div className={`relative -mt-8 -mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
-            <div className="relative">
-              {/* Logo */}
-              <div className="relative z-10 w-96 h-96 flex items-center justify-center transition-all duration-500">
-                <Image
-                  src="/logo.png"
-                  alt="MoodiFy Logo"
-                  fill
-                  className="object-contain filter brightness-0 invert opacity-95 drop-shadow-[0_0_25px_rgba(45,212,191,0.5)]"
-                  priority
-                />
-              </div>
-            </div>
+          <div className={`relative -mb-8 -mt-4 h-[307px] w-[307px] transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}`}>
+            <Image
+              src="/logo.png"
+              alt="MoodiFy Logo"
+              fill
+              sizes="307px"
+              className="object-contain"
+              priority
+            />
           </div>
 
           {/* Main heading */}
-          <h1 className={`text-3xl md:text-4xl lg:text-5xl font-bold text-center mb-2 max-w-4xl transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            Feel Better with Smart Recommendations
+          <h1 className={`mb-2 max-w-4xl text-center text-2xl font-bold tracking-tight text-slate-900 transition-all duration-700 delay-100 sm:text-3xl ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+            Feel better with smart recommendations
           </h1>
 
           {/* Subtitle */}
-          <p className={`text-base md:text-lg text-white/70 text-center max-w-3xl mb-4 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            Our AI-powered mood detection helps you discover personalized music, books, videos, and wellness content based on how you feel right now
+          <p className={`mb-4 max-w-2xl text-center text-xs leading-5 text-slate-600 transition-all duration-700 delay-150 sm:text-sm ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+            Discover music, books, videos, and wellness ideas tailored to how you feel.
           </p>
 
-          {/* Glassmorphic feature cards */}
-          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 lg:gap-4 max-w-7xl w-full mb-6 transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <div className={`mb-4 grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 transition-all duration-700 delay-200 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
 
             {/* Card 1 - AI-Powered Detection */}
-            <div 
+            <button
+              type="button"
               onClick={() => router.push('/camera_access')}
-              className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-teal-500/20 cursor-pointer"
+              className="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-teal-100"
             >
-              <div className="relative z-10">
-                <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors border border-white/30">
-                  <SparklesIcon className="w-5 h-5 text-teal-200" />
+                <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                  <SparklesIcon className="h-4 w-4" />
                 </div>
-                <h3 className="text-lg font-bold mb-2 text-white">AI-Powered Detection</h3>
-                <p className="text-sm text-white/70">Advanced emotion recognition technology</p>
-              </div>
-            </div>
+                <span className="block text-sm font-bold text-slate-900">AI-powered detection</span>
+                <span className="mt-1 block text-xs leading-4 text-slate-600">Recognize your mood from a quick check-in.</span>
+            </button>
 
             {/* Card 2 - Personalized Content */}
-            <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-cyan-500/20">
-              <div className="relative z-10">
-                <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors border border-white/30">
-                  <HeartIcon className="w-5 h-5 text-cyan-200" />
+            <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
+                  <HeartIcon className="h-4 w-4" />
                 </div>
-                <h3 className="text-lg font-bold mb-2 text-white">Personalized Content</h3>
-                <p className="text-sm text-white/70">Recommendations tailored to your mood</p>
-              </div>
-            </div>
+                <h2 className="text-sm font-bold text-slate-900">Personalized content</h2>
+                <p className="mt-1 text-xs leading-4 text-slate-600">Recommendations tailored to your mood.</p>
+            </article>
 
             {/* Card 3 - Mood Journaling */}
-            <div 
+            <button
+              type="button"
               onClick={() => router.push('/journal')}
-              className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/20 cursor-pointer"
+              className="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-teal-100"
             >
-              <div className="relative z-10">
-                <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors border border-white/30">
-                  <svg className="w-5 h-5 text-blue-200" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                   </svg>
                 </div>
-                <h3 className="text-lg font-bold mb-2 text-white">Mood Journaling</h3>
-                <p className="text-sm text-white/70">Express yourself and let AI analyze your thoughts</p>
-              </div>
-            </div>
+                <span className="block text-sm font-bold text-slate-900">Mood journaling</span>
+                <span className="mt-1 block text-xs leading-4 text-slate-600">Express yourself and reflect with AI insights.</span>
+            </button>
 
             {/* Card 4 - Privacy First */}
-            <div className="group relative backdrop-blur-xl bg-white/10 rounded-3xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-emerald-500/20">
-              <div className="relative z-10">
-                <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors border border-white/30">
-                  <ShieldIcon className="w-5 h-5 text-emerald-200" />
+            <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                  <ShieldIcon className="h-4 w-4" />
                 </div>
-                <h3 className="text-lg font-bold mb-2 text-white">Privacy First</h3>
-                <p className="text-sm text-white/70">All processing happens locally and securely</p>
-              </div>
-            </div>
+                <h2 className="text-sm font-bold text-slate-900">Privacy first</h2>
+                <p className="mt-1 text-xs leading-4 text-slate-600">Your wellness experience is designed with care.</p>
+            </article>
 
             {/* Card 5 - Smart Wellness Reminders */}
-            <div
+            <button
+              type="button"
               onClick={() => router.push('/wellness-reminders')}
-              className="group relative cursor-pointer rounded-3xl border border-white/20 bg-white/10 p-6 backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:bg-white/15 hover:shadow-2xl hover:shadow-cyan-500/20"
+              className="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-teal-100"
             >
-              <div className="relative z-10">
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl border border-white/30 bg-white/20 text-xl transition-colors group-hover:bg-white/30" aria-hidden="true">
-                  💧
-                </div>
-                <h3 className="mb-2 text-lg font-bold text-white">Wellness Reminders</h3>
-                <p className="text-sm text-white/70">Hydrate, fix your posture, and take movement breaks</p>
-              </div>
-            </div>
+              <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-50 text-lg" aria-hidden="true">💧</span>
+              <span className="block text-sm font-bold text-slate-900">Wellness reminders</span>
+              <span className="mt-1 block text-xs leading-4 text-slate-600">Hydrate, reset posture, and move throughout the day.</span>
+            </button>
 
             {/* Card 6 - Stress Management */}
-            <div
+            <button
+              type="button"
               onClick={() => router.push('/stress-management')}
-              className="group relative cursor-pointer rounded-3xl border border-white/20 bg-white/10 p-6 backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:bg-white/15 hover:shadow-2xl hover:shadow-emerald-500/20"
+              className="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-teal-100"
             >
-              <div className="relative z-10">
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl border border-white/30 bg-white/20 text-xl transition-colors group-hover:bg-white/30" aria-hidden="true">
-                  🌿
-                </div>
-                <h3 className="mb-2 text-lg font-bold text-white">Stress Management</h3>
-                <p className="text-sm text-white/70">Breathing, mindfulness, and personalized breaks</p>
-              </div>
-            </div>
+              <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-lg" aria-hidden="true">🌿</span>
+              <span className="block text-sm font-bold text-slate-900">Stress management</span>
+              <span className="mt-1 block text-xs leading-4 text-slate-600">Breathing, mindfulness, and personalized breaks.</span>
+            </button>
           </div>
 
           {/* Glassmorphic CTA Button */}
-          <button onClick={() => router.push('/loginpage')} className={`group relative px-10 py-3 backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-2xl text-lg font-semibold hover:bg-white/30 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-teal-500/30 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-1000`}>
-            <span className="relative z-10">Get Started</span>
+          <button
+            type="button"
+            onClick={() => router.push('/loginpage')}
+            className={`min-h-10 rounded-lg bg-teal-700 px-6 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
+          >
+            Get Started
           </button>
         </div>
       </div>
 
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% {
-            transform: translateY(0px) rotate(0deg);
-          }
-          33% {
-            transform: translateY(-30px) rotate(5deg);
-          }
-          66% {
-            transform: translateY(20px) rotate(-5deg);
-          }
-        }
-      `}</style>
-    </div>
+    </main>
   );
 }

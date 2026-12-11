@@ -28,40 +28,8 @@ const UploadIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
 export default function CameraAccessPage() {
   const router = useRouter();
 
-  const handleCameraAccess = async () => {
-    try {
-      // First attempt: Try with preferred facingMode
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
-      console.log('Camera access granted', stream);
-      stream.getTracks().forEach(track => track.stop());
-      router.push('/detect-mood');
-    } catch (err: unknown) {
-      const error = err instanceof Error ? err : new Error(String(err));
-      
-      // Fallback: Try with generic video true if "user" camera isn't found
-      if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-          console.log('Camera access granted (fallback)', stream);
-          stream.getTracks().forEach(track => track.stop());
-          router.push('/detect-mood');
-          return;
-        } catch (fallbackErr) {
-          console.error('Fallback camera access failed', fallbackErr);
-        }
-      }
-
-      console.error('Camera access error', error);
-      if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
-        alert('Could not start video source. This usually happens because your camera is already being used by another application (like Zoom, Teams, or another browser tab). Please close those apps and try again.');
-      } else if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
-        alert('Camera access was denied. Please allow camera access in your browser settings to continue.');
-      } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
-        alert('No camera detected. Please ensure your camera is connected and recognized by your system.');
-      } else {
-        alert('An error occurred while accessing the camera. Please ensure your camera is connected and try again.');
-      }
-    }
+  const handleCameraAccess = () => {
+    router.push('/detect-mood');
   };
 
   const handleImageUpload = () => {

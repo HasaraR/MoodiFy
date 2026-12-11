@@ -23,7 +23,7 @@ type LoginFormData = z.infer<typeof loginSchema> & { confirmPassword?: string; n
 
 // Google Icon SVG
 const GoogleIcon = () => (
-  <svg className="w-6 h-6" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <svg className="h-4 w-4" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
     <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
     <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
@@ -41,7 +41,6 @@ export default function LoginPage() {
   const [isVisible, setIsVisible] = useState(false);
   const [errors, setErrors] = useState<Partial<LoginFormData>>({});
   const [authError, setAuthError] = useState<string | null>(null);
-  const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
 
   const router = useRouter();
 
@@ -51,16 +50,6 @@ export default function LoginPage() {
     // Small delay to ensure animation triggers after mount
     const timer = setTimeout(() => {
       setIsVisible(true);
-
-      // Generate floating glassmorphic elements
-      const elements = Array.from({ length: 6 }, (_, i) => ({
-        id: i,
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        delay: Math.random() * 5,
-        duration: 15 + Math.random() * 10
-      }));
-      setFloatingElements(elements);
     }, 100);
 
     return () => clearTimeout(timer);
@@ -160,185 +149,134 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-hidden">
-      {/* Animated gradient background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
-      </div>
+    <main className="relative flex min-h-screen items-center justify-center overflow-y-auto bg-[#f3f8f6] px-4 py-3 text-slate-800">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,180,146,0.12),transparent_42%),linear-gradient(135deg,#f3f8f6,#edf5f2)]" />
 
-      {/* Floating glassmorphic shapes */}
-      {floatingElements.map((el) => (
-        <div
-          key={el.id}
-          className="absolute w-32 h-32 rounded-full backdrop-blur-xl bg-white/5 border border-white/10"
-          style={{
-            left: el.left,
-            top: el.top,
-            animation: `float ${el.duration}s ease-in-out infinite`,
-            animationDelay: `${el.delay}s`
-          }}
-        />
-      ))}
-
-      {/* Login Container with scaling and scroll support */}
-      <div className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden flex items-center justify-center py-8">
-        <div className={`w-full max-w-md transition-all duration-1000 scale-90 origin-center ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          {/* Logo with glassmorphic background */}
-          <div className="flex justify-center mb-1">
-            <div className="relative">
-              <Image
-                src="/logo.png"
-                alt="MoodiFy Logo"
-                width={256}
-                height={256}
-                className="relative z-10 w-48 h-48 md:w-64 md:h-64 object-contain filter brightness-0 invert opacity-95 drop-shadow-[0_0_25px_rgba(45,212,191,0.5)]"
-                priority
-              />
-            </div>
-          </div>
-
-          {/* Header */}
-          <div className="text-center mb-4">
-            <h1 className="text-2xl md:text-3xl font-bold mb-2">Welcome to MoodiFy</h1>
-            <p className="text-sm text-white/70">Sign in to continue your wellness journey</p>
-          </div>
-
-          {/* Login Form Container - Glassmorphism */}
-          <div className="relative backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-2xl p-5 md:p-8 shadow-2xl">
-            <div className="space-y-3">
-              {authError && (
-                <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-3 text-red-200 text-sm text-center">
-                  {authError}
-                </div>
-              )}
-              {/* Name Field (Sign Up only) */}
-              <div className={`transition-all duration-300 overflow-hidden ${isSignUp ? 'max-h-24 opacity-100 mb-0' : 'max-h-0 opacity-0 mb-0'}`}>
-                <label htmlFor="name" className="block text-sm font-medium mb-1 text-white">
-                  Full Name
-                </label>
-                <input
-                  id="name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  onKeyDown={handleSubmit}
-                  className={`w-full px-3 py-2 backdrop-blur-xl bg-white/10 border-2 ${errors.name ? 'border-red-500/50' : 'border-white/20'} rounded-lg text-white text-sm placeholder-white/50 focus:outline-none focus:border-white/40 focus:bg-white/15 transition-all`}
-                  placeholder="Enter your name"
-                  disabled={!isSignUp}
-                />
-                {errors.name && <p className="text-red-300 text-sm mt-1">{errors.name}</p>}
-              </div>
-
-              {/* Email Field */}
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium mb-1 text-white">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onKeyDown={handleSubmit}
-                  className={`w-full px-3 py-2 backdrop-blur-xl bg-white/10 border-2 ${errors.email ? 'border-red-500/50' : 'border-white/20'} rounded-lg text-white text-sm placeholder-white/50 focus:outline-none focus:border-white/40 focus:bg-white/15 transition-all`}
-                  placeholder="Enter your email"
-                />
-                {errors.email && <p className="text-red-300 text-sm mt-1">{errors.email}</p>}
-              </div>
-
-              {/* Password Field */}
-              <div>
-                <label htmlFor="password" className="block text-sm font-medium mb-1 text-white">
-                  Password
-                </label>
-                <input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  onKeyDown={handleSubmit}
-                  className={`w-full px-3 py-2 backdrop-blur-xl bg-white/10 border-2 ${errors.password ? 'border-red-500/50' : 'border-white/20'} rounded-lg text-white text-sm placeholder-white/50 focus:outline-none focus:border-white/40 focus:bg-white/15 transition-all`}
-                  placeholder="Enter your password"
-                />
-                {errors.password && <p className="text-red-300 text-sm mt-1">{errors.password}</p>}
-              </div>
-
-              {/* Confirm Password Field (Sign Up only) */}
-              <div className={`transition-all duration-300 overflow-hidden ${isSignUp ? 'max-h-32 opacity-100' : 'max-h-0 opacity-0'}`}>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium mb-1 text-white">
-                  Confirm Password
-                </label>
-                <input
-                  id="confirmPassword"
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  onKeyDown={handleSubmit}
-                  className={`w-full px-3 py-2 backdrop-blur-xl bg-white/10 border-2 ${errors.confirmPassword ? 'border-red-500/50' : 'border-white/20'} rounded-lg text-white text-sm placeholder-white/50 focus:outline-none focus:border-white/40 focus:bg-white/15 transition-all`}
-                  placeholder="Confirm your password"
-                  disabled={!isSignUp}
-                />
-                {errors.confirmPassword && <p className="text-red-300 text-sm mt-1">{errors.confirmPassword}</p>}
-              </div>
-
-              {/* Login Button */}
-              <button
-                onClick={handleLogin}
-                disabled={isLoading}
-                className="w-full py-2.5 mt-4 backdrop-blur-xl bg-white/20 hover:bg-white/30 border-2 border-white/30 rounded-lg text-base font-semibold transition-all duration-300 hover:transform hover:scale-[1.02] hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? 'Processing...' : (isSignUp ? 'Sign Up' : 'Login')}
-              </button>
-
-              {/* Divider */}
-              <div className="flex items-center gap-4 my-4">
-                <div className="flex-1 h-px bg-white/20"></div>
-                <span className="text-white/70 text-sm">Or continue with</span>
-                <div className="flex-1 h-px bg-white/20"></div>
-              </div>
-
-              {/* Google Sign In */}
-              <button
-                onClick={handleGoogleLogin}
-                className="w-full py-2.5 backdrop-blur-xl bg-white/10 border-2 border-white/30 hover:bg-white/20 rounded-lg text-sm font-semibold transition-all duration-300 hover:transform hover:scale-[1.02] hover:shadow-xl flex items-center justify-center gap-3"
-              >
-                <GoogleIcon />
-                {isSignUp ? 'Sign up with Google' : 'Sign in with Google'}
-              </button>
-            </div>
-
-            {/* Toggle Sign Up / Login */}
-            <div className="mt-6 text-center">
-              <button
-                onClick={() => {
-                  setIsSignUp(!isSignUp);
-                  setErrors({});
-                  setAuthError(null);
-                }}
-                className="text-white/80 hover:text-white underline transition-colors text-sm"
-              >
-                {isSignUp ? "Already have an account? Login" : "Don't have an account? Sign Up"}
-              </button>
-            </div>
-          </div>
+      <div className={`relative z-10 w-full max-w-[360px] transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+        <div className="mb-1 flex justify-center">
+          <Image
+            src="/logo.png"
+            alt="MoodiFy Logo"
+            width={128}
+            height={128}
+            className="h-[106px] w-[106px] object-contain"
+            priority
+          />
         </div>
-      </div>
 
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% {
-            transform: translateY(0px) rotate(0deg);
-          }
-          33% {
-            transform: translateY(-30px) rotate(5deg);
-          }
-          66% {
-            transform: translateY(20px) rotate(-5deg);
-          }
-        }
-      `}</style>
-    </div>
+        <header className="mb-2 text-center">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Welcome to MoodiFy</h1>
+          <p className="mt-1 text-xs text-slate-600">Sign in to continue your wellness journey</p>
+        </header>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_16px_44px_rgba(27,65,56,0.12)]">
+          <div className="space-y-3">
+            {authError && (
+              <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-center text-xs text-rose-800">
+                {authError}
+              </div>
+            )}
+
+            <div className={`overflow-hidden transition-all duration-300 ${isSignUp ? 'mb-0 max-h-24 opacity-100' : 'mb-0 max-h-0 opacity-0'}`}>
+              <label htmlFor="name" className="mb-1 block text-xs font-semibold text-slate-700">
+                Full Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={handleSubmit}
+                className={`w-full rounded-lg border ${errors.name ? 'border-rose-400' : 'border-slate-200'} bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-50`}
+                placeholder="Enter your name"
+                disabled={!isSignUp}
+              />
+              {errors.name && <p className="mt-1 text-xs text-rose-700">{errors.name}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="email" className="mb-1 block text-xs font-semibold text-slate-700">Email</label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={handleSubmit}
+                className={`w-full rounded-lg border ${errors.email ? 'border-rose-400' : 'border-slate-200'} bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-50`}
+                placeholder="Enter your email"
+              />
+              {errors.email && <p className="mt-1 text-xs text-rose-700">{errors.email}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="password" className="mb-1 block text-xs font-semibold text-slate-700">Password</label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={handleSubmit}
+                className={`w-full rounded-lg border ${errors.password ? 'border-rose-400' : 'border-slate-200'} bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-50`}
+                placeholder="Enter your password"
+              />
+              {errors.password && <p className="mt-1 text-xs text-rose-700">{errors.password}</p>}
+            </div>
+
+            <div className={`overflow-hidden transition-all duration-300 ${isSignUp ? 'max-h-32 opacity-100' : 'max-h-0 opacity-0'}`}>
+              <label htmlFor="confirmPassword" className="mb-1 block text-xs font-semibold text-slate-700">Confirm Password</label>
+              <input
+                id="confirmPassword"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                onKeyDown={handleSubmit}
+                className={`w-full rounded-lg border ${errors.confirmPassword ? 'border-rose-400' : 'border-slate-200'} bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-50`}
+                placeholder="Confirm your password"
+                disabled={!isSignUp}
+              />
+              {errors.confirmPassword && <p className="mt-1 text-xs text-rose-700">{errors.confirmPassword}</p>}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleLogin}
+              disabled={isLoading}
+              className="mt-1 min-h-10 w-full rounded-lg bg-teal-700 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isLoading ? 'Processing...' : (isSignUp ? 'Sign Up' : 'Login')}
+            </button>
+
+            <div className="flex items-center gap-3 py-1">
+              <div className="h-px flex-1 bg-slate-200"></div>
+              <span className="text-[11px] text-slate-500">Or continue with</span>
+              <div className="h-px flex-1 bg-slate-200"></div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-teal-100"
+            >
+              <GoogleIcon />
+              {isSignUp ? 'Sign up with Google' : 'Sign in with Google'}
+            </button>
+          </div>
+
+          <div className="mt-4 border-t border-slate-100 pt-3 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                setIsSignUp(!isSignUp);
+                setErrors({});
+                setAuthError(null);
+              }}
+              className="text-xs font-semibold text-teal-800 underline underline-offset-2 transition-colors hover:text-teal-950"
+            >
+              {isSignUp ? "Already have an account? Login" : "Don't have an account? Sign Up"}
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }
