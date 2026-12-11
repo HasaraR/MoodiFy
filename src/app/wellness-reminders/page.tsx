@@ -207,6 +207,28 @@ export default function WellnessRemindersPage() {
     }));
   };
 
+  const startAllReminders = () => {
+    const currentTime = Date.now();
+    setNow(currentTime);
+    setReminders((current) => current.map((reminder) => ({
+      ...reminder,
+      enabled: true,
+      nextReminderAt: reminder.enabled && reminder.nextReminderAt !== null
+        ? reminder.nextReminderAt
+        : currentTime + reminder.intervalMinutes * 60_000,
+    })));
+    setNotice('All wellness reminders are active.');
+  };
+
+  const pauseAllReminders = () => {
+    setReminders((current) => current.map((reminder) => ({
+      ...reminder,
+      enabled: false,
+      nextReminderAt: null,
+    })));
+    setNotice('All wellness reminders are paused.');
+  };
+
   const updateInterval = (id: ReminderId, value: string) => {
     const intervalMinutes = Number(value);
     if (!Number.isInteger(intervalMinutes) || intervalMinutes < 1 || intervalMinutes > 240) return;
@@ -276,6 +298,14 @@ export default function WellnessRemindersPage() {
     }
   };
 
+  const activeReminders = reminders.filter((reminder) => reminder.enabled);
+  const nextReminder = activeReminders.reduce<Reminder | null>((soonest, reminder) => {
+    if (reminder.nextReminderAt === null) return soonest;
+    return soonest === null || reminder.nextReminderAt < (soonest.nextReminderAt ?? Infinity)
+      ? reminder
+      : soonest;
+  }, null);
+
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#f3f8f6] px-4 py-4 text-slate-800 sm:px-6 sm:py-5">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,180,146,0.12),transparent_42%),linear-gradient(135deg,#f3f8f6,#edf5f2)]" />
@@ -297,23 +327,70 @@ export default function WellnessRemindersPage() {
           </p>
         </header>
 
+        <section aria-label="Reminder overview" className="mb-3 rounded-2xl border border-teal-100 bg-gradient-to-br from-white to-teal-50/70 p-4 shadow-sm">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-teal-700">Your reminder routine</p>
+              <p className="mt-1 text-sm font-bold text-slate-900">
+                {activeReminders.length === 0
+                  ? 'Ready when you are'
+                  : `${activeReminders.length} of ${reminders.length} reminders active`}
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                {nextReminder && nextReminder.nextReminderAt !== null
+                  ? `Next: ${nextReminder.title} in ${formatCountdown(Math.max(0, Math.ceil((nextReminder.nextReminderAt - now) / 1000)))}`
+                  : 'Choose a reminder below or turn them all on together.'}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={startAllReminders}
+                disabled={activeReminders.length === reminders.length}
+                className="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Start all
+              </button>
+              <button
+                type="button"
+                onClick={pauseAllReminders}
+                disabled={activeReminders.length === 0}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Pause all
+              </button>
+            </div>
+          </div>
+        </section>
+
         <div className="mb-3 flex flex-col items-start justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm sm:flex-row sm:items-center">
           <p className="text-xs leading-5 text-slate-600">
             Keep this page open for reminders and alarms. Your reminder preferences are saved on this device.
           </p>
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={toggleAlarmSound}
-              aria-pressed={alarmEnabled}
-              className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                alarmEnabled
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                  : 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100'
-              }`}
-            >
-              {alarmEnabled ? 'Alarm sound on' : 'Enable alarm sound'}
-            </button>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={toggleAlarmSound}
+                aria-pressed={alarmEnabled}
+                className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                  alarmEnabled
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                    : 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100'
+                }`}
+              >
+                {alarmEnabled ? 'Alarm sound on' : 'Enable alarm sound'}
+              </button>
+              {alarmEnabled && (
+                <button
+                  type="button"
+                  onClick={playAlarm}
+                  className="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                >
+                  Test sound
+                </button>
+              )}
+            </div>
             <button
               type="button"
               onClick={enableNotifications}
