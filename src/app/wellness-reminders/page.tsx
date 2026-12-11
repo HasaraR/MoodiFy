@@ -215,45 +215,43 @@ export default function WellnessRemindersPage() {
   };
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden px-4 py-6 text-white sm:px-8 sm:py-8">
-      <div aria-hidden="true" className="fixed inset-0 z-0 bg-linear-to-br from-slate-950 via-teal-950 to-cyan-950" />
-      <div className="pointer-events-none absolute -left-24 top-20 z-0 h-80 w-80 rounded-full bg-teal-500/20 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 bottom-0 z-0 h-96 w-96 rounded-full bg-cyan-500/20 blur-3xl" />
+    <main className="relative isolate min-h-screen overflow-hidden bg-[#f3f8f6] px-4 py-4 text-slate-800 sm:px-6 sm:py-5">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,180,146,0.12),transparent_42%),linear-gradient(135deg,#f3f8f6,#edf5f2)]" />
 
-      <div className="relative z-10 mx-auto max-w-5xl">
+      <div className="relative z-10 mx-auto max-w-4xl">
         <button
           type="button"
           onClick={() => router.push('/')}
-          className="mb-5 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/20"
+          className="mb-3 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-teal-300 hover:text-teal-800"
         >
           ← Back to home
         </button>
 
         <header className="mb-4 text-center">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.25em] text-teal-200">Small steps, better days</p>
-          <h1 className="text-3xl font-bold sm:text-4xl">Smart Wellness Reminders</h1>
-          <p className="mx-auto mt-2 max-w-2xl text-base text-white/70 sm:text-lg">
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.22em] text-teal-700">Small steps, better days</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Smart Wellness Reminders</h1>
+          <p className="mx-auto mt-1.5 max-w-xl text-sm leading-5 text-slate-600">
             Gentle prompts to help you hydrate, reset your posture, and add a little movement to your day.
           </p>
         </header>
 
-        <div className="mb-4 flex flex-col items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur-xl sm:flex-row">
-          <p className="text-sm text-white/75">
+        <div className="mb-3 flex flex-col items-start justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm sm:flex-row sm:items-center">
+          <p className="text-xs leading-5 text-slate-600">
             Reminders run while this page is open. Your preferences are saved on this device.
           </p>
           <button
             type="button"
             onClick={enableNotifications}
-            className="shrink-0 rounded-xl border border-teal-200/30 bg-teal-300/10 px-4 py-2 text-sm font-semibold text-teal-100 transition hover:bg-teal-300/20"
+            className="shrink-0 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
           >
             {notificationPermission === 'granted' ? 'Desktop notifications on' : 'Enable desktop notifications'}
           </button>
         </div>
 
         {notice && (
-          <div role="status" className="mb-4 flex items-center justify-between gap-4 rounded-2xl border border-teal-200/25 bg-teal-300/10 px-4 py-3 text-sm text-teal-50">
+          <div role="status" className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs leading-5 text-teal-900">
             <span>{notice}</span>
-            <button type="button" aria-label="Dismiss message" onClick={() => setNotice('')} className="text-lg leading-none text-white/70 hover:text-white">
+            <button type="button" aria-label="Dismiss message" onClick={() => setNotice('')} className="text-lg leading-none text-teal-700 hover:text-teal-950">
               ×
             </button>
           </div>
@@ -266,16 +264,16 @@ export default function WellnessRemindersPage() {
               : reminder.intervalMinutes * 60;
 
             return (
-              <article key={reminder.id} className="flex flex-col rounded-3xl border border-white/15 bg-white/10 p-4 shadow-xl shadow-black/10 backdrop-blur-xl">
-                <div className={`mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br ${reminder.color} text-xl shadow-lg`} aria-hidden="true">
+              <article key={reminder.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_8px_24px_rgba(27,65,56,0.07)]">
+                <div className={`mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br ${reminder.color} text-lg shadow-sm`} aria-hidden="true">
                   {reminder.icon}
                 </div>
-                <h2 className="text-xl font-bold">{reminder.title}</h2>
-                <p className="mt-1 text-sm leading-5 text-white/65">{reminder.description}</p>
+                <h2 className="text-base font-bold text-slate-900">{reminder.title}</h2>
+                <p className="mt-1 text-xs leading-4 text-slate-600">{reminder.description}</p>
 
-                <label className="mt-3 flex items-center justify-between gap-3 text-sm text-white/80">
+                <label className="mt-3 flex items-center justify-between gap-2 text-xs font-medium text-slate-600">
                   <span>Remind me every</span>
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-1.5">
                     <input
                       type="number"
                       min={1}
@@ -283,32 +281,32 @@ export default function WellnessRemindersPage() {
                       value={reminder.intervalMinutes}
                       aria-label={`${reminder.title} reminder interval in minutes`}
                       onChange={(event) => updateInterval(reminder.id, event.target.value)}
-                      className="w-20 rounded-lg border border-white/20 bg-slate-950/50 px-2 py-1.5 text-center text-white outline-none focus:border-teal-300"
+                      className="w-16 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-center text-slate-800 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                     />
                     <span>min</span>
                   </span>
                 </label>
 
-                <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2">
-                  <span className={`text-xs font-semibold uppercase tracking-wider ${reminder.enabled ? 'text-emerald-200' : 'text-white/45'}`}>
+                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2">
+                  <span className={`text-[10px] font-bold uppercase tracking-wider ${reminder.enabled ? 'text-emerald-700' : 'text-slate-400'}`}>
                     {reminder.enabled ? 'Active' : 'Paused'}
                   </span>
                   {reminder.enabled && (
-                    <span className="font-mono text-lg tabular-nums text-teal-100" aria-label={`Next reminder in ${formatCountdown(secondsRemaining)}`}>
+                    <span className="font-mono text-sm font-semibold tabular-nums text-teal-800" aria-label={`Next reminder in ${formatCountdown(secondsRemaining)}`}>
                       {formatCountdown(secondsRemaining)}
                     </span>
                   )}
                 </div>
 
-                <div className="mt-3 flex gap-2">
+                <div className="mt-2.5 flex gap-2">
                   <button
                     type="button"
                     onClick={() => toggleReminder(reminder.id)}
                     aria-pressed={reminder.enabled}
-                    className={`flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+                    className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold transition ${
                       reminder.enabled
-                        ? 'border border-white/20 bg-white/10 text-white hover:bg-white/20'
-                        : 'bg-teal-300 text-slate-950 hover:bg-teal-200'
+                        ? 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                        : 'bg-teal-700 text-white hover:bg-teal-800'
                     }`}
                   >
                     {reminder.enabled ? 'Pause' : 'Start reminder'}
@@ -317,7 +315,7 @@ export default function WellnessRemindersPage() {
                     <button
                       type="button"
                       onClick={() => markDone(reminder.id)}
-                      className="rounded-xl border border-white/20 px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/10"
+                      className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
                     >
                       Done
                     </button>
@@ -328,7 +326,7 @@ export default function WellnessRemindersPage() {
           })}
         </section>
 
-        <p className="mt-4 text-center text-xs leading-5 text-white/45">
+        <p className="mt-3 text-center text-[10px] leading-4 text-slate-500">
           Choose an interval from 1 to 240 minutes. Desktop notifications are optional; reminders also appear on this page.
         </p>
       </div>
