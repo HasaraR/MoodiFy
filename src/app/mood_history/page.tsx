@@ -55,7 +55,6 @@ const EMOJIS: Record<string, string> = {
 
 export default function MoodHistoryPage() {
   const [isVisible, setIsVisible] = useState(false);
-  const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [sessions, setSessions] = useState<MoodSession[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [dateRange, setDateRange] = useState<7 | 14 | 30>(7);
@@ -140,15 +139,6 @@ export default function MoodHistoryPage() {
 
     const timer = setTimeout(() => {
       setIsVisible(true);
-
-      const elements = Array.from({ length: 6 }, (_, i) => ({
-        id: i,
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        delay: Math.random() * 5,
-        duration: 15 + Math.random() * 10
-      }));
-      setFloatingElements(elements);
     }, 100);
 
     return () => clearTimeout(timer);
@@ -266,61 +256,43 @@ export default function MoodHistoryPage() {
 
 
   return (
-    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-y-auto overflow-x-hidden">
-      {/* Animated gradient background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
-      </div>
+    <main className="relative min-h-screen overflow-x-hidden bg-[#f3f8f6] px-4 py-4 text-slate-800 sm:px-6 sm:py-5">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,180,146,0.12),transparent_42%),linear-gradient(135deg,#f3f8f6,#edf5f2)]" />
 
-      {/* Floating glassmorphic shapes */}
-      {floatingElements.map((el) => (
-        <div
-          key={el.id}
-          className="absolute w-32 h-32 rounded-full backdrop-blur-xl bg-white/5 border border-white/10"
-          style={{
-            left: el.left,
-            top: el.top,
-            animation: `float ${el.duration}s ease-in-out infinite`,
-            animationDelay: `${el.delay}s`
-          }}
-        />
-      ))}
-
-      {/* Main content */}
-      <div className="relative z-10 px-4 py-4 max-w-7xl mx-auto">
+      <div className="relative z-10 mx-auto max-w-5xl">
 
         {/* Back Button */}
         <button
           onClick={() => window.location.href = '/recommendations'}
-          className={`backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-xl px-4 py-2 font-semibold transition-all duration-300 flex items-center gap-2 mb-4 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}
+          className={`mb-3 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-teal-300 hover:text-teal-800 ${isVisible ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}`}
         >
-          <BackArrowIcon className="w-5 h-5" />
+          <BackArrowIcon className="h-4 w-4" />
           Back to Recommendations
         </button>
 
         {/* Header */}
-        <div className={`mb-6 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <h1 className="text-4xl font-bold mb-1">Mood History</h1>
-          <p className="text-lg text-white/80">Track your emotional journey over time</p>
+        <div className={`mb-4 transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-teal-700">Your wellness timeline</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Mood History</h1>
+          <p className="mt-1 text-xs text-slate-600">Track your emotional journey over time.</p>
         </div>
 
         {/* Controls: Date Range & Mood Filter */}
-        <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <div className={`mb-4 grid grid-cols-1 gap-3 transition-all duration-700 sm:grid-cols-2 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
           
           {/* Date Range Selector */}
-          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
-            <label className="block text-sm font-semibold text-white/80 mb-3">Date Range</label>
-            <div className="flex gap-2">
+          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <label className="mb-2 block text-xs font-semibold text-slate-700">Date range</label>
+            <div className="flex gap-1.5">
               {([7, 14, 30] as const).map(days => (
                 <button
                   key={days}
+                  type="button"
                   onClick={() => setDateRange(days)}
-                  className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     dateRange === days
-                      ? 'bg-linear-to-r from-teal-500 to-cyan-500 text-white'
-                      : 'bg-white/10 text-white/70 hover:bg-white/20'
+                      ? 'bg-teal-700 text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
                   {days}d
@@ -330,15 +302,16 @@ export default function MoodHistoryPage() {
           </div>
 
           {/* Mood Filter */}
-          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
-            <label className="block text-sm font-semibold text-white/80 mb-3">Filter by Mood</label>
-            <div className="flex flex-wrap gap-2">
+          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <label className="mb-2 block text-xs font-semibold text-slate-700">Filter by mood</label>
+            <div className="flex flex-wrap gap-1.5">
               <button
+                type="button"
                 onClick={() => setMoodFilter('all')}
-                className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                   moodFilter === 'all'
-                    ? 'bg-linear-to-r from-teal-500 to-cyan-500 text-white'
-                    : 'bg-white/10 text-white/70 hover:bg-white/20'
+                    ? 'bg-teal-700 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
                 All
@@ -346,11 +319,12 @@ export default function MoodHistoryPage() {
               {allMoods.map(mood => (
                 <button
                   key={mood}
+                  type="button"
                   onClick={() => setMoodFilter(mood)}
-                  className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
+                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                     moodFilter === mood
-                      ? 'bg-linear-to-r from-teal-500 to-cyan-500 text-white'
-                      : 'bg-white/10 text-white/70 hover:bg-white/20'
+                      ? 'bg-teal-700 text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
                   {mood} {EMOJIS[mood]}
@@ -361,50 +335,47 @@ export default function MoodHistoryPage() {
         </div>
 
         {/* Stats Cards */}
-        <div className={`grid grid-cols-1 md:grid-cols-4 gap-3 mb-6 transition-all duration-1000 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <div className={`mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4 transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
 
           {/* Total Sessions Card */}
-          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
-            <h3 className="text-sm font-semibold mb-2 text-white/80">Total Sessions</h3>
-            <p className="text-3xl font-bold">{stats.totalSessions}</p>
+          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <h3 className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Total sessions</h3>
+            <p className="text-2xl font-bold text-slate-900">{stats.totalSessions}</p>
           </div>
 
           {/* Average Rating Card */}
-          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
-            <h3 className="text-sm font-semibold mb-2 text-white/80">Average Rating</h3>
-            <p className="text-3xl font-bold">{stats.averageRating}</p>
+          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <h3 className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Average rating</h3>
+            <p className="text-2xl font-bold text-slate-900">{stats.averageRating}</p>
           </div>
 
           {/* Most Common Mood Card */}
-          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
-            <h3 className="text-sm font-semibold mb-2 text-white/80">Most Common Mood</h3>
-            <p className="text-3xl font-bold">{stats.mostCommonMood} {EMOJIS[stats.mostCommonMood] || '🤔'}</p>
+          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <h3 className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Most common mood</h3>
+            <p className="truncate text-lg font-bold text-slate-900">{stats.mostCommonMood} {EMOJIS[stats.mostCommonMood] || '🤔'}</p>
           </div>
 
           {/* Streak Card */}
-          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4">
-            <h3 className="text-sm font-semibold mb-2 text-white/80">Current Streak</h3>
-            <p className="text-3xl font-bold">{stats.streak} 🔥</p>
+          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <h3 className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Current streak</h3>
+            <p className="text-2xl font-bold text-slate-900">{stats.streak} 🔥</p>
           </div>
         </div>
 
         {/* Weekly Insights Section */}
-        <div className={`transition-all duration-1000 delay-350 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 relative overflow-hidden mb-8">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-              <SparklesIcon className="w-24 h-24" />
-            </div>
-            <h3 className="text-2xl font-bold mb-4 flex items-center gap-2">
-              Weekly AI Insights <SparklesIcon className="w-6 h-6 text-teal-400" />
+        <div className={`mb-4 transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+          <div className="relative mb-4 overflow-hidden rounded-xl border border-teal-100 bg-white p-4 shadow-sm">
+            <h3 className="mb-2 flex items-center gap-2 text-base font-bold text-slate-900">
+              Weekly AI insights <SparklesIcon className="h-4 w-4 text-teal-700" />
             </h3>
             
             {isInsightLoading ? (
-              <div className="flex items-center gap-4 py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-white"></div>
-                <p className="text-white/60 italic text-lg">AI is analyzing your emotional patterns...</p>
+              <div className="flex items-center gap-2 py-2">
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-teal-100 border-t-teal-700"></div>
+                <p className="text-xs text-slate-600">Analyzing your emotional patterns...</p>
               </div>
             ) : (
-              <p className="text-xl text-white/90 italic leading-relaxed whitespace-pre-wrap">
+              <p className="whitespace-pre-wrap text-xs leading-5 text-slate-600">
                 {weeklyInsight || "Not enough data yet. Keep tracking your mood to unlock AI-powered insights!"}
               </p>
             )}
@@ -413,22 +384,23 @@ export default function MoodHistoryPage() {
 
         {/* Mood Frequency Chart */}
         {!isLoading && sessions.length > 0 && (
-          <div className={`backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-6 mb-6 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            <h2 className="text-2xl font-bold mb-4">Mood Frequency Timeline</h2>
-            <ResponsiveContainer width="100%" height={300}>
+          <div className={`mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+            <h2 className="mb-2 text-base font-bold text-slate-900">Mood frequency timeline</h2>
+            <ResponsiveContainer width="100%" height={220}>
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                <XAxis dataKey="name" stroke="rgba(255,255,255,0.7)" />
-                <YAxis stroke="rgba(255,255,255,0.7)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="name" stroke="#64748b" tick={{ fontSize: 11 }} />
+                <YAxis stroke="#64748b" tick={{ fontSize: 11 }} />
                 <Tooltip 
                   contentStyle={{ 
-                    backgroundColor: 'rgba(0,0,0,0.8)', 
-                    border: '1px solid rgba(255,255,255,0.2)',
-                    borderRadius: '8px'
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '8px',
+                    color: '#334155',
                   }}
-                  labelStyle={{ color: '#fff' }}
+                  labelStyle={{ color: '#0f172a' }}
                 />
-                <Legend wrapperStyle={{ color: 'rgba(255,255,255,0.8)' }} />
+                <Legend wrapperStyle={{ color: '#475569', fontSize: '11px' }} />
                 {allMoods.map((mood, index) => {
                   const colors = ['#2dd4bf', '#22d3ee', '#38bdf8', '#818cf8', '#34d399', '#60a5fa', '#a78bfa'];
                   return (
@@ -446,58 +418,58 @@ export default function MoodHistoryPage() {
         )}
 
         {/* Session History Table */}
-        <div className={`backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-4 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <h2 className="text-2xl font-bold mb-4">Session History</h2>
+        <section className={`rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+          <h2 className="mb-3 text-base font-bold text-slate-900">Session history</h2>
 
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-teal-500 mb-4"></div>
-              <p className="text-white/60 text-xl">Loading your journey...</p>
+            <div className="flex flex-col items-center justify-center py-10">
+              <div className="mb-3 h-8 w-8 animate-spin rounded-full border-2 border-teal-100 border-t-teal-700"></div>
+              <p className="text-xs text-slate-600">Loading your history...</p>
             </div>
           ) : (
             <>
               {/* Table Header */}
-              <div className="grid grid-cols-3 gap-3 pb-3 border-b border-white/20 mb-3">
-                <div className="text-base font-semibold text-white/90">Date & Time</div>
-                <div className="text-base font-semibold text-white/90">Mood</div>
-                <div className="text-base font-semibold text-white/90">Feedback Rating</div>
+              <div className="mb-2 hidden grid-cols-[1fr_1.2fr_auto] gap-3 border-b border-slate-200 pb-2 sm:grid">
+                <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Date & time</div>
+                <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Mood</div>
+                <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Rating</div>
               </div>
 
               {/* Table Rows */}
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {filteredSessions.map((session, index) => (
                   <div
                     key={session.id}
-                    className="grid grid-cols-3 gap-3 py-2 border-b border-white/10 last:border-0 hover:bg-white/5 rounded-xl px-2 transition-all duration-300"
+                    className="grid grid-cols-1 gap-2 rounded-lg border-b border-slate-100 px-2 py-2 transition-colors hover:bg-slate-50 sm:grid-cols-[1fr_1.2fr_auto] sm:items-center sm:gap-3"
                     style={{
                       animation: `fadeIn 0.5s ease-out ${0.2 + index * 0.05}s backwards`
                     }}
                   >
-                    <div className="text-sm text-white/90">
-                      <div className="font-medium">{session.date}</div>
-                      <div className="text-white/60 text-xs">{session.time}</div>
+                    <div className="text-xs text-slate-700">
+                      <div className="font-semibold">{session.date}</div>
+                      <div className="text-slate-500">{session.time}</div>
                     </div>
-                    <div className="text-sm text-white/90 font-medium">
+                    <div className="text-xs font-medium text-slate-800">
                       <div className="flex items-center gap-2">
                         {session.mood}
                         {session.source === 'journal' && (
-                          <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-500/20 text-[10px] text-teal-300 border border-teal-500/30">
-                            <PencilIcon className="w-2 h-2" />
+                          <span className="flex items-center gap-1 rounded-full border border-teal-100 bg-teal-50 px-2 py-0.5 text-[10px] text-teal-800">
+                            <PencilIcon className="h-2 w-2" />
                             Journal
                           </span>
                         )}
                       </div>
                       {session.journalSummary && (
-                        <p className="text-white/40 text-[11px] font-normal italic mt-0.5 line-clamp-1">
+                        <p className="mt-0.5 line-clamp-1 text-[10px] font-normal italic text-slate-500">
                           &quot;{session.journalSummary}&quot;
                         </p>
                       )}
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5">
                       {[...Array(5)].map((_, i) => (
                         <span key={i}>
                           <StarIcon 
-                            className={`w-4 h-4 ${i < session.rating ? 'text-teal-400 drop-shadow-[0_0_5px_rgba(45,212,191,0.5)]' : 'text-white/20'}`} 
+                            className={`h-3.5 w-3.5 ${i < session.rating ? 'text-amber-500' : 'text-slate-200'}`}
                             filled={i < session.rating} 
                           />
                         </span>
@@ -509,29 +481,17 @@ export default function MoodHistoryPage() {
 
               {/* Empty State (if no sessions) */}
               {filteredSessions.length === 0 && (
-                <div className="text-center py-8 text-white/60">
-                  <p className="text-lg">No session history for this filter</p>
-                  <p className="text-sm mt-1">Try selecting a different date range or mood filter</p>
+                <div className="py-8 text-center text-slate-600">
+                  <p className="text-sm font-semibold">No session history for this filter</p>
+                  <p className="mt-1 text-xs">Try selecting a different date range or mood filter.</p>
                 </div>
               )}
             </>
           )}
-        </div>
+        </section>
       </div>
 
       <style jsx>{`
-        @keyframes float {
-          0%, 100% {
-            transform: translateY(0px) rotate(0deg);
-          }
-          33% {
-            transform: translateY(-30px) rotate(5deg);
-          }
-          66% {
-            transform: translateY(20px) rotate(-5deg);
-          }
-        }
-
         @keyframes fadeIn {
           from {
             opacity: 0;
@@ -543,6 +503,6 @@ export default function MoodHistoryPage() {
           }
         }
       `}</style>
-    </div>
+    </main>
   );
 }
