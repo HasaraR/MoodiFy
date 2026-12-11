@@ -13,35 +13,63 @@ export async function POST(request: Request) {
     const scriptPath = path.join(process.cwd(), 'python_model', 'inference.py');
 
     return new Promise<NextResponse>((resolve) => {
-      const pythonProcess = spawn(pythonExecutable, [scriptPath]);
-      let dataString = '';
+      const pythonProcess = spawn(pythonExecutable, [scriptPath], { windowsHide: true });
+      let output = '';
+      let errorOutput = '';
 
       pythonProcess.stdout.on('data', (data) => {
-        dataString += data.toString();
+        output += data.toString();
       });
 
       pythonProcess.stderr.on('data', (data) => {
-        console.error('Python Error: ' + data.toString());
+        errorOutput += data.toString();
       });
 
-      pythonProcess.on('close', () => {
+      pythonProcess.on('error', (error) => {
+        console.error('Unable to start mood detector:', error);
+        resolve(NextResponse.json(
+          { error: 'Unable to start mood detection. Check the Python environment setup.' },
+          { status: 500 }
+        ));
+      });
+
+      pythonProcess.on('close', (exitCode) => {
+        if (exitCode !== 0) {
+          console.error('Mood detector exited with an error:', errorOutput);
+          resolve(NextResponse.json(
+            { error: 'Mood detection failed. Check the Python dependencies and model setup.' },
+            { status: 500 }
+          ));
+          return;
+        }
+
         try {
-          // Output might contain other prints, let's find the valid JSON object
-          const jsonMatch = dataString.match(/\{[\s\S]*\}/);
-          if (jsonMatch) {
-            const result = JSON.parse(jsonMatch[0]);
-            resolve(NextResponse.json(result));
-          } else {
-             resolve(NextResponse.json({ error: 'Failed to parse JSON', details: dataString }, { status: 500 }));
+          const result: unknown = JSON.parse(output.trim());
+          if (typeof result !== 'object' || result === null) {
+            throw new Error('Mood detector output was not a JSON object.');
           }
-        } catch {
-          resolve(NextResponse.json({ error: 'Parse Exception', details: dataString }, { status: 500 }));
+          resolve(NextResponse.json(result));
+        } catch (error) {
+          console.error('Unable to parse mood detector output:', error, errorOutput, output);
+          resolve(NextResponse.json(
+            { error: 'Mood detector returned an invalid response. Please try again.' },
+            { status: 500 }
+          ));
         }
       });
 
       // Write to process stdin
-      pythonProcess.stdin.write(JSON.stringify({ image }));
-      pythonProcess.stdin.end();
+      try {
+        pythonProcess.stdin.write(JSON.stringify({ image }));
+        pythonProcess.stdin.end();
+      } catch (error) {
+        console.error('Unable to send image to mood detector:', error);
+        pythonProcess.kill();
+        resolve(NextResponse.json(
+          { error: 'Unable to send the image to mood detection. Please try again.' },
+          { status: 500 }
+        ));
+      }
     });
 
   } catch (error) {

@@ -34,7 +34,6 @@ const SmallUploadIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
 
 export default function UploadImagePage() {
   const [isVisible, setIsVisible] = useState(false);
-  const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -90,16 +89,6 @@ export default function UploadImagePage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsVisible(true);
-
-      // Generate floating glassmorphic elements
-      const elements = Array.from({ length: 6 }, (_, i) => ({
-        id: i,
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        delay: Math.random() * 5,
-        duration: 15 + Math.random() * 10
-      }));
-      setFloatingElements(elements);
     }, 100);
 
     return () => clearTimeout(timer);
@@ -150,78 +139,61 @@ export default function UploadImagePage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-y-auto overflow-x-hidden">
-      {/* Animated gradient background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
-      </div>
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-x-hidden bg-[#f3f8f6] px-4 py-5 text-slate-800">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,180,146,0.12),transparent_42%),linear-gradient(135deg,#f3f8f6,#edf5f2)]" />
 
-      {/* Floating glassmorphic shapes */}
-      {floatingElements.map((el) => (
-        <div
-          key={el.id}
-          className="absolute w-32 h-32 rounded-full backdrop-blur-xl bg-white/5 border border-white/10"
-          style={{
-            left: el.left,
-            top: el.top,
-            animation: `float ${el.duration}s ease-in-out infinite`,
-            animationDelay: `${el.delay}s`
-          }}
-        />
-      ))}
+      <div className="relative z-10 w-full max-w-[640px]">
+        <header className={`mb-4 text-center transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-teal-700">Mood check-in</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Detect Your Mood</h1>
+          <p className="mx-auto mt-1.5 max-w-lg text-xs leading-5 text-slate-600">
+            Upload a clear photo to analyze your emotional state.
+          </p>
+        </header>
 
-      {/* Main content */}
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 py-12 scale-90 origin-center">
-
-        {/* Header */}
-        <div className={`text-center mb-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
-          <h1 className="text-5xl md:text-6xl font-bold mb-4">Detect Your Mood</h1>
-          <p className="text-xl text-white/70">Upload a clear photo to analyze your emotional state</p>
-        </div>
-
-        {/* Upload Container */}
-        <div className={`relative w-full max-w-4xl mb-8 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          {/* Glassmorphic frame */}
+        <div className={`mb-4 transition-all duration-700 delay-100 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
           <div
-            className={`relative backdrop-blur-2xl bg-white/10 border-4 ${isDragging ? 'border-teal-500/' : 'border-white/20'} rounded-3xl overflow-hidden shadow-2xl aspect-video transition-all duration-300 cursor-pointer`}
+            className={`relative aspect-video w-full cursor-pointer overflow-hidden rounded-2xl border-2 bg-white shadow-[0_16px_44px_rgba(27,65,56,0.12)] transition-colors ${
+              isDragging ? 'border-teal-600 ring-4 ring-teal-100' : 'border-slate-200 hover:border-teal-300'
+            }`}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             onClick={triggerFileInput}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                triggerFileInput();
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label={selectedImage ? 'Choose a different image' : 'Choose an image to upload'}
           >
             {selectedImage ? (
-              // Display uploaded image
-              <Image
-                src={selectedImage}
-                alt="Uploaded"
-                fill
-                className="object-contain"
-              />
+              <Image src={selectedImage} alt="Selected image for mood detection" fill sizes="(max-width: 640px) 100vw, 640px" className="object-contain" />
             ) : (
-              // Upload placeholder
-              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-teal-500/ to-cyan-500/">
-                <UploadIcon className="w-32 h-32 text-white/40 mb-6" />
-                <p className="text-2xl text-white/60 font-medium mb-2">No Image Selected</p>
-                <p className="text-lg text-white/50">Click the button below to upload a photo</p>
+              <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-teal-50 to-cyan-50">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-teal-700 shadow-sm ring-1 ring-teal-100">
+                  <UploadIcon className="h-7 w-7" />
+                </div>
+                <p className="mt-1 text-sm font-semibold text-slate-800">Drop an image here</p>
+                <p className="text-xs text-slate-500">or use the button below to browse</p>
               </div>
             )}
           </div>
         </div>
 
-        {/* Buttons Container */}
-        <div className={`flex flex-wrap justify-center gap-6 mt-2 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} transition-all duration-1000 delay-500`}>
-          {/* Upload Button */}
+        <div className={`flex flex-wrap justify-center gap-2.5 transition-all duration-700 delay-200 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
           <button
+            type="button"
             onClick={triggerFileInput}
-            className="group relative px-10 py-4 backdrop-blur-xl bg-teal-500/ border-2 border-teal-500/ rounded-2xl text-xl font-semibold hover:bg-teal-500/ transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-teal-500/ flex items-center gap-4"
+            className="flex min-h-10 items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100"
           >
-            <SmallUploadIcon className="w-6 h-6" />
-            <span className="relative z-10">Upload Image</span>
+            <SmallUploadIcon className="h-4 w-4" />
+            Upload Image
           </button>
 
-          {/* Hidden file input */}
           <input
             id="file-input"
             type="file"
@@ -230,53 +202,31 @@ export default function UploadImagePage() {
             className="hidden"
           />
 
-          {/* Analyze button - shown after upload */}
           {selectedImage && (
             <button
+              type="button"
               onClick={handleAnalyze}
               disabled={isAnalyzing}
-              className={`px-10 py-4 backdrop-blur-xl bg-cyan-500/ border-2 border-cyan-500/ rounded-2xl text-xl font-semibold transition-all duration-300 hover:bg-cyan-500/ hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-cyan-500/ disabled:opacity-50`}
+              className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-teal-100 disabled:cursor-wait disabled:opacity-60"
             >
               {isAnalyzing ? "Analyzing..." : "Analyze Mood"}
             </button>
           )}
         </div>
 
-        {/* Results */}
         {results.length > 0 && (
-          <div className="mt-8 flex gap-4 justify-center flex-wrap">
-            {results.map((r, idx) => (
-              <div key={idx} className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-6 shadow-xl min-w-[200px]">
-                <span className="block text-white/60 text-sm uppercase tracking-widest mb-2">Detected</span>
-                <span className="text-4xl block mb-2">{EMOJIS[r.emotion] || '❔'}</span>
-                <span className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan- to-blue-">
-                  {r.emotion}
-                </span>
-                <span className="block mt-2 text-white/50 text-sm">
-                  Confidence: {r.confidence.toFixed(1)}%
-                </span>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            {results.map((result, index) => (
+              <div key={index} className="min-w-[160px] rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm">
+                <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-500">Detected</span>
+                <span className="my-1.5 block text-3xl">{EMOJIS[result.emotion] || '❔'}</span>
+                <span className="block text-xl font-bold text-teal-800">{result.emotion}</span>
+                <span className="mt-1 block text-xs text-slate-500">Confidence: {result.confidence.toFixed(1)}%</span>
               </div>
             ))}
           </div>
         )}
-
-        {/* Info text */}
-
       </div>
-
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% {
-            transform: translateY(0px) rotate(0deg);
-          }
-          33% {
-            transform: translateY(-30px) rotate(5deg);
-          }
-          66% {
-            transform: translateY(20px) rotate(-5deg);
-          }
-        }
-      `}</style>
-    </div>
+    </main>
   );
 }

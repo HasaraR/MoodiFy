@@ -33,7 +33,6 @@ interface MoodResult {
 
 export default function DetectmoodPage() {
   const [isVisible, setIsVisible] = useState(false);
-  const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [isDetecting, setIsDetecting] = useState(false);
@@ -46,14 +45,6 @@ export default function DetectmoodPage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsVisible(true);
-      const elements = Array.from({ length: 6 }, (_, i) => ({
-        id: i,
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        delay: Math.random() * 5,
-        duration: 15 + Math.random() * 10
-      }));
-      setFloatingElements(elements);
     }, 100);
 
     return () => {
@@ -132,111 +123,89 @@ export default function DetectmoodPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-hidden">
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
-      </div>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f3f8f6] px-4 py-5 text-slate-800">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,180,146,0.12),transparent_42%),linear-gradient(135deg,#f3f8f6,#edf5f2)]" />
 
-      {floatingElements.map((el) => (
-        <div
-          key={el.id}
-          className="absolute w-32 h-32 rounded-full backdrop-blur-xl bg-white/5 border border-white/10"
-          style={{ left: el.left, top: el.top, animation: `float ${el.duration}s ease-in-out infinite`, animationDelay: `${el.delay}s` }}
-        />
-      ))}
-
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 py-12 container mx-auto text-center">
-        <div className={`transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <h1 className="text-4xl md:text-6xl font-bold mb-4">Mood Detective</h1>
-          <p className="text-lg md:text-xl text-white/70 max-w-2xl mx-auto mb-8">
-            Powered by your custom-trained Python TensorFlow Keras Model.
+      <div className={`relative z-10 w-full max-w-[720px] text-center transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
+        <header className="mb-4">
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-teal-700">Mood check-in</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Mood Detective</h1>
+          <p className="mx-auto mt-1.5 max-w-xl text-xs leading-5 text-slate-600">
+            Camera-based mood detection powered by our TensorFlow model.
           </p>
+        </header>
 
-          <div className="relative w-full max-w-4xl mx-auto backdrop-blur-2xl bg-white/10 border-4 border-white/20 rounded-3xl overflow-hidden shadow-2xl aspect-video">
-            <div className="absolute top-4 left-4 w-8 h-8 border-t-4 border-l-4 border-white/60 rounded-tl-2xl pointer-events-none z-20"></div>
-            <div className="absolute top-4 right-4 w-8 h-8 border-t-4 border-r-4 border-white/60 rounded-tr-2xl pointer-events-none z-20"></div>
-            <div className="absolute bottom-4 left-4 w-8 h-8 border-b-4 border-l-4 border-white/60 rounded-bl-2xl pointer-events-none z-20"></div>
-            <div className="absolute bottom-4 right-4 w-8 h-8 border-b-4 border-r-4 border-white/60 rounded-br-2xl pointer-events-none z-20"></div>
+        <div className="relative mx-auto aspect-video w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_16px_44px_rgba(27,65,56,0.12)]">
+          <div className="pointer-events-none absolute left-3 top-3 z-20 h-6 w-6 rounded-tl-lg border-l-2 border-t-2 border-teal-500/70"></div>
+          <div className="pointer-events-none absolute right-3 top-3 z-20 h-6 w-6 rounded-tr-lg border-r-2 border-t-2 border-teal-500/70"></div>
+          <div className="pointer-events-none absolute bottom-3 left-3 z-20 h-6 w-6 rounded-bl-lg border-b-2 border-l-2 border-teal-500/70"></div>
+          <div className="pointer-events-none absolute bottom-3 right-3 z-20 h-6 w-6 rounded-br-lg border-b-2 border-r-2 border-teal-500/70"></div>
 
-            {isCameraActive ? (
-              <div className="relative w-full h-full">
-                <video ref={videoRef} autoPlay playsInline muted className="absolute inset-0 w-full h-full object-cover" />
-                
-                {/* Overlay for boxes */}
-                <div className="absolute inset-0 pointer-events-none">
-                   {results.map((r, i) => {
-                      return (
-                        <div key={i} className="absolute border-4 border-cyan- rounded-lg flex flex-col items-start justify-end transition-all duration-300"
-                             style={{
-                               left: `${(r.box.x / canvasRef.current!.width) * 100}%`,
-                               top: `${(r.box.y / canvasRef.current!.height) * 100}%`,
-                               width: `${(r.box.w / canvasRef.current!.width) * 100}%`,
-                               height: `${(r.box.h / canvasRef.current!.height) * 100}%`
-                             }}>
-                           {/* Render result as an overlay float */}
-                           <div className="bg-cyan-500/ text-white font-bold px-3 py-1 rounded-full whitespace-nowrap -translate-y-12">
-                             {EMOJIS[r.emotion] || '❔'} {r.emotion} ({r.confidence.toFixed(1)}%)
-                           </div>
-                        </div>
-                      )
-                   })}
-                </div>
-                
-                {/* Hidden canvas to extract the JPEG frame */}
-                <canvas ref={canvasRef} className="hidden" />
+          {isCameraActive ? (
+            <div className="relative h-full w-full bg-slate-950">
+              <video ref={videoRef} autoPlay playsInline muted className="absolute inset-0 h-full w-full object-cover" />
+              <div className="pointer-events-none absolute inset-0">
+                {results.map((result, index) => (
+                  <div
+                    key={index}
+                    className="absolute flex flex-col items-start justify-end rounded-lg border-2 border-cyan-400 transition-all duration-300"
+                    style={{
+                      left: `${(result.box.x / canvasRef.current!.width) * 100}%`,
+                      top: `${(result.box.y / canvasRef.current!.height) * 100}%`,
+                      width: `${(result.box.w / canvasRef.current!.width) * 100}%`,
+                      height: `${(result.box.h / canvasRef.current!.height) * 100}%`,
+                    }}
+                  >
+                    <div className="-translate-y-9 whitespace-nowrap rounded-full bg-cyan-600 px-2.5 py-1 text-xs font-bold text-white shadow">
+                      {EMOJIS[result.emotion] || '❔'} {result.emotion} ({result.confidence.toFixed(1)}%)
+                    </div>
+                  </div>
+                ))}
               </div>
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-teal-500/ to-cyan-500/">
-                <CameraIcon className="w-20 h-20 text-white/40 mb-4" />
-                <button
-                  onClick={startCamera}
-                  className="px-8 py-4 text-xl bg-teal-500/ hover:bg-teal- rounded-xl font-medium transition-colors backdrop-blur-sm"
-                >
-                  Start Detective Mode
-                </button>
+              <canvas ref={canvasRef} className="hidden" />
+            </div>
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-teal-50 to-cyan-50">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-teal-700 shadow-sm ring-1 ring-teal-100">
+                <CameraIcon className="h-7 w-7" />
               </div>
-            )}
-          </div>
-          
-          {isCameraActive && (
-            <div className="flex flex-wrap justify-center gap-6 mt-8">
+              <p className="text-xs text-slate-500">Your camera preview will appear here</p>
               <button
-                onClick={() => setIsDetecting(!isDetecting)}
-                className={`px-8 py-4 text-xl rounded-xl font-bold transition-all duration-300 shadow-xl hover:scale-105 ${
-                  isDetecting ? 'bg-red-500/80 hover:bg-red-500' : 'bg-blue-500/ hover:bg-blue-'
-                }`}
+                onClick={startCamera}
+                className="rounded-lg bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100"
               >
-                {isDetecting ? 'Stop Analyzing' : 'Start Analyzing Mood'}
+                Start camera
               </button>
-
-              {results.length > 0 && (
-                <button
-                  onClick={() => {
-                    sessionStorage.setItem('moodResults', JSON.stringify(results));
-                    window.location.href = '/mood-results';
-                  }}
-                  className="px-8 py-4 text-xl bg-cyan-500/ hover:bg-cyan- rounded-xl font-bold transition-all duration-300 shadow-xl hover:scale-105 flex items-center gap-3"
-                >
-                  <span className="text-2xl">📊</span>
-                  View Detailed Results
-                </button>
-              )}
             </div>
           )}
-
-
         </div>
-      </div>
 
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          33% { transform: translateY(-30px) rotate(5deg); }
-          66% { transform: translateY(20px) rotate(-5deg); }
-        }
-      `}</style>
-    </div>
+        {isCameraActive && (
+          <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+            <button
+              onClick={() => setIsDetecting(!isDetecting)}
+              className={`rounded-lg px-4 py-2.5 text-xs font-bold transition ${
+                isDetecting ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-teal-700 text-white hover:bg-teal-800'
+              }`}
+            >
+              {isDetecting ? 'Stop Analyzing' : 'Start Analyzing Mood'}
+            </button>
+
+            {results.length > 0 && (
+              <button
+                onClick={() => {
+                  sessionStorage.setItem('moodResults', JSON.stringify(results));
+                  window.location.href = '/mood-results';
+                }}
+                className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
+              >
+                <span aria-hidden="true">📊</span>
+                View Detailed Results
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </main>
   );
 }

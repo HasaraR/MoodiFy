@@ -93,17 +93,17 @@ export default function MoodResultPage() {
   }, [user, loading, detectedMood]);
 
   const MOOD_DATA: Record<string, { emoji: string; message: string; color: string }> = {
-    'Angry': { emoji: '😡', message: "Channel that energy. Let's find something to help you find your center.", color: '#ef4444' },
-    'Disgust': { emoji: '🤢', message: "Time for a palate cleanser. Let's refresh your mood with something pure.", color: '#22c55e' },
-    'Fear': { emoji: '😨', message: "You are safe here. Let's find some soothing sounds to ground you.", color: '#14b8a6' },
-    'Happy': { emoji: '😄', message: "Pure radiance! Let's celebrate this vibe with some uplifting hits.", color: '#eab308' },
-    'Neutral': { emoji: '😐', message: "Perfectly balanced. Ideal for deep focus or a gentle drift.", color: '#94a3b8' },
-    'Sad': { emoji: '😢', message: "It's okay to feel this way. We've curated some comfort for your soul.", color: '#3b82f6' },
-    'Surprise': { emoji: '😲', message: "What an unexpected spark! Let's match that energy with something bold.", color: '#06b6d4' }
+    'Angry': { emoji: '😡', message: "Channel that energy. Let's find something to help you find your center.", color: '#b91c1c' },
+    'Disgust': { emoji: '🤢', message: "Time for a palate cleanser. Let's refresh your mood with something pure.", color: '#15803d' },
+    'Fear': { emoji: '😨', message: "You are safe here. Let's find some soothing sounds to ground you.", color: '#0f766e' },
+    'Happy': { emoji: '😄', message: "Pure radiance! Let's celebrate this vibe with some uplifting hits.", color: '#a16207' },
+    'Neutral': { emoji: '😐', message: "Perfectly balanced. Ideal for deep focus or a gentle drift.", color: '#475569' },
+    'Sad': { emoji: '😢', message: "It's okay to feel this way. We've curated some comfort for your soul.", color: '#1d4ed8' },
+    'Surprise': { emoji: '😲', message: "What an unexpected spark! Let's match that energy with something bold.", color: '#0e7490' }
   };
 
   const currentMood = detectedMood?.emotion || 'Unknown';
-  const moodInfo = MOOD_DATA[currentMood] || { emoji: '🤔', message: 'Something went wrong, but we can still find some music for you.', color: '#ffffff' };
+  const moodInfo = MOOD_DATA[currentMood] || { emoji: '🤔', message: 'Something went wrong, but we can still find some music for you.', color: '#475569' };
 
   const handleViewRecommendations = () => {
     window.location.href = '/recommendations';
@@ -118,115 +118,64 @@ export default function MoodResultPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-hidden flex items-center justify-center tracking-tight">
-      {/* Animated gradient background / Floating circles with borders */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        {/* Top left circle */}
-        <div className="absolute top-20 left-10 h-40 w-40 rounded-full border-2 border-teal-500/30 opacity-60 animate-pulse"></div>
-        {/* Middle left large circle */}
-        <div className="absolute top-1/3 left-0 h-56 w-56 rounded-full border-2 border-teal-500/20 opacity-40" style={{ animation: 'float 20s ease-in-out infinite' }}></div>
-        {/* Bottom left circle */}
-        <div className="absolute bottom-20 left-20 h-32 w-32 rounded-full border-2 border-teal-500/25 opacity-50" style={{ animation: 'float 25s ease-in-out infinite 2s' }}></div>
-        {/* Right side large circle */}
-        <div className="absolute top-1/2 right-0 h-64 w-64 rounded-full border-2 border-cyan-500/25 opacity-45" style={{ animation: 'float 22s ease-in-out infinite 1s' }}></div>
-        {/* Top right small circle */}
-        <div className="absolute top-40 right-32 h-28 w-28 rounded-full border-2 border-teal-500/20 opacity-35 animate-pulse" style={{ animationDelay: '1s' }}></div>
-        
-        {/* Additional floating circles */}
-        {/* Far top left */}
-        <div className="absolute -top-10 -left-20 h-48 w-48 rounded-full border-2 border-teal-500/15 opacity-30" style={{ animation: 'float 28s ease-in-out infinite 3s' }}></div>
-        {/* Center bottom circle */}
-        <div className="absolute bottom-0 left-1/3 h-52 w-52 rounded-full border-2 border-cyan-500/20 opacity-35" style={{ animation: 'float 24s ease-in-out infinite 1.5s' }}></div>
-        {/* Bottom right corner */}
-        <div className="absolute bottom-10 right-20 h-36 w-36 rounded-full border-2 border-teal-500/25 opacity-45 animate-pulse" style={{ animationDelay: '0.5s' }}></div>
-        {/* Top center area */}
-        <div className="absolute -top-5 left-1/2 h-44 w-44 rounded-full border-2 border-cyan-500/15 opacity-25" style={{ animation: 'float 26s ease-in-out infinite 2.5s' }}></div>
-        {/* Right middle small circle */}
-        <div className="absolute top-1/4 right-10 h-24 w-24 rounded-full border-2 border-teal-500/30 opacity-50" style={{ animation: 'float 23s ease-in-out infinite 3.5s' }}></div>
-        {/* Far bottom left */}
-        <div className="absolute -bottom-10 left-1/4 h-40 w-40 rounded-full border-2 border-cyan-500/20 opacity-30 animate-pulse" style={{ animationDelay: '1.5s' }}></div>
-        {/* Left center medium circle */}
-        <div className="absolute top-1/2 -left-16 h-48 w-48 rounded-full border-2 border-teal-500/15 opacity-35" style={{ animation: 'float 27s ease-in-out infinite 1.2s' }}></div>
-      </div>
+    <main className="relative flex min-h-screen items-center justify-center overflow-y-auto bg-[#f3f8f6] px-4 py-5 text-slate-800">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,180,146,0.12),transparent_42%),linear-gradient(135deg,#f3f8f6,#edf5f2)]" />
 
-      {/* Main glassmorphic card */}
-      <div className={`relative z-10 w-full max-w-sm mx-4 transition-all duration-1000 origin-center ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
-        <div className="backdrop-blur-3xl bg-white/10 border-2 border-white/20 rounded-[2.5rem] p-6 md:p-8 shadow-2xl flex flex-col items-center text-center">
-          
-          {/* Emoji */}
-          <div className="mb-6">
-            <div className="text-6xl drop-shadow-2xl animate-float">
-              {moodInfo.emoji}
-            </div>
-          </div>
-
-          {/* Detected Mood Badge */}
-          <div className="mb-6">
-            <div className="backdrop-blur-xl bg-white/20 border-2 border-white/30 rounded-full px-6 py-2 shadow-lg">
-              <p className="text-xs md:text-sm font-bold text-white tracking-widest uppercase">Detected Mood: <span style={{ color: moodInfo.color }}>{currentMood}</span></p>
-            </div>
-          </div>
-
-          {/* Message */}
-          <p className="text-white/90 text-base md:text-lg mb-8 font-light leading-relaxed max-w-xs">
-            {moodInfo.message}
-          </p>
-
-          {/* Action Buttons */}
-          <div className="w-full space-y-3">
-            <button
-              onClick={handleViewRecommendations}
-              className="w-full bg-teal-600 hover:bg-teal-500 active:scale-[0.98] text-white rounded-2xl py-3 px-6 font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2 shadow-xl shadow-teal-500/30"
-            >
-              View Recommendations
-              <ArrowIcon className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={handleDetectAgain}
-              className="w-full backdrop-blur-xl bg-white/5 hover:bg-white/15 active:scale-[0.98] border-2 border-white/20 rounded-2xl py-3 px-6 font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2"
-            >
-              <RefreshIcon className="w-4 h-4 opacity-80" />
-              Detect Again
-            </button>
-          </div>
-
-          {detectedMood && (
-            <div className="mt-6 pt-4 border-t border-white/10 w-full">
-              <div className="flex justify-between items-center mb-3">
-                <p className="text-white/40 text-[9px] font-mono tracking-[0.2em] uppercase">Confidence: {detectedMood.confidence.toFixed(1)}%</p>
-                <div className="flex gap-1 text-xs">
-                  <span>{moodInfo.emoji}</span>
-                  <span className="text-white/60">Tailored for you</span>
-                </div>
-              </div>
-              
-              {/* Quick Suggestion */}
-              <div className="backdrop-blur-md bg-white/5 rounded-xl p-3 border border-white/10 text-left flex items-center gap-3 hover:bg-white/10 transition-all duration-300 cursor-pointer group" onClick={handleViewRecommendations}>
-                <div className="w-10 h-10 rounded-lg bg-teal-500/20 flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-110 transition-transform">
-                  {currentMood === 'Happy' ? '🎵' : currentMood === 'Sad' ? '📖' : currentMood === 'Angry' ? '🧘' : '🎬'}
-                </div>
-                <div className="min-w-0">
-                  <h4 className="text-xs font-bold text-white/90">Instant suggestion</h4>
-                  <p className="text-xs text-white/50 truncate">Based on your {currentMood.toLowerCase()} vibe</p>
-                </div>
-                <ArrowIcon className="w-3 h-3 text-white/30 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0" />
-              </div>
-            </div>
-          )}
+      <section className={`relative z-10 mx-auto flex w-full max-w-[340px] flex-col items-center rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-[0_16px_44px_rgba(27,65,56,0.12)] transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+        <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-4xl ring-1 ring-teal-100">
+          {moodInfo.emoji}
         </div>
-      </div>
 
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px) translateX(0px); }
-          33% { transform: translateY(-20px) translateX(10px); }
-          66% { transform: translateY(20px) translateX(-10px); }
-        }
-        .animate-float {
-          animation: float 4s ease-in-out infinite;
-        }
-      `}</style>
-    </div>
+        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-teal-700">Mood check-in result</p>
+        <h1 className="text-xl font-bold tracking-tight text-slate-900" style={{ color: moodInfo.color }}>
+          {currentMood}
+        </h1>
+        <p className="mt-2 max-w-xs text-xs leading-5 text-slate-600">
+          {moodInfo.message}
+        </p>
+
+        <div className="mt-4 w-full space-y-2">
+          <button
+            onClick={handleViewRecommendations}
+            className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100"
+          >
+            View Recommendations
+            <ArrowIcon className="h-4 w-4" />
+          </button>
+
+          <button
+            onClick={handleDetectAgain}
+            className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-teal-100"
+          >
+            <RefreshIcon className="h-4 w-4" />
+            Detect Again
+          </button>
+        </div>
+
+        {detectedMood && (
+          <div className="mt-4 w-full border-t border-slate-100 pt-3">
+            <div className="mb-2 flex items-center justify-between text-[10px] text-slate-500">
+              <span className="font-semibold uppercase tracking-wide">Confidence</span>
+              <span className="font-mono font-semibold text-slate-700">{detectedMood.confidence.toFixed(1)}%</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleViewRecommendations}
+              className="group flex w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-left transition hover:border-teal-200 hover:bg-teal-50"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-lg shadow-sm">
+                {currentMood === 'Happy' ? '🎵' : currentMood === 'Sad' ? '📖' : currentMood === 'Angry' ? '🧘' : '🎬'}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-bold text-slate-800">Instant suggestion</span>
+                <span className="block truncate text-[10px] text-slate-500">Based on your {currentMood.toLowerCase()} mood</span>
+              </span>
+              <ArrowIcon className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-teal-700" />
+            </button>
+          </div>
+        )}
+      </section>
+    </main>
   );
 }

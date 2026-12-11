@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { useRouter } from 'next/navigation';
 
 // Back Arrow Icon
@@ -28,26 +27,6 @@ const UploadIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
 
 export default function CameraAccessPage() {
   const router = useRouter();
-  const [isVisible, setIsVisible] = React.useState(false);
-  const [floatingElements, setFloatingElements] = React.useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
-
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVisible(true);
-
-      // Generate floating glassmorphic elements
-      const elements = Array.from({ length: 8 }, (_, i) => ({
-        id: i,
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        delay: Math.random() * 5,
-        duration: 15 + Math.random() * 10
-      }));
-      setFloatingElements(elements);
-    }, 100);
-
-    return () => clearTimeout(timer);
-  }, []);
 
   const handleCameraAccess = async () => {
     try {
@@ -96,113 +75,66 @@ export default function CameraAccessPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-hidden">
-      {/* Animated gradient background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
-      </div>
-
-      {/* Floating glassmorphic shapes */}
-      {floatingElements.map((el) => (
-        <div
-          key={el.id}
-          className="absolute w-32 h-32 rounded-full backdrop-blur-xl bg-white/5 border border-white/10"
-          style={{
-            left: el.left,
-            top: el.top,
-            animation: `float ${el.duration}s ease-in-out infinite`,
-            animationDelay: `${el.delay}s`
-          }}
-        />
-      ))}
-
-      {/* Content Wrapper with scaling */}
-      <div className="relative z-10 w-full h-full flex items-center justify-center scale-90 origin-center">
-        {/* Back Button - Top Left */}
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f3f8f6] px-4 py-5 text-slate-800">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,180,146,0.14),transparent_42%),linear-gradient(135deg,#f3f8f6,#edf5f2)]" />
+      <div className="relative z-10 w-full max-w-[380px]">
         <button
           onClick={handleBack}
-          className={`absolute top-6 left-6 z-20 backdrop-blur-xl bg-white/10 hover:bg-white/20 border-2 border-white/30 hover:border-white/40 rounded-xl p-3 transition-all duration-300 hover:scale-110 hover:shadow-xl hover:shadow-white/20 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10'}`}
+          className="absolute -top-12 left-0 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-teal-300 hover:text-teal-800"
           aria-label="Go back to login"
         >
-          <BackArrowIcon className="w-6 h-6 text-white" />
+          <BackArrowIcon className="h-4 w-4" />
+          Back
         </button>
 
-        {/* Main glassmorphic card */}
-        <div className={`relative z-10 w-full max-w-md transition-all duration-1000 ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
-          <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-shadow duration-300">
-
-            {/* Camera Icon */}
-            <div className="flex justify-center mb-6">
-              <div className="w-24 h-24 bg-gradient-to-br from-teal-500/30 to-cyan-500/30 rounded-full flex items-center justify-center backdrop-blur-lg border border-white/20">
-                <CameraIconCustom className="w-12 h-12 text-white" />
-              </div>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_16px_44px_rgba(27,65,56,0.12)] sm:p-6">
+          <div className="mb-4 flex justify-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 ring-1 ring-teal-100">
+              <CameraIconCustom className="h-7 w-7" />
             </div>
-
-            {/* Heading */}
-            <h1 className="text-3xl font-bold text-center mb-3 text-white">
-              Choose Your Method
-            </h1>
-
-            {/* Description */}
-            <p className="text-center text-white/70 mb-8 leading-relaxed text-sm">
-              How would you like to detect your mood today? Choose one of the options below to get started.
-            </p>
-
-            {/* Button Container */}
-            <div className="space-y-4">
-              {/* Allow Camera Access Button */}
-              <button
-                onClick={handleCameraAccess}
-                className="w-full backdrop-blur-lg bg-linear-to-r from-teal-500/80 to-cyan-500/80 hover:from-teal-600 hover:to-cyan-600 border border-white/20 rounded-xl py-3.5 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:shadow-teal-500/30 flex items-center justify-center gap-3 group"
-              >
-                <CameraIconCustom className="w-5 h-5" />
-                Detect via Camera
-              </button>
-
-              {/* Upload Image Button */}
-              <button
-                onClick={handleImageUpload}
-                className="w-full backdrop-blur-lg bg-white/5 hover:bg-white/10 border-2 border-white/30 hover:border-white/40 rounded-xl py-3.5 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-white/10 flex items-center justify-center gap-3 group"
-              >
-                <UploadIcon className="w-5 h-5 group-hover:translate-y-1 transition-transform duration-300" />
-                Upload Image Instead
-              </button>
-
-              {/* Mood Journal Button */}
-              <button
-                onClick={() => router.push('/journal')}
-                className="w-full backdrop-blur-lg bg-white/5 hover:bg-white/10 border-2 border-white/30 hover:border-white/40 rounded-xl py-3.5 px-6 font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-white/10 flex items-center justify-center gap-3 group"
-              >
-                <svg className="w-5 h-5 text-teal-300" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                </svg>
-                Write in Journal
-              </button>
-            </div>
-
-            {/* Privacy Notice */}
-            <p className="text-center text-white/50 text-xs mt-6 pt-6 border-t border-white/10 italic">
-              Your privacy is important. No sensitive data is stored on our servers.
-            </p>
           </div>
-        </div>
-      </div>
 
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% {
-            transform: translateY(0px) rotate(0deg);
-          }
-          33% {
-            transform: translateY(-30px) rotate(5deg);
-          }
-          66% {
-            transform: translateY(20px) rotate(-5deg);
-          }
-        }
-      `}</style>
-    </div>
+          <h1 className="mb-2 text-center text-2xl font-bold tracking-tight text-slate-900">
+            Choose Your Method
+          </h1>
+
+          <p className="mb-5 text-center text-xs leading-5 text-slate-600">
+            How would you like to detect your mood today? Choose one of the options below to get started.
+          </p>
+
+          <div className="space-y-2.5">
+            <button
+              onClick={handleCameraAccess}
+              className="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100"
+            >
+              <CameraIconCustom className="h-4 w-4" />
+              Detect via Camera
+            </button>
+
+            <button
+              onClick={handleImageUpload}
+              className="group flex min-h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 focus:outline-none focus:ring-4 focus:ring-teal-100"
+            >
+              <UploadIcon className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+              Upload Image Instead
+            </button>
+
+            <button
+              onClick={() => router.push('/journal')}
+              className="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 focus:outline-none focus:ring-4 focus:ring-teal-100"
+            >
+              <svg className="h-4 w-4 text-teal-700" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+              Write in Journal
+            </button>
+          </div>
+
+          <p className="mt-4 border-t border-slate-100 pt-3 text-center text-[11px] leading-4 text-slate-500">
+            Your privacy is important. No sensitive data is stored on our servers.
+          </p>
+        </section>
+      </div>
+    </main>
   );
 }
