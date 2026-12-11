@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 type ReminderId = 'hydrate' | 'posture' | 'movement';
@@ -67,8 +67,10 @@ export default function WellnessRemindersPage() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [now, setNow] = useState(0);
   const [notice, setNotice] = useState('');
+  const [alarmEnabled, setAlarmEnabled] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>('unsupported');
   const notifiedAt = useRef<Partial<Record<ReminderId, number>>>({});
+  const alarmAudioContext = useRef<AudioContext | null>(null);
 
   useEffect(() => {
     setNow(Date.now());
@@ -125,6 +127,38 @@ export default function WellnessRemindersPage() {
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => () => {
+    const audioContext = alarmAudioContext.current;
+    if (audioContext && audioContext.state !== 'closed') {
+      void audioContext.close();
+    }
+  }, []);
+
+  const playAlarm = useCallback(() => {
+    const audioContext = alarmAudioContext.current;
+    if (!alarmEnabled || !audioContext || audioContext.state !== 'running') return;
+
+    try {
+      [659.25, 880].forEach((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        const volume = audioContext.createGain();
+        const startsAt = audioContext.currentTime + index * 0.18;
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, startsAt);
+        volume.gain.setValueAtTime(0.0001, startsAt);
+        volume.gain.exponentialRampToValueAtTime(0.045, startsAt + 0.02);
+        volume.gain.exponentialRampToValueAtTime(0.0001, startsAt + 0.35);
+        oscillator.connect(volume);
+        volume.connect(audioContext.destination);
+        oscillator.start(startsAt);
+        oscillator.stop(startsAt + 0.36);
+      });
+    } catch (error) {
+      console.error('Unable to play the wellness reminder alarm:', error);
+      setNotice('A reminder is due, but its alarm sound could not be played.');
+    }
+  }, [alarmEnabled]);
+
   useEffect(() => {
     if (!now) return;
     const dueReminders = reminders.filter((reminder) =>
@@ -135,6 +169,7 @@ export default function WellnessRemindersPage() {
     );
     if (dueReminders.length === 0) return;
 
+    playAlarm();
     const dueTimes = new Map(dueReminders.map((reminder) => [reminder.id, reminder.nextReminderAt]));
     dueReminders.forEach((reminder) => {
       notifiedAt.current[reminder.id] = reminder.nextReminderAt ?? undefined;
@@ -156,7 +191,7 @@ export default function WellnessRemindersPage() {
         nextReminderAt: now + reminder.intervalMinutes * 60_000,
       };
     }));
-  }, [now, notificationPermission, reminders]);
+  }, [now, notificationPermission, reminders, playAlarm]);
 
   const toggleReminder = (id: ReminderId) => {
     const currentTime = Date.now();
@@ -214,6 +249,33 @@ export default function WellnessRemindersPage() {
     }
   };
 
+  const toggleAlarmSound = async () => {
+    if (alarmEnabled) {
+      setAlarmEnabled(false);
+      setNotice('Reminder alarm sound is off.');
+      return;
+    }
+
+    if (typeof window.AudioContext !== 'function') {
+      setNotice('This browser does not support alarm sound. In-page reminders will still work.');
+      return;
+    }
+
+    try {
+      const audioContext = alarmAudioContext.current ?? new window.AudioContext();
+      alarmAudioContext.current = audioContext;
+      await audioContext.resume();
+      if (audioContext.state !== 'running') {
+        throw new Error('The browser did not start the audio context.');
+      }
+      setAlarmEnabled(true);
+      setNotice('A gentle alarm sound will play when a reminder is due.');
+    } catch (error) {
+      console.error('Unable to enable the wellness reminder alarm:', error);
+      setNotice('Could not enable alarm sound. Check your browser audio settings and try again.');
+    }
+  };
+
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#f3f8f6] px-4 py-4 text-slate-800 sm:px-6 sm:py-5">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,180,146,0.12),transparent_42%),linear-gradient(135deg,#f3f8f6,#edf5f2)]" />
@@ -237,15 +299,29 @@ export default function WellnessRemindersPage() {
 
         <div className="mb-3 flex flex-col items-start justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm sm:flex-row sm:items-center">
           <p className="text-xs leading-5 text-slate-600">
-            Reminders run while this page is open. Your preferences are saved on this device.
+            Keep this page open for reminders and alarms. Your reminder preferences are saved on this device.
           </p>
-          <button
-            type="button"
-            onClick={enableNotifications}
-            className="shrink-0 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
-          >
-            {notificationPermission === 'granted' ? 'Desktop notifications on' : 'Enable desktop notifications'}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={toggleAlarmSound}
+              aria-pressed={alarmEnabled}
+              className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                alarmEnabled
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                  : 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100'
+              }`}
+            >
+              {alarmEnabled ? 'Alarm sound on' : 'Enable alarm sound'}
+            </button>
+            <button
+              type="button"
+              onClick={enableNotifications}
+              className="shrink-0 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+            >
+              {notificationPermission === 'granted' ? 'Desktop notifications on' : 'Enable desktop notifications'}
+            </button>
+          </div>
         </div>
 
         {notice && (
@@ -327,7 +403,7 @@ export default function WellnessRemindersPage() {
         </section>
 
         <p className="mt-3 text-center text-[10px] leading-4 text-slate-500">
-          Choose an interval from 1 to 240 minutes. Desktop notifications are optional; reminders also appear on this page.
+          Choose an interval from 1 to 240 minutes. Alarm sound and desktop notifications are optional; reminders also appear on this page.
         </p>
       </div>
     </main>
