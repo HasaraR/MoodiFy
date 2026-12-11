@@ -31,7 +31,6 @@ export default function JournalPage() {
   const router = useRouter();
   const { user } = useAuth();
   const [isVisible, setIsVisible] = useState(false);
-  const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [text, setText] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<{ emotion: string; confidence: number; summary: string } | null>(null);
@@ -39,14 +38,6 @@ export default function JournalPage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsVisible(true);
-      const elements = Array.from({ length: 6 }, (_, i) => ({
-        id: i,
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        delay: Math.random() * 5,
-        duration: 15 + Math.random() * 10
-      }));
-      setFloatingElements(elements);
     }, 100);
     return () => clearTimeout(timer);
   }, []);
@@ -115,99 +106,88 @@ export default function JournalPage() {
   };
 
   return (
-    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-y-auto overflow-x-hidden">
-      {/* Background Elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
-      </div>
+    <main className="relative min-h-screen overflow-x-hidden bg-[#f3f8f6] px-4 py-5 text-slate-800 sm:px-6 sm:py-7">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,180,146,0.12),transparent_42%),linear-gradient(135deg,#f3f8f6,#edf5f2)]" />
 
-      {floatingElements.map((el) => (
-        <div key={el.id} className="absolute w-32 h-32 rounded-full backdrop-blur-xl bg-white/5 border border-white/10" style={{ left: el.left, top: el.top, animation: `float ${el.duration}s ease-in-out infinite`, animationDelay: `${el.delay}s` }} />
-      ))}
-
-      <div className="relative z-10 max-w-4xl mx-auto px-6 py-12">
-        <div className={`transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'}`}>
-          <button onClick={() => router.back()} className="mb-8 flex items-center gap-2 text-white/60 hover:text-white transition-colors">
+      <div className="relative z-10 mx-auto w-full max-w-[720px]">
+        <header className={`mb-4 transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}`}>
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="mb-3 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-teal-300 hover:text-teal-800"
+          >
             ← Back
           </button>
-          <h1 className="text-5xl font-bold mb-4 flex items-center gap-4">
-            Mood Journal <PencilIcon className="w-10 h-10 text-teal-" />
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-teal-700">A moment for you</p>
+          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Mood Journal <PencilIcon className="h-6 w-6 text-teal-700" />
           </h1>
-          <p className="text-xl text-white/70 mb-8">Write about your day, your feelings, or just whatever is on your mind. Our AI will help identify your mood.</p>
-        </div>
+          <p className="mt-1.5 max-w-2xl text-xs leading-5 text-slate-600">
+            Write about your day or what is on your mind. Your journal entry helps identify your mood.
+          </p>
+        </header>
 
-        <div className={`backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <section className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_12px_34px_rgba(27,65,56,0.09)] transition-all duration-700 delay-100 sm:p-5 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+          <label htmlFor="journal-entry" className="mb-2 block text-xs font-semibold text-slate-700">
+            Your journal entry
+          </label>
           <textarea
+            id="journal-entry"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="How are you feeling today?"
-            className="w-full h-64 bg-white/5 border-2 border-white/10 rounded-2xl p-6 text-xl text-white placeholder-white/30 focus:outline-none focus:border-teal-500/ transition-all resize-none mb-6"
+            className="mb-3 h-48 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-800 placeholder-slate-400 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-50"
           />
 
-          <div className="flex justify-between items-center">
-            <p className="text-white/40 text-sm">{text.length < 10 ? 'Write at least 10 characters' : `${text.length} characters`}</p>
+          <div className="flex flex-col-reverse items-start justify-between gap-3 sm:flex-row sm:items-center">
+            <p className={`text-xs ${text.length < 10 ? 'text-slate-500' : 'text-slate-600'}`} aria-live="polite">
+              {text.length < 10 ? 'Write at least 10 characters' : `${text.length} characters`}
+            </p>
             <button
+              type="button"
               onClick={handleAnalyze}
               disabled={isAnalyzing || text.length < 10}
-              className="group relative px-10 py-4 backdrop-blur-xl bg-teal-500/ border-2 border-teal-500/ rounded-2xl text-xl font-semibold hover:bg-teal-500/ transition-all duration-300 hover:transform hover:scale-105 disabled:opacity-50 flex items-center gap-3"
+              className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isAnalyzing ? (
                 <>
-                  <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-white"></div>
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></div>
                   Analyzing...
                 </>
               ) : (
                 <>
-                  <SparklesIcon className="w-6 h-6" />
+                  <SparklesIcon className="h-4 w-4" />
                   Analyze Mood
                 </>
               )}
             </button>
           </div>
-        </div>
+        </section>
 
         {analysisResult && (
-          <div className="mt-8 grid md:grid-cols-2 gap-6 animate-fadeIn">
-            <div className="backdrop-blur-xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 flex flex-col items-center justify-center text-center">
-              <span className="text-white/60 text-sm uppercase tracking-widest mb-4">Detected Emotion</span>
-              <span className="text-7xl mb-4">{EMOJIS[analysisResult.emotion] || '🤔'}</span>
-              <h2 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal- to-cyan-">
-                {analysisResult.emotion}
-              </h2>
-            </div>
-            
-            <div className="backdrop-blur-xl bg-white/10 border-2 border-white/20 rounded-3xl p-8 flex flex-col justify-center">
-              <span className="text-white/60 text-sm uppercase tracking-widest mb-4">AI Insights</span>
-              <p className="text-xl text-white/90 italic leading-relaxed mb-8">
+          <div className="mt-4 grid gap-3 md:grid-cols-[0.8fr_1.2fr]">
+            <section className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Detected emotion</span>
+              <span className="my-2 text-5xl">{EMOJIS[analysisResult.emotion] || '🤔'}</span>
+              <h2 className="text-xl font-bold text-teal-800">{analysisResult.emotion}</h2>
+            </section>
+
+            <section className="flex flex-col justify-center rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-teal-700">AI insights</span>
+              <p className="my-2 text-sm leading-6 text-slate-700">
                 &quot;{analysisResult.summary}&quot;
               </p>
               <button
+                type="button"
                 onClick={() => router.push('/recommendations')}
-                className="w-full py-4 bg-linear-to-r from-teal- to-cyan- rounded-xl font-bold text-lg hover:shadow-2xl hover:shadow-teal-500/ transition-all active:scale-95"
+                className="flex min-h-10 w-full items-center justify-center rounded-lg bg-teal-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100"
               >
                 See Recommendations
               </button>
-            </div>
+            </section>
           </div>
         )}
       </div>
-
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          33% { transform: translateY(-30px) rotate(5deg); }
-          66% { transform: translateY(20px) rotate(-5deg); }
-        }
-        .animate-fadeIn {
-          animation: fadeIn 0.8s ease-out forwards;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
-    </div>
+    </main>
   );
 }
