@@ -125,9 +125,9 @@ function FeedbackContent() {
       <div className="pointer-events-none absolute -left-24 top-20 h-72 w-72 rounded-full bg-[#bfe7dc]/45 blur-3xl" />
       <div className="pointer-events-none absolute -right-28 bottom-10 h-80 w-80 rounded-full bg-[#dcecb8]/55 blur-3xl" />
 
-      <div className={`relative mx-auto flex min-h-[calc(100vh-2rem)] max-w-[408px] items-center justify-center transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
+      <div className={`relative mx-auto flex min-h-[calc(100vh-2rem)] max-w-3xl items-center justify-center transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
         <section className="w-full overflow-hidden rounded-[22px] border border-[#dfe9e5] bg-white shadow-[0_18px_50px_rgba(35,74,64,0.12)]">
-          <div className="flex items-center justify-between border-b border-[#edf2f0] px-4 py-2.5">
+          <div className="flex items-center justify-between border-b border-[#edf2f0] px-5 py-3 sm:px-7">
             <div className="flex items-center gap-2">
               <div className="relative h-9 w-9 shrink-0">
                 <Image
@@ -155,7 +155,7 @@ function FeedbackContent() {
           </div>
 
           {isSubmitted ? (
-            <div className="px-5 py-8 text-center">
+            <div className="mx-auto max-w-md px-5 py-8 text-center sm:py-12">
               <span aria-hidden="true" className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#daf1e8] text-2xl text-[#236d5a]">✓</span>
               <h1 className="mt-3 text-lg font-bold text-[#17352f]">Thanks for your feedback</h1>
               <p className="mt-1 text-xs leading-5 text-[#71827d]">
@@ -179,7 +179,7 @@ function FeedbackContent() {
               </div>
             </div>
           ) : (
-          <div className="px-4 py-4">
+          <div className="px-5 py-5 sm:px-7 sm:py-6">
             <div className="mb-3 text-center">
               <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#5c927f]">Quick check-in</p>
               <h1 className="text-[21px] font-bold leading-tight text-[#17352f]">
@@ -190,6 +190,8 @@ function FeedbackContent() {
               </p>
             </div>
 
+            <div className="grid gap-4 md:grid-cols-2 md:gap-6">
+            <div>
             <fieldset className="mb-3">
               <legend className="mb-1.5 text-xs font-bold text-[#31584e]">Was it helpful?</legend>
               <div className="grid grid-cols-2 gap-2">
@@ -245,6 +247,7 @@ function FeedbackContent() {
                 </div>
               </div>
             </fieldset>
+            </div>
 
             <div className="mb-3">
               <label htmlFor="feedback-comment" className="mb-1.5 block text-xs font-bold text-[#31584e]">
@@ -261,6 +264,7 @@ function FeedbackContent() {
                 className="w-full resize-y rounded-xl border border-[#e0e9e6] bg-[#fafcfb] p-3 text-xs leading-5 text-[#17352f] outline-none transition placeholder:text-[#9aa9a4] focus:border-[#62a990] focus:bg-white focus:ring-4 focus:ring-[#eaf6f1]"
               />
               <p className="mt-1 text-right text-[10px] text-[#91a09b]">{comment.length}/500</p>
+            </div>
             </div>
 
             {submitError && (

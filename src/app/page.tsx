@@ -48,6 +48,20 @@ const ShieldIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
   </svg>
 );
 
+const DropletIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 2.75S5.75 10 5.75 14.5a6.25 6.25 0 0012.5 0C18.25 10 12 2.75 12 2.75z" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9.25 15.25a2.75 2.75 0 002.75 2.75" />
+  </svg>
+);
+
+const LeafIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M20.5 3.5C12 3.5 5.5 5.25 4 11.25c-.9 3.6 1.15 6.25 4.5 6.25 6.1 0 10.8-5.8 12-14z" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M3.5 21c3-5.25 6.75-8.75 12-11.5M8.25 17.5l-.5-4M12 14l3.75.25" />
+  </svg>
+);
+
 export default function HomePage() {
   const router = useRouter();
   const [isVisible, setIsVisible] = useState(false);
@@ -177,7 +191,9 @@ export default function HomePage() {
               onClick={() => router.push('/wellness-reminders')}
               className="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-teal-100"
             >
-              <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-50 text-lg" aria-hidden="true">💧</span>
+              <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700" aria-hidden="true">
+                <DropletIcon className="h-5 w-5" />
+              </span>
               <span className="block text-sm font-bold text-slate-900">Wellness reminders</span>
               <span className="mt-1 block text-xs leading-4 text-slate-600">Hydrate, reset posture, and move throughout the day.</span>
             </button>
@@ -188,7 +204,9 @@ export default function HomePage() {
               onClick={() => router.push('/stress-management')}
               className="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-teal-100"
             >
-              <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-lg" aria-hidden="true">🌿</span>
+              <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700" aria-hidden="true">
+                <LeafIcon className="h-5 w-5" />
+              </span>
               <span className="block text-sm font-bold text-slate-900">Stress management</span>
               <span className="mt-1 block text-xs leading-4 text-slate-600">Breathing, mindfulness, and personalized breaks.</span>
             </button>
