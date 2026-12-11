@@ -42,6 +42,7 @@ interface MoodSession {
   source: 'face' | 'journal';
   journalText?: string;
   journalSummary?: string;
+  feedbackComment?: string;
 }
 
 type MoodSourceFilter = 'all' | 'face' | 'journal';
@@ -94,7 +95,8 @@ export default function MoodHistoryPage() {
             timestamp_ms: e.timestamp.getTime(),
             source: e.source,
             journalText: e.journalText,
-            journalSummary: e.journalSummary
+            journalSummary: e.journalSummary,
+            feedbackComment: e.feedbackComment,
           }));
           setSessions(mapped);
         } catch (err) {
@@ -113,6 +115,7 @@ export default function MoodHistoryPage() {
             source?: 'face' | 'journal';
             journalText?: string;
             journalSummary?: string;
+            feedbackComment?: string;
           }
           const localData: LocalData[] = JSON.parse(
             localStorage.getItem('mood_history_local') || '[]'
@@ -131,7 +134,8 @@ export default function MoodHistoryPage() {
                 timestamp_ms: dateObj.getTime(),
                 source: item.source || 'face',
                 journalText: item.journalText,
-                journalSummary: item.journalSummary
+                journalSummary: item.journalSummary,
+                feedbackComment: item.feedbackComment,
               };
             })
             .sort((a, b) => (b.timestamp_ms || 0) - (a.timestamp_ms || 0));
@@ -175,6 +179,7 @@ export default function MoodHistoryPage() {
           session.date,
           session.time,
           session.journalSummary,
+          session.feedbackComment,
         ].some((value) => value?.toLocaleLowerCase().includes(normalizedQuery));
       })
       .sort((first, second) => {
@@ -266,7 +271,7 @@ export default function MoodHistoryPage() {
         { title: 'Mood', width: 36 },
         { title: 'Rating', width: 19 },
         { title: 'Source', width: 32 },
-        { title: 'Journal summary', width: pageWidth - margin * 2 - 141 },
+        { title: 'Notes', width: pageWidth - margin * 2 - 141 },
       ];
       let replacedSpecialCharacters = false;
       const safePdfText = (value: string | number) => {
@@ -310,7 +315,9 @@ export default function MoodHistoryPage() {
           session.rawEmotion,
           session.rating ? `${session.rating} / 5` : 'Not rated',
           session.source === 'journal' ? 'Journal' : 'Mood check-in',
-          session.journalSummary || '-',
+          [session.journalSummary, session.feedbackComment ? `Feedback: ${session.feedbackComment}` : '']
+            .filter(Boolean)
+            .join(' | ') || '-',
         ].map(safePdfText);
         const summaryLines = pdf.splitTextToSize(row[5], columns[5].width - 4) as string[];
         const rowHeight = Math.max(9, summaryLines.length * 3.8 + 4);
@@ -652,6 +659,11 @@ export default function MoodHistoryPage() {
                       {session.journalSummary && (
                         <p className="mt-0.5 line-clamp-1 text-[10px] font-normal italic text-slate-500">
                           &quot;{session.journalSummary}&quot;
+                        </p>
+                      )}
+                      {session.feedbackComment && (
+                        <p className="mt-0.5 line-clamp-1 text-[10px] font-normal text-teal-800">
+                          Feedback: {session.feedbackComment}
                         </p>
                       )}
                     </div>

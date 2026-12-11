@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import Image from 'next/image';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from "@/context/AuthContext";
 import { updateMoodFeedback } from "@/lib/moodHistory";
 
@@ -32,14 +32,25 @@ const StarIcon = ({ className = "w-12 h-12", filled = false }: { className?: str
 );
 
 function FeedbackContent() {
+  const router = useRouter();
   const [isVisible, setIsVisible] = useState(false);
   const [helpful, setHelpful] = useState<boolean | null>(null);
   const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitted, setIsSubmitted] = useState(false);
   
   const searchParams = useSearchParams();
-  const title = searchParams.get('title') || 'this recommendation';
-  const { user } = useAuth();
+  const title = (searchParams.get('title') || 'this recommendation').trim().slice(0, 160) || 'this recommendation';
+  const { user, loading } = useAuth();
+  const ratingLabels: Record<number, string> = {
+    1: 'Not for me',
+    2: 'Needs improvement',
+    3: 'It was okay',
+    4: 'Good experience',
+    5: 'Excellent',
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -50,20 +61,28 @@ function FeedbackContent() {
   }, []);
 
   const handleSubmit = async () => {
+    if (helpful === null || rating < 1 || rating > 5 || isSubmitting) return;
     setIsSubmitting(true);
+    setSubmitError('');
     try {
       const lastId = sessionStorage.getItem('lastMoodHistoryId');
+      if (!lastId) {
+        throw new Error('No mood check-in is linked to this feedback. Start a mood check-in before submitting.');
+      }
 
       if (lastId && lastId.startsWith('local_')) {
         // ── Guest mode: update localStorage entry ──
-        const localData = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
-        const idx = localData.findIndex((item: { id: string }) => item.id === lastId);
-        if (idx > -1) {
-          localData[idx].rating = rating;
-          localData[idx].wasHelpful = helpful;
-          localData[idx].recommendationRated = title;
-          localStorage.setItem('mood_history_local', JSON.stringify(localData));
-        }
+        const localData: unknown = JSON.parse(localStorage.getItem('mood_history_local') || '[]');
+        if (!Array.isArray(localData)) throw new Error('Saved mood history has an unexpected format.');
+        const entry = localData.find((item): item is Record<string, unknown> =>
+          typeof item === 'object' && item !== null && 'id' in item && item.id === lastId
+        );
+        if (!entry) throw new Error('The linked mood check-in could not be found on this device.');
+        entry.rating = rating;
+        entry.wasHelpful = helpful;
+        entry.recommendationRated = title;
+        entry.feedbackComment = comment.trim();
+        localStorage.setItem('mood_history_local', JSON.stringify(localData));
       } else if (lastId && user) {
         // ── Logged-in user: update Firestore document ──
         await updateMoodFeedback({
@@ -71,32 +90,42 @@ function FeedbackContent() {
           rating,
           wasHelpful: helpful,
           recommendationRated: title,
+          feedbackComment: comment,
         });
-      } else if (!user) {
-        alert('Please log in to submit feedback.');
-        setIsSubmitting(false);
-        return;
+      } else {
+        throw new Error(loading
+          ? 'Your sign-in is still loading. Please try submitting again.'
+          : 'Please sign in with the account linked to this mood check-in.');
       }
 
-      console.log('Feedback submitted successfully');
-      window.location.href = '/mood_history';
+      try {
+        sessionStorage.removeItem('lastMoodHistoryId');
+      } catch (storageError) {
+        console.error('Unable to clear the completed feedback session:', storageError);
+      }
+      setIsSubmitted(true);
     } catch (error) {
       console.error('Error submitting feedback:', error);
-      alert('There was an error saving your feedback. Please try again.');
+      const specificMessages = ['No mood check-in', 'The linked mood check-in', 'Your sign-in', 'Please sign in'];
+      const specificError = error instanceof Error && specificMessages.some((prefix) => error.message.startsWith(prefix));
+      setSubmitError(specificError && error instanceof Error
+        ? error.message
+        : 'There was an error saving your feedback. Please try again.');
+    } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleClose = () => {
-    window.location.href = '/recommendations';
+    router.push('/recommendations');
   };
 
   return (
-    <main className="relative h-screen min-h-0 overflow-hidden bg-[#f5f8f7] px-0 py-0 text-[#17352f]">
+    <main className="relative min-h-screen overflow-x-hidden bg-[#f5f8f7] px-4 py-4 text-[#17352f]">
       <div className="pointer-events-none absolute -left-24 top-20 h-72 w-72 rounded-full bg-[#bfe7dc]/45 blur-3xl" />
       <div className="pointer-events-none absolute -right-28 bottom-10 h-80 w-80 rounded-full bg-[#dcecb8]/55 blur-3xl" />
 
-      <div className={`relative mx-auto flex h-full max-w-[408px] items-center justify-center transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
+      <div className={`relative mx-auto flex min-h-[calc(100vh-2rem)] max-w-[408px] items-center justify-center transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
         <section className="w-full overflow-hidden rounded-[22px] border border-[#dfe9e5] bg-white shadow-[0_18px_50px_rgba(35,74,64,0.12)]">
           <div className="flex items-center justify-between border-b border-[#edf2f0] px-4 py-2.5">
             <div className="flex items-center gap-2">
@@ -125,6 +154,31 @@ function FeedbackContent() {
             </button>
           </div>
 
+          {isSubmitted ? (
+            <div className="px-5 py-8 text-center">
+              <span aria-hidden="true" className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#daf1e8] text-2xl text-[#236d5a]">✓</span>
+              <h1 className="mt-3 text-lg font-bold text-[#17352f]">Thanks for your feedback</h1>
+              <p className="mt-1 text-xs leading-5 text-[#71827d]">
+                Your rating has been saved with this mood check-in.
+              </p>
+              <div className="mt-5 grid gap-2">
+                <button
+                  type="button"
+                  onClick={() => router.push('/mood_history')}
+                  className="min-h-10 rounded-xl bg-[#277d68] px-4 text-xs font-bold text-white transition hover:bg-[#226d5b]"
+                >
+                  View mood history
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="min-h-10 rounded-xl border border-[#dde7e3] bg-white px-4 text-xs font-semibold text-[#60736d] transition hover:bg-[#f6faf8]"
+                >
+                  Back to recommendations
+                </button>
+              </div>
+            </div>
+          ) : (
           <div className="px-4 py-4">
             <div className="mb-3 text-center">
               <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#5c927f]">Quick check-in</p>
@@ -142,6 +196,7 @@ function FeedbackContent() {
                 <button
                   type="button"
                   onClick={() => setHelpful(true)}
+                  disabled={isSubmitting}
                   aria-pressed={helpful === true}
                   className={`flex min-h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold transition-all focus:outline-none focus:ring-4 focus:ring-[#cdebe1] ${helpful === true ? 'border-[#62a990] bg-[#daf1e8] text-[#236d5a] shadow-[0_8px_20px_rgba(58,139,116,0.12)]' : 'border-[#dde7e3] bg-[#fbfcfb] text-[#60736d] hover:border-[#b7d3c8] hover:bg-[#f6faf8]'}`}
                 >
@@ -151,6 +206,7 @@ function FeedbackContent() {
                 <button
                   type="button"
                   onClick={() => setHelpful(false)}
+                  disabled={isSubmitting}
                   aria-pressed={helpful === false}
                   className={`flex min-h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold transition-all focus:outline-none focus:ring-4 focus:ring-[#f0d7c8] ${helpful === false ? 'border-[#dda98a] bg-[#fff0e6] text-[#9a5d3c] shadow-[0_8px_20px_rgba(154,93,60,0.10)]' : 'border-[#dde7e3] bg-[#fbfcfb] text-[#60736d] hover:border-[#ddbba5] hover:bg-[#fffaf7]'}`}
                 >
@@ -170,6 +226,7 @@ function FeedbackContent() {
                       role="radio"
                       aria-checked={rating === star}
                       aria-label={`${star} out of 5 stars`}
+                      disabled={isSubmitting}
                       key={star}
                       onClick={() => setRating(star)}
                       className={`rounded-lg p-0.5 transition-all duration-200 hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-[#f1dfab] ${star <= rating ? 'text-[#d99a34]' : 'text-[#cbd5d1] hover:text-[#e1bd75]'}`}
@@ -183,25 +240,49 @@ function FeedbackContent() {
                 </div>
                 <div className="mt-1 flex items-center justify-between px-1 text-[10px] font-medium text-[#91a09b]">
                   <span>Not helpful</span>
-                  <span>{rating > 0 ? `${rating}/5` : 'Select a rating'}</span>
+                  <span aria-live="polite">{rating > 0 ? `${rating}/5 · ${ratingLabels[rating]}` : 'Select a rating'}</span>
                   <span>Excellent</span>
                 </div>
               </div>
             </fieldset>
 
+            <div className="mb-3">
+              <label htmlFor="feedback-comment" className="mb-1.5 block text-xs font-bold text-[#31584e]">
+                Anything else to share? <span className="font-normal text-[#91a09b]">(optional)</span>
+              </label>
+              <textarea
+                id="feedback-comment"
+                value={comment}
+                maxLength={500}
+                disabled={isSubmitting}
+                onChange={(event) => setComment(event.currentTarget.value)}
+                placeholder="What did you like, or what could be better?"
+                rows={3}
+                className="w-full resize-y rounded-xl border border-[#e0e9e6] bg-[#fafcfb] p-3 text-xs leading-5 text-[#17352f] outline-none transition placeholder:text-[#9aa9a4] focus:border-[#62a990] focus:bg-white focus:ring-4 focus:ring-[#eaf6f1]"
+              />
+              <p className="mt-1 text-right text-[10px] text-[#91a09b]">{comment.length}/500</p>
+            </div>
+
+            {submitError && (
+              <p role="alert" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-800">
+                {submitError}
+              </p>
+            )}
+
             <button
               type="button"
               onClick={handleSubmit}
-              disabled={helpful === null || rating === 0 || isSubmitting}
+              disabled={helpful === null || rating === 0 || isSubmitting || loading}
               className="min-h-11 w-full rounded-xl bg-[#277d68] px-4 text-sm font-bold text-white shadow-[0_10px_20px_rgba(39,125,104,0.20)] transition-all hover:bg-[#226d5b] hover:shadow-[0_12px_24px_rgba(39,125,104,0.24)] disabled:cursor-not-allowed disabled:bg-[#aabbb6] disabled:shadow-none focus:outline-none focus:ring-4 focus:ring-[#cdebe1]"
             >
-              {isSubmitting ? 'Saving your feedback...' : 'Submit feedback'}
+              {isSubmitting ? 'Saving your feedback...' : loading ? 'Checking sign-in...' : 'Submit feedback'}
             </button>
 
             <p className="mt-2 text-center text-[10px] text-[#9aa9a4]">
               Your feedback helps improve future recommendations.
             </p>
           </div>
+          )}
         </section>
       </div>
     </main>

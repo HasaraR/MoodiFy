@@ -4,6 +4,31 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
+type RecentMood = {
+  emotion: string;
+  confidence?: number;
+};
+
+const MOOD_EMOJIS: Record<string, string> = {
+  Angry: '😠',
+  Disgust: '🤢',
+  Fear: '😨',
+  Happy: '😊',
+  Neutral: '😐',
+  Sad: '😔',
+  Surprise: '😲',
+};
+
+function getRecentMood(value: unknown): RecentMood | null {
+  if (typeof value !== 'object' || value === null || !('emotion' in value) || typeof value.emotion !== 'string') {
+    return null;
+  }
+  const confidence = 'confidence' in value && typeof value.confidence === 'number' && Number.isFinite(value.confidence)
+    ? Math.min(100, Math.max(0, value.confidence))
+    : undefined;
+  return { emotion: value.emotion, confidence };
+}
+
 // Custom SVG Icons
 const HeartIcon = ({ className = "w-6 h-6", strokeWidth = 2 }: { className?: string; strokeWidth?: number }) => (
   <svg className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -26,6 +51,7 @@ const ShieldIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
 export default function HomePage() {
   const router = useRouter();
   const [isVisible, setIsVisible] = useState(false);
+  const [recentMood, setRecentMood] = useState<RecentMood | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -33,6 +59,34 @@ export default function HomePage() {
     }, 100);
 
     return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const storedResult = window.sessionStorage.getItem('moodResults');
+        if (storedResult) {
+          const parsed: unknown = JSON.parse(storedResult);
+          const result = Array.isArray(parsed) ? getRecentMood(parsed[0]) : null;
+          if (result) {
+            setRecentMood(result);
+            return;
+          }
+        }
+
+        const localHistory: unknown = JSON.parse(window.localStorage.getItem('mood_history_local') || '[]');
+        if (Array.isArray(localHistory)) {
+          const latestEntry = [...localHistory].reverse()
+            .map(getRecentMood)
+            .find((entry): entry is RecentMood => entry !== null);
+          if (latestEntry) setRecentMood(latestEntry);
+        }
+      } catch (error) {
+        console.error('Unable to load the latest mood check-in:', error);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (
@@ -81,13 +135,17 @@ export default function HomePage() {
             </button>
 
             {/* Card 2 - Personalized Content */}
-            <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <button
+              type="button"
+              onClick={() => router.push('/recommendations')}
+              className="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-teal-100"
+            >
                 <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
                   <HeartIcon className="h-4 w-4" />
                 </div>
-                <h2 className="text-sm font-bold text-slate-900">Personalized content</h2>
-                <p className="mt-1 text-xs leading-4 text-slate-600">Recommendations tailored to your mood.</p>
-            </article>
+                <span className="block text-sm font-bold text-slate-900">Personalized content</span>
+                <span className="mt-1 block text-xs leading-4 text-slate-600">Recommendations tailored to your mood.</span>
+            </button>
 
             {/* Card 3 - Mood Journaling */}
             <button
@@ -136,7 +194,41 @@ export default function HomePage() {
             </button>
           </div>
 
-          {/* Glassmorphic CTA Button */}
+          {recentMood && (
+            <section aria-label="Latest mood check-in" className={`mb-4 w-full rounded-2xl border border-teal-100 bg-white p-4 shadow-sm transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3">
+                  <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-2xl">
+                    {MOOD_EMOJIS[recentMood.emotion] || '🤔'}
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-teal-700">Your latest check-in</p>
+                    <p className="mt-0.5 text-sm font-bold text-slate-900">{recentMood.emotion}</p>
+                    {recentMood.confidence !== undefined && (
+                      <p className="text-[10px] text-slate-500">AI estimate: {recentMood.confidence.toFixed(1)}%</p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => router.push('/recommendations')}
+                    className="flex-1 rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-teal-800 sm:flex-none"
+                  >
+                    Recommendations
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push('/mood_history')}
+                    className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:flex-none"
+                  >
+                    History
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
           <button
             type="button"
             onClick={() => router.push('/loginpage')}

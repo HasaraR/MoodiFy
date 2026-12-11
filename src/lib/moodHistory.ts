@@ -33,6 +33,7 @@ export interface MoodHistoryEntry {
   rating: number;
   wasHelpful?: boolean | null;
   recommendationRated?: string;
+  feedbackComment?: string;
   source: 'face' | 'journal';
   journalText?: string;
   journalSummary?: string;
@@ -52,6 +53,7 @@ export interface UpdateFeedbackPayload {
   rating: number;
   wasHelpful: boolean | null;
   recommendationRated: string;
+  feedbackComment?: string;
 }
 
 // ─── Write ─────────────────────────────────────────────────────────────────
@@ -85,6 +87,7 @@ export async function updateMoodFeedback(payload: UpdateFeedbackPayload): Promis
     rating: payload.rating,
     wasHelpful: payload.wasHelpful,
     recommendationRated: payload.recommendationRated,
+    feedbackComment: payload.feedbackComment?.trim() || null,
   });
 }
 
@@ -121,6 +124,7 @@ export async function fetchMoodHistory(
       rating: data.rating ?? 0,
       wasHelpful: data.wasHelpful ?? null,
       recommendationRated: data.recommendationRated ?? null,
+      feedbackComment: data.feedbackComment || undefined,
       source: data.source || 'face',
       journalText: data.journalText || undefined,
       journalSummary: data.journalSummary || undefined,
