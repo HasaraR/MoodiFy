@@ -105,44 +105,45 @@ export default function ChatBot() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end sm:bottom-5 sm:right-5">
       {/* Chat Window */}
       {isOpen && (
-        <div className="mb-4 w-80 md:w-96 h-[500px] flex flex-col backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <div className="mb-3 flex h-[400px] w-[min(307px,calc(100vw-32px))] flex-col overflow-hidden rounded-[22px] border border-slate-200 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.20)] animate-in fade-in slide-in-from-bottom-4 duration-300 sm:h-[400px] sm:w-[307px]">
           {/* Header */}
-          <div className="px-6 py-4 bg-white/10 border-b border-white/10 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-teal-500 to-cyan-500 flex items-center justify-center">
-                <ChatIcon className="w-5 h-5 text-white" />
+          <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-cyan-500 shadow-sm">
+                <ChatIcon className="h-4 w-4 text-white" />
               </div>
               <div>
-                <h3 className="font-semibold text-white">MoodiFy AI</h3>
-                <div className="flex items-center gap-1.5">
-                  <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                  <span className="text-[10px] text-white/60 uppercase tracking-wider">Online</span>
+                <h3 className="text-sm font-bold text-slate-800">MoodiFy AI</h3>
+                <div className="mt-0.5 flex items-center gap-1.5">
+                  <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">Online</span>
                 </div>
               </div>
             </div>
             <button 
               onClick={() => setIsOpen(false)}
-              className="text-white/60 hover:text-white transition-colors"
+              aria-label="Close chat"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700"
             >
-              <CloseIcon className="w-6 h-6" />
+              <CloseIcon className="h-4 w-4" />
             </button>
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-4 scrollbar-thin scrollbar-thumb-white/10">
+          <div className="flex-1 space-y-3 overflow-y-auto bg-white px-4 py-4 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-200">
             {messages.map((msg, i) => (
               <div
                 key={i}
                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm whitespace-pre-wrap ${
+                  className={`max-w-[82%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13px] leading-5 ${
                     msg.role === 'user'
-                      ? 'bg-teal-600/40 border border-teal-400/30 text-white rounded-tr-none'
-                      : 'bg-white/10 border border-white/20 text-white/90 rounded-tl-none'
+                      ? 'rounded-br-md border border-teal-600 bg-teal-600 text-white'
+                      : 'rounded-bl-md border border-slate-200 bg-slate-50 text-slate-700'
                   }`}
                 >
                   {renderMessageContent(msg.content)}
@@ -151,10 +152,10 @@ export default function ChatBot() {
             ))}
             {isLoading && (
               <div className="flex justify-start">
-                <div className="bg-white/10 border border-white/20 text-white/90 px-4 py-2.5 rounded-2xl rounded-tl-none flex gap-1">
-                  <div className="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce" />
-                  <div className="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce [animation-delay:0.2s]" />
-                  <div className="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce [animation-delay:0.4s]" />
+                <div className="flex gap-1 rounded-2xl rounded-bl-md border border-slate-200 bg-slate-50 px-3 py-3">
+                  <div className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" />
+                  <div className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:0.2s]" />
+                  <div className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:0.4s]" />
                 </div>
               </div>
             )}
@@ -162,7 +163,7 @@ export default function ChatBot() {
           </div>
 
           {/* Input */}
-          <div className="p-4 bg-white/5 border-t border-white/10">
+          <div className="border-t border-slate-100 bg-slate-50 p-3">
             <div className="relative flex items-center">
               <input
                 type="text"
@@ -170,14 +171,15 @@ export default function ChatBot() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                 placeholder="Ask MoodiFy AI..."
-                className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-teal-400/50 focus:bg-white/15 transition-all pr-12"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-10 text-[13px] text-slate-800 placeholder-slate-400 transition focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
               />
               <button
                 onClick={handleSend}
                 disabled={!input.trim() || isLoading}
-                className="absolute right-2 p-1.5 text-teal-400 hover:text-teal-300 disabled:text-white/20 transition-colors"
+                aria-label="Send message"
+                className="absolute right-1.5 flex h-8 w-8 items-center justify-center rounded-lg text-teal-600 transition hover:bg-teal-50 disabled:text-slate-300"
               >
-                <SendIcon />
+                <SendIcon className="h-4 w-4" />
               </button>
             </div>
           </div>
@@ -187,13 +189,14 @@ export default function ChatBot() {
       {/* Floating Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 ${
+        aria-label={isOpen ? 'Close chat' : 'Open MoodiFy chat'}
+        className={`flex h-12 w-12 items-center justify-center rounded-full shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 ${
           isOpen 
-            ? 'bg-white/10 border-2 border-white/20 text-white backdrop-blur-xl' 
-            : 'bg-gradient-to-tr from-teal-600 to-cyan-600 text-white border-2 border-white/20'
+            ? 'border border-slate-200 bg-white text-slate-600' 
+            : 'border border-white/40 bg-gradient-to-br from-teal-500 to-cyan-500 text-white'
         }`}
       >
-        {isOpen ? <CloseIcon className="w-7 h-7" /> : <ChatIcon className="w-7 h-7" />}
+        {isOpen ? <CloseIcon className="h-5 w-5" /> : <ChatIcon className="h-5 w-5" />}
       </button>
     </div>
   );

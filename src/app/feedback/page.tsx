@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from "@/context/AuthContext";
 import { updateMoodFeedback } from "@/lib/moodHistory";
@@ -32,7 +33,6 @@ const StarIcon = ({ className = "w-12 h-12", filled = false }: { className?: str
 
 function FeedbackContent() {
   const [isVisible, setIsVisible] = useState(false);
-  const [floatingElements, setFloatingElements] = useState<Array<{ id: number; left: string; top: string; delay: number; duration: number }>>([]);
   const [helpful, setHelpful] = useState<boolean | null>(null);
   const [rating, setRating] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,15 +44,6 @@ function FeedbackContent() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsVisible(true);
-
-      const elements = Array.from({ length: 6 }, (_, i) => ({
-        id: i,
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        delay: Math.random() * 5,
-        duration: 15 + Math.random() * 10
-      }));
-      setFloatingElements(elements);
     }, 100);
 
     return () => clearTimeout(timer);
@@ -101,122 +92,125 @@ function FeedbackContent() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-slate-900 via-teal-900 to-cyan-900 text-white overflow-hidden flex items-center justify-center">
-      {/* Animated gradient background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
-      </div>
+    <main className="relative h-screen min-h-0 overflow-hidden bg-[#f5f8f7] px-0 py-0 text-[#17352f]">
+      <div className="pointer-events-none absolute -left-24 top-20 h-72 w-72 rounded-full bg-[#bfe7dc]/45 blur-3xl" />
+      <div className="pointer-events-none absolute -right-28 bottom-10 h-80 w-80 rounded-full bg-[#dcecb8]/55 blur-3xl" />
 
-      {/* Floating glassmorphic shapes */}
-      {floatingElements.map((el) => (
-        <div
-          key={el.id}
-          className="absolute w-32 h-32 rounded-full backdrop-blur-xl bg-white/5 border border-white/10"
-          style={{
-            left: el.left,
-            top: el.top,
-            animation: `float ${el.duration}s ease-in-out infinite`,
-            animationDelay: `${el.delay}s`
-          }}
-        />
-      ))}
-
-      {/* Feedback Modal */}
-      <div className={`relative z-10 w-full max-w-2xl transition-all duration-1000 origin-center ${isVisible ? 'opacity-100 scale-[0.8]' : 'opacity-0 scale-[0.75]'}`}>
-        <div className="backdrop-blur-2xl bg-white/10 border-2 border-white/20 rounded-3xl p-12 shadow-2xl relative">
-
-          {/* Close Button */}
-          <button
-            onClick={handleClose}
-            className="absolute top-6 right-6 backdrop-blur-lg bg-white/10 hover:bg-white/20 border-2 border-white/30 rounded-full p-2 transition-all duration-300"
-          >
-            <CloseIcon className="w-6 h-6" />
-          </button>
-
-          {/* Title */}
-          <h1 className="text-4xl font-bold text-center mb-4">
-            Rate This Recommendation
-          </h1>
-
-          {/* Question */}
-          <p className="text-xl text-center text-white/90 mb-10">
-            Was &quot;{title}&quot; helpful?
-          </p>
-
-          {/* Yes/No Buttons */}
-          <div className="flex gap-4 mb-12">
-            <button
-              onClick={() => setHelpful(true)}
-              className={`flex-1 backdrop-blur-lg ${helpful === true ? 'bg-teal-500/40' : 'bg-teal-500/20'} hover:bg-teal-500/30 border-2 border-teal-500/30 rounded-2xl py-4 px-6 font-semibold text-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-3`}
-            >
-              <ThumbsUpIcon className="w-6 h-6" />
-              Yes
-            </button>
-
-            <button
-              onClick={() => setHelpful(false)}
-              className={`flex-1 backdrop-blur-lg ${helpful === false ? 'bg-teal-500/40' : 'bg-teal-500/20'} hover:bg-teal-500/30 border-2 border-teal-500/30 rounded-2xl py-4 px-6 font-semibold text-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-3`}
-            >
-              <ThumbsDownIcon className="w-6 h-6" />
-              No
-            </button>
-          </div>
-
-          {/* Star Rating */}
-          <div className="mb-10">
-            <h2 className="text-2xl font-semibold text-center mb-6">
-              Rate Your Experience
-            </h2>
-
-            <div className="flex justify-center gap-4">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  onClick={() => setRating(star)}
-                  className="transition-all duration-300 transform hover:scale-110"
-                >
-                  <StarIcon
-                    className="w-14 h-14 text-yellow-400"
-                    filled={star <= rating}
-                  />
-                </button>
-              ))}
+      <div className={`relative mx-auto flex h-full max-w-[408px] items-center justify-center transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
+        <section className="w-full overflow-hidden rounded-[22px] border border-[#dfe9e5] bg-white shadow-[0_18px_50px_rgba(35,74,64,0.12)]">
+          <div className="flex items-center justify-between border-b border-[#edf2f0] px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <div className="relative h-9 w-9 shrink-0">
+                <Image
+                  src="/logo.png"
+                  alt="MoodiFy logo"
+                  fill
+                  sizes="36px"
+                  className="object-contain"
+                  priority
+                />
+              </div>
+              <div>
+                <p className="text-sm font-bold tracking-wide text-[#24493f]">MoodiFy</p>
+                <p className="text-xs text-[#83938e]">Share your feedback</p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close feedback"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e3ebe8] text-[#71827d] transition hover:border-[#bdd8cf] hover:bg-[#f4faf7] hover:text-[#277d68] focus:outline-none focus:ring-4 focus:ring-[#cdebe1]"
+            >
+              <CloseIcon className="h-5 w-5" />
+            </button>
           </div>
 
-          {/* Submit Button */}
-          <button
-            onClick={handleSubmit}
-            disabled={helpful === null || rating === 0 || isSubmitting}
-            className="w-full backdrop-blur-lg bg-gradient-to-r from-teal-500/80 to-cyan-500/80 hover:from-teal-500/90 hover:to-cyan-500/90 disabled:opacity-50 disabled:cursor-not-allowed border-2 border-teal-500/30 rounded-2xl py-5 font-semibold text-2xl transition-all duration-300 transform hover:scale-105"
-          >
-            {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
-          </button>
-        </div>
-      </div>
+          <div className="px-4 py-4">
+            <div className="mb-3 text-center">
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#5c927f]">Quick check-in</p>
+              <h1 className="text-[21px] font-bold leading-tight text-[#17352f]">
+                How was your recommendation?
+              </h1>
+              <p className="mx-auto mt-1.5 max-w-md text-xs leading-5 text-[#71827d]">
+                Tell us about <span className="font-semibold text-[#3d6559]">&quot;{title}&quot;</span>
+              </p>
+            </div>
 
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% {
-            transform: translateY(0px) rotate(0deg);
-          }
-          33% {
-            transform: translateY(-30px) rotate(5deg);
-          }
-          66% {
-            transform: translateY(20px) rotate(-5deg);
-          }
-        }
-      `}</style>
-    </div>
+            <fieldset className="mb-3">
+              <legend className="mb-1.5 text-xs font-bold text-[#31584e]">Was it helpful?</legend>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setHelpful(true)}
+                  aria-pressed={helpful === true}
+                  className={`flex min-h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold transition-all focus:outline-none focus:ring-4 focus:ring-[#cdebe1] ${helpful === true ? 'border-[#62a990] bg-[#daf1e8] text-[#236d5a] shadow-[0_8px_20px_rgba(58,139,116,0.12)]' : 'border-[#dde7e3] bg-[#fbfcfb] text-[#60736d] hover:border-[#b7d3c8] hover:bg-[#f6faf8]'}`}
+                >
+                  <ThumbsUpIcon className="h-4 w-4" />
+                  Yes
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHelpful(false)}
+                  aria-pressed={helpful === false}
+                  className={`flex min-h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold transition-all focus:outline-none focus:ring-4 focus:ring-[#f0d7c8] ${helpful === false ? 'border-[#dda98a] bg-[#fff0e6] text-[#9a5d3c] shadow-[0_8px_20px_rgba(154,93,60,0.10)]' : 'border-[#dde7e3] bg-[#fbfcfb] text-[#60736d] hover:border-[#ddbba5] hover:bg-[#fffaf7]'}`}
+                >
+                  <ThumbsDownIcon className="h-4 w-4" />
+                  No
+                </button>
+              </div>
+            </fieldset>
+
+            <fieldset className="mb-3">
+              <legend className="mb-1.5 text-xs font-bold text-[#31584e]">Rate your experience</legend>
+              <div className="rounded-xl border border-[#e0e9e6] bg-[#fafcfb] px-2 py-3">
+                <div className="flex justify-center gap-1" role="radiogroup" aria-label="Experience rating">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={rating === star}
+                      aria-label={`${star} out of 5 stars`}
+                      key={star}
+                      onClick={() => setRating(star)}
+                      className={`rounded-lg p-0.5 transition-all duration-200 hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-[#f1dfab] ${star <= rating ? 'text-[#d99a34]' : 'text-[#cbd5d1] hover:text-[#e1bd75]'}`}
+                    >
+                      <StarIcon
+                        className="h-7 w-7"
+                        filled={star <= rating}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-1 flex items-center justify-between px-1 text-[10px] font-medium text-[#91a09b]">
+                  <span>Not helpful</span>
+                  <span>{rating > 0 ? `${rating}/5` : 'Select a rating'}</span>
+                  <span>Excellent</span>
+                </div>
+              </div>
+            </fieldset>
+
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={helpful === null || rating === 0 || isSubmitting}
+              className="min-h-11 w-full rounded-xl bg-[#277d68] px-4 text-sm font-bold text-white shadow-[0_10px_20px_rgba(39,125,104,0.20)] transition-all hover:bg-[#226d5b] hover:shadow-[0_12px_24px_rgba(39,125,104,0.24)] disabled:cursor-not-allowed disabled:bg-[#aabbb6] disabled:shadow-none focus:outline-none focus:ring-4 focus:ring-[#cdebe1]"
+            >
+              {isSubmitting ? 'Saving your feedback...' : 'Submit feedback'}
+            </button>
+
+            <p className="mt-2 text-center text-[10px] text-[#9aa9a4]">
+              Your feedback helps improve future recommendations.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }
 
 export default function FeedbackPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">Loading...</div>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#f5f8f7] text-sm font-semibold text-[#60736d]">Loading feedback...</div>}>
       <FeedbackContent />
     </Suspense>
   );
